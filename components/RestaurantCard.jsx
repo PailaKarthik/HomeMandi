@@ -11,9 +11,9 @@ export default function RestaurantCard({ restaurant, compact = false }) {
     return (
       <Link
         href={`/restaurants/${restaurant.slug}`}
-        className="group flex h-[116px] overflow-hidden rounded-[18px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50"
+        className="group flex h-[92px] overflow-hidden rounded-[16px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:h-[116px] sm:rounded-[18px]"
       >
-        <span className="relative block w-[116px] shrink-0 overflow-hidden bg-surface">
+        <span className="relative block w-[92px] shrink-0 overflow-hidden bg-surface sm:w-[116px]">
           <Image
             src={restaurant.image}
             alt={restaurant.name}
@@ -28,9 +28,9 @@ export default function RestaurantCard({ restaurant, compact = false }) {
             {restaurant.rating.toFixed(1)}
           </span>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3">
-          <span className="truncate text-[15px] font-bold tracking-tight">{restaurant.name}</span>
-          <span className="truncate text-xs font-semibold text-soft">
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-2.5 sm:gap-1 sm:p-3">
+          <span className="truncate text-sm font-bold tracking-tight sm:text-[15px]">{restaurant.name}</span>
+          <span className="truncate text-[11px] font-semibold text-soft sm:text-xs">
             {restaurant.cuisine} · {restaurant.area}
           </span>
           <span className="truncate text-[11px] font-bold text-accent">

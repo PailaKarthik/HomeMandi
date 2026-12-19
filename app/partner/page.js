@@ -23,7 +23,7 @@ const PERKS = [
 
 export default function PartnerPage() {
   return (
-    <section className="shell pb-20 pt-28 sm:pt-32">
+    <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-2xl text-center">
         <p className="eyebrow justify-center">
           <span aria-hidden className="h-px w-8 bg-accent" /> For partners

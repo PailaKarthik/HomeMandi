@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function RestaurantsPage() {
   return (
-    <section className="shell pb-20 pt-28 sm:pt-32">
+    <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="max-w-3xl">
         <p className="eyebrow">
           <span aria-hidden className="h-px w-8 bg-accent" /> All kitchens

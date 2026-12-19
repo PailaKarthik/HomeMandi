@@ -12,7 +12,7 @@ export default function DishCard({ dish, compact = false }) {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:rounded-[20px]">
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+      <div className={`relative overflow-hidden bg-surface ${compact ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
         <Image
           src={dish.image}
           alt={dish.name}

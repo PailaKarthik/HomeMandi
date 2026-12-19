@@ -32,12 +32,12 @@ const topRestaurants = [...RESTAURANTS]
 
 /** Swipeable snap rail at every size — bleed to screen edges on mobile. */
 const railCls =
-  "no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0";
+  "no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5 pb-2 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:px-0";
 
 function SectionRow({ title, href, label = "View all" }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
-      <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h2>
+      <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">{title}</h2>
       {href && (
         <Link
           href={href}
@@ -60,7 +60,7 @@ export default function HomePage() {
   return (
     <div className="pb-16">
       {/* search header — centered on laptop */}
-      <section className="shell pt-24 sm:pt-28">
+      <section className="shell pt-20 sm:pt-28">
         <Reveal className="flex flex-col items-center text-center">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-soft">
             <span className="text-accent">
@@ -68,10 +68,10 @@ export default function HomePage() {
             </span>
             Hyderabad · Banjara Hills
           </p>
-          <h1 className="balance mt-3 max-w-xl text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl">
+          <h1 className="balance mt-2.5 max-w-xl text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
             What are you <em className="font-display font-medium italic text-accent">craving?</em>
           </h1>
-          <div className="mt-5 w-full max-w-xl">
+          <div className="mt-4 w-full max-w-xl">
             <HomeSearch />
           </div>
         </Reveal>
@@ -80,18 +80,18 @@ export default function HomePage() {
         <Reveal delay={0.08}>
           <ul
             aria-label="Categories"
-            className="no-scrollbar -mx-5 mt-8 flex gap-4 overflow-x-auto scroll-smooth px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:justify-center lg:px-0"
+            className="no-scrollbar -mx-5 mt-5 flex gap-3 overflow-x-auto scroll-smooth px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:justify-center lg:px-0"
           >
             {CATEGORIES.map((cat) => (
               <li key={cat.label} className="shrink-0 snap-start">
                 <Link
                   href={`/restaurants?q=${encodeURIComponent(cat.q)}`}
-                  className="group flex w-[76px] flex-col items-center gap-2"
+                  className="group flex w-16 flex-col items-center gap-1.5"
                 >
-                  <span className="relative block h-[72px] w-[72px] overflow-hidden rounded-full border border-ink/10 transition-transform duration-300 group-hover:scale-105">
-                    <Image src={cat.img} alt={cat.label} fill sizes="72px" className="object-cover" />
+                  <span className="relative block h-14 w-14 overflow-hidden rounded-full border border-ink/10 transition-transform duration-300 group-hover:scale-105">
+                    <Image src={cat.img} alt={cat.label} fill sizes="56px" className="object-cover" />
                   </span>
-                  <span className="whitespace-nowrap text-xs font-bold">{cat.label}</span>
+                  <span className="whitespace-nowrap text-[11px] font-bold">{cat.label}</span>
                 </Link>
               </li>
             ))}
@@ -114,13 +114,13 @@ export default function HomePage() {
       </section>
 
       {/* top restaurants — compact low cards in a swipe rail */}
-      <section aria-label="Top restaurants" className="shell mt-12">
+      <section aria-label="Top restaurants" className="shell mt-8 sm:mt-12">
         <Reveal>
           <SectionRow title="Top restaurants" href="/restaurants" />
         </Reveal>
         <div className={railCls}>
           {topRestaurants.map((restaurant, i) => (
-            <Reveal key={restaurant.slug} delay={Math.min(i, 3) * 0.05} className="h-full w-[86%] shrink-0 snap-center sm:w-[340px]">
+            <Reveal key={restaurant.slug} delay={Math.min(i, 3) * 0.05} className="h-full w-[80%] shrink-0 snap-center sm:w-[340px]">
               <RestaurantCard restaurant={restaurant} compact />
             </Reveal>
           ))}
@@ -128,20 +128,20 @@ export default function HomePage() {
       </section>
 
       {/* food — separate from restaurants, with filters */}
-      <section aria-label="Mandis" className="shell mt-12">
+      <section aria-label="Mandis" className="shell mt-8 sm:mt-12">
         <Reveal>
           <HomeFoodSection dishes={ALL_DISHES} />
         </Reveal>
       </section>
 
       {/* fresh additions */}
-      <section aria-label="Fresh additions" className="shell mt-12">
+      <section aria-label="Fresh additions" className="shell mt-8 sm:mt-12">
         <Reveal>
           <SectionRow title="Fresh additions" href="/mandis" />
         </Reveal>
         <div className={railCls}>
           {MENU_POOL.slice(0, 4).map((dish, i) => (
-            <Reveal key={dish.id} delay={Math.min(i, 3) * 0.05} className="h-full w-[62%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
+            <Reveal key={dish.id} delay={Math.min(i, 3) * 0.05} className="h-full w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
               <DishCard dish={dish} compact />
             </Reveal>
           ))}

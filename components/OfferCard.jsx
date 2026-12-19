@@ -66,7 +66,7 @@ export default function OfferCard({ offer, compact = false }) {
   }
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[18px] border border-ink/10 bg-card p-4 sm:rounded-[20px] sm:p-7">
+    <div className="relative flex h-full flex-col overflow-hidden rounded-[16px] border border-ink/10 bg-card p-3.5 sm:rounded-[20px] sm:p-7">
       <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent to-flame" />
 
       <div>

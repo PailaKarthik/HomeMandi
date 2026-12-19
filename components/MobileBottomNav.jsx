@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -24,44 +23,10 @@ const ITEMS = [
 export default function MobileBottomNav() {
   const pathname = usePathname() || "/";
   const { count, openCart } = useCart();
-  const dockRef = useRef(null);
-
-  // Pin the dock to the *visual* viewport bottom. On real phones the
-  // browser chrome showing/hiding (e.g. scrolling back to top on the way
-  // to Home) resizes the visual viewport; a plain fixed element then
-  // appears to jump. Measuring the dock against the visual viewport and
-  // compensating keeps it visually glued in place — and is a no-op on
-  // browsers that already track the visual viewport.
-  useEffect(() => {
-    const vv = window.visualViewport;
-    const el = dockRef.current;
-    if (!vv || !el) return;
-    let raf = 0;
-    const update = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.transform = "";
-        const bottom = el.getBoundingClientRect().bottom;
-        const target = vv.offsetTop + vv.height - 12;
-        const dy = bottom - target;
-        el.style.transform = dy > 0.5 ? `translate3d(0, ${-dy}px, 0)` : "";
-      });
-    };
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    update();
-    return () => {
-      cancelAnimationFrame(raf);
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-      el.style.transform = "";
-    };
-  }, []);
 
   return (
     <div
-      ref={dockRef}
-      className="fixed inset-x-3 bottom-3 z-40 [contain:layout_paint] [transform:none] md:hidden"
+      className="fixed inset-x-3 bottom-3 z-40 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <nav

@@ -43,7 +43,7 @@ export default function HomeFoodSection({ dishes }) {
   return (
     <div>
       <div className="mb-4 flex items-end justify-between gap-4">
-        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Mandis you&apos;ll love</h2>
+        <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Mandis you&apos;ll love</h2>
         <Link
           href="/mandis"
           className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-accent hover:underline"
@@ -87,7 +87,7 @@ export default function HomeFoodSection({ dishes }) {
         aria-label={`${FILTERS.find((f) => f.id === filter)?.label} dishes, ${visible.length} items`}
       >
         {visible.map((dish, i) => (
-          <Reveal key={dish.id} delay={Math.min(i, 3) * 0.05} className="h-full w-[62%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
+          <Reveal key={dish.id} delay={Math.min(i, 3) * 0.05} className="h-full w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
             <DishCard dish={dish} compact />
           </Reveal>
         ))}
