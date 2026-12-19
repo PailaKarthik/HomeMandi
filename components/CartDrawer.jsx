@@ -88,7 +88,7 @@ export default function CartDrawer() {
               </div>
             ) : (
               <>
-                <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
+                <ul data-lenis-prevent className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
                   {items.map((item) => (
                     <motion.li
                       key={item.id}

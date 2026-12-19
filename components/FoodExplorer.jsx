@@ -66,7 +66,8 @@ export default function FoodExplorer({ dishes }) {
       <div
         role="tablist"
         aria-label="Filter dishes"
-        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto scroll-smooth px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
+        data-lenis-prevent
+        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
       >
         {FILTERS.map((f) => {
           const active = filter === f.id;

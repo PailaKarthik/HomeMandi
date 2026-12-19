@@ -2,9 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import DishCard from "./DishCard";
-import Reveal from "./Reveal";
 import { IconArrow } from "./icons";
 
 const FILTERS = [
@@ -35,6 +33,9 @@ function applyFilter(dishes, id) {
 /**
  * Food section of the home page — kept separate from restaurants.
  * Filter chips re-sort the same swipeable dish rail.
+ * No entrance/transform animations on the rail (they made it jostle
+ * vertically while swiping); data-lenis-prevent stops Lenis from
+ * hijacking touch inside the rail.
  */
 export default function HomeFoodSection({ dishes }) {
   const [filter, setFilter] = useState("all");
@@ -42,7 +43,7 @@ export default function HomeFoodSection({ dishes }) {
 
   return (
     <div>
-      <div className="mb-4 flex items-end justify-between gap-4">
+      <div className="mb-3 flex items-end justify-between gap-4">
         <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Mandis you&apos;ll love</h2>
         <Link
           href="/mandis"
@@ -55,7 +56,8 @@ export default function HomeFoodSection({ dishes }) {
       <div
         role="tablist"
         aria-label="Filter dishes"
-        className="no-scrollbar -mx-5 mb-4 flex gap-2 overflow-x-auto scroll-smooth px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
+        data-lenis-prevent
+        className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
       >
         {FILTERS.map((f) => {
           const active = filter === f.id;
@@ -78,20 +80,17 @@ export default function HomeFoodSection({ dishes }) {
         })}
       </div>
 
-      <motion.div
-        key={filter}
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
+      <div
+        data-lenis-prevent
+        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:px-0"
         aria-label={`${FILTERS.find((f) => f.id === filter)?.label} dishes, ${visible.length} items`}
       >
-        {visible.map((dish, i) => (
-          <Reveal key={dish.id} delay={Math.min(i, 3) * 0.05} className="h-full w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
+        {visible.map((dish) => (
+          <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
             <DishCard dish={dish} compact />
-          </Reveal>
+          </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
