@@ -1,0 +1,92 @@
+import Link from "next/link";
+import Reveal from "@/components/Reveal";
+import { IconArrow } from "@/components/icons";
+
+export const metadata = {
+  title: "Partner — Home Mandi",
+  description: "Put your kitchen on Home Mandi — a short, clear look at how partnering works.",
+};
+
+const STEPS = [
+  { n: "01", title: "Apply", desc: "Share your kitchen details in one short form." },
+  { n: "02", title: "Review", desc: "We verify your kitchen and approve it." },
+  { n: "03", title: "Onboard", desc: "Accept the commission and thali policy. Done." },
+  { n: "04", title: "Start selling", desc: "Menus, orders and earnings in one dashboard." },
+];
+
+const PERKS = [
+  { title: "Online menu", desc: "Your dishes, priced and pictured, in minutes." },
+  { title: "Orders & earnings", desc: "Every order and payout split clearly." },
+  { title: "Thali returns", desc: "Deposits and pickups handled automatically." },
+  { title: "Your own offers", desc: "Run kitchen offers alongside platform coupons." },
+];
+
+export default function PartnerPage() {
+  return (
+    <section className="shell pb-20 pt-28 sm:pt-32">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="eyebrow justify-center">
+          <span aria-hidden className="h-px w-8 bg-accent" /> For partners
+        </p>
+        <h1 className="balance mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          Grow with <em className="font-display font-medium italic text-accent">Home Mandi</em>
+        </h1>
+        <p className="pretty mx-auto mt-4 max-w-xl text-base leading-relaxed text-soft sm:text-lg">
+          Join as a kitchen partner — apply, get approved, and start selling.
+        </p>
+        <p className="mt-5 inline-flex rounded-full bg-accent/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent">
+          Demo preview
+        </p>
+      </div>
+
+      {/* how it works */}
+      <div className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {STEPS.map((step, i) => (
+          <Reveal key={step.n} delay={i * 0.06} className="h-full">
+            <article className="h-full rounded-[18px] border border-ink/10 bg-card p-4 transition-colors duration-300 hover:border-accent/50 sm:p-5">
+              <p className="font-display text-2xl font-semibold italic text-accent">{step.n}</p>
+              <h2 className="mt-2 text-base font-extrabold tracking-tight">{step.title}</h2>
+              <p className="pretty mt-1.5 text-[13px] leading-relaxed text-soft">{step.desc}</p>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+
+      {/* perks */}
+      <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {PERKS.map((perk, i) => (
+          <Reveal key={perk.title} delay={i * 0.06} className="h-full">
+            <article className="h-full rounded-[18px] border border-ink/10 bg-card p-4 sm:p-5">
+              <h3 className="text-base font-extrabold tracking-tight">{perk.title}</h3>
+              <p className="pretty mt-1.5 text-[13px] leading-relaxed text-soft">{perk.desc}</p>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+
+      {/* CTA */}
+      <Reveal className="mx-auto mt-12 max-w-5xl">
+        <div className="rounded-[24px] bg-ink p-6 text-center text-canvas sm:p-8">
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Ready when you are.</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-canvas/70">
+            11 demo kitchens already on board. Yours could be next.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/restaurants"
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-onaccent transition-transform hover:scale-[1.03] active:scale-95"
+            >
+              Browse demo kitchens <IconArrow width={15} height={15} />
+            </Link>
+            <Link
+              href="/offers"
+              className="inline-flex items-center rounded-full border border-canvas/30 px-5 py-3 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
+            >
+              See demo offers
+            </Link>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}

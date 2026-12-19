@@ -1,24 +1,35 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
 
-# Python
-__pycache__/
-*.pyc
-backend/venv/
-backend/.venv/
-backend/*.db
-backend/*.db-journal
-backend/.env
+# next.js
+/.next/
+/out/
 
-# Node
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-frontend/.vercel/
+# production
+/build
 
-# Env files anywhere (belt and suspenders - never commit real credentials)
-.env
-.env.local
-.env.production
-
-# Misc
-*.log
+# misc
 .DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (never commit real credentials)
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local-only project memory (kept out of git on purpose)
+ORIGINAL-PROJECT-MEMORY.local.md

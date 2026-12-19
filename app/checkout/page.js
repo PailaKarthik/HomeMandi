@@ -1,0 +1,310 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { useCart } from "@/components/CartProvider";
+import { useAuth } from "@/components/AuthProvider";
+import PlateLoader from "@/components/PlateLoader";
+import { makeOrderId, saveOrder } from "@/lib/demoStore";
+import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield } from "@/components/icons";
+
+const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+const inputCls =
+  "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
+const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
+const CITIES = ["Hyderabad", "Secunderabad", "Visakhapatnam", "Srikakulam", "Rajahmundry", "Kakinada"];
+
+const PAYMENT_METHODS = [
+  { id: "upi", title: "UPI", desc: "Any UPI id works in this demo — nothing is charged." },
+  { id: "card", title: "Card", desc: "Any long-enough number works. Demo only, never enter a real card." },
+  { id: "cod", title: "Cash on delivery", desc: "Pay at your door. In the demo, the counter simply completes." },
+];
+const METHOD_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
+
+export default function CheckoutPage() {
+  const { items, subtotal, setQty, clear } = useCart();
+  const { user, ready } = useAuth();
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState(CITIES[0]);
+  const [method, setMethod] = useState("upi");
+  const [upiId, setUpiId] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [cvv, setCvv] = useState("");
+  const [error, setError] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [placed, setPlaced] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "");
+      setPhone(user.phone || "");
+    }
+  }, [user]);
+
+  const totals = useMemo(() => {
+    const delivery = items.length === 0 || subtotal >= 299 ? 0 : 30;
+    const gst = Math.round(subtotal * 0.05);
+    const deposit = items.length > 0 ? 99 : 0;
+    return { delivery, gst, deposit, total: subtotal + delivery + gst + deposit };
+  }, [items.length, subtotal]);
+
+  const placeOrder = () => {
+    if (name.trim().length < 2) return setError("Please enter your name for delivery.");
+    if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits (demo).");
+    if (address.trim().length < 8) return setError("Please enter a full delivery address (demo — anything works).");
+    if (method === "upi" && !/^[^\s@]+@[^\s@]+$/.test(upiId.trim()))
+      return setError("Enter a UPI id like name@okbank (demo — any such id works).");
+    if (method === "card") {
+      if (cardNumber.replace(/\D/g, "").length < 12) return setError("Enter a card number with at least 12 digits (demo only — never a real card).");
+      if (expiry.trim().length < 4) return setError("Enter card expiry (demo — anything works).");
+      if (cvv.trim().length < 3) return setError("Enter the 3-digit CVV (demo — anything works).");
+    }
+    setError("");
+    setProcessing(true);
+
+    window.setTimeout(() => {
+      const order = {
+        id: makeOrderId(),
+        createdAt: new Date().toISOString(),
+        items: items.map((i) => ({ ...i })),
+        subtotal,
+        delivery: totals.delivery,
+        gst: totals.gst,
+        deposit: totals.deposit,
+        total: totals.total,
+        paymentMethod: METHOD_LABEL[method],
+        address: { name: name.trim(), phone: phone.trim(), address: address.trim(), city },
+        status: "Preparing",
+      };
+      saveOrder(order);
+      clear();
+      setPlaced(order);
+      setProcessing(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 1900);
+  };
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center pt-28">
+        <PlateLoader className="h-28 w-28" />
+      </div>
+    );
+  }
+
+  if (placed) {
+    return (
+      <section className="shell pb-20 pt-28 sm:pt-32">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-xl text-center">
+          <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent/15 text-accent">
+            <IconCheck width={36} height={36} />
+          </motion.span>
+          <h1 className="balance mt-7 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Order placed, <em className="font-display font-medium italic text-accent">royally.</em>
+          </h1>
+          <p className="pretty mx-auto mt-4 max-w-md text-base leading-relaxed text-soft">
+            Order <span className="font-bold text-ink">{placed.id}</span> is being prepared for {placed.address.city},
+            arriving hot within about 35 minutes.
+          </p>
+          <div className="mx-auto mt-8 max-w-sm space-y-2 rounded-[20px] border border-ink/10 bg-card p-6 text-left text-sm">
+            <div className="flex justify-between"><span className="font-semibold text-soft">Payment</span><span className="font-bold">{placed.paymentMethod} (demo)</span></div>
+            <div className="flex justify-between"><span className="font-semibold text-soft">Items</span><span className="font-bold">{placed.items.reduce((s, i) => s + i.qty, 0)}</span></div>
+            <div className="flex justify-between"><span className="font-semibold text-soft">Steel thali deposit</span><span className="font-bold">{inr(placed.deposit)} refundable</span></div>
+            <div className="flex justify-between border-t border-ink/10 pt-2.5 text-base"><span className="font-bold">Total (dummy)</span><span className="font-extrabold">{inr(placed.total)}</span></div>
+          </div>
+          <div className="mt-9 flex flex-wrap justify-center gap-3.5">
+            <Link href="/orders" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
+              Track your order <IconArrow width={16} height={16} />
+            </Link>
+            <Link href="/mandis" className="inline-flex items-center rounded-full border border-ink/20 px-6 py-3.5 text-sm font-bold transition-colors hover:border-accent/60 hover:text-accent">
+              Browse more mandis
+            </Link>
+          </div>
+          <p className="mt-5 text-xs font-semibold text-soft">Demo checkout — no real payment was taken.</p>
+        </motion.div>
+      </section>
+    );
+  }
+
+  if (!user) {
+    return (
+      <section className="shell pb-20 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
+          <PlateLoader className="mx-auto h-24 w-24" />
+          <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
+            Log in to <em className="font-display font-medium italic text-accent">check out</em>
+          </h1>
+          <p className="pretty mt-3 text-sm leading-relaxed text-soft">
+            One quick demo login (any details work) and your basket is ready for the dummy payment step.
+          </p>
+          <Link href="/login?next=/checkout" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
+            Log in to continue <IconArrow width={16} height={16} />
+          </Link>
+          <p className="mt-4 text-sm font-medium text-soft">
+            New here?{" "}
+            <Link href="/register?next=/checkout" className="font-bold text-accent hover:underline">Create an account</Link>
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="shell pb-20 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
+          <PlateLoader className="mx-auto h-24 w-24" />
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Your basket is empty</h1>
+          <p className="pretty mt-3 text-sm leading-relaxed text-soft">Add a slow-cooked mandi first — checkout will be waiting right here.</p>
+          <Link href="/mandis" className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
+            Browse mandis <IconArrow width={16} height={16} />
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="shell pb-20 pt-24 sm:pt-32">
+      <div className="mx-auto max-w-6xl">
+        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout · Demo</p>
+        <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Almost <em className="font-display font-medium italic text-accent">feasting</em>
+        </h1>
+
+        <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-6">
+            {/* delivery */}
+            <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 01</p>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Delivery details</h2>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="co-name" className={labelCls}>Name</label>
+                  <input id="co-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+                </div>
+                <div>
+                  <label htmlFor="co-phone" className={labelCls}>Phone</label>
+                  <input id="co-phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="co-address" className={labelCls}>Address</label>
+                  <textarea id="co-address" rows={3} className={`${inputCls} resize-none`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Flat, street, landmark… (demo — anything works)" />
+                </div>
+                <div>
+                  <label htmlFor="co-city" className={labelCls}>City</label>
+                  <select id="co-city" className={inputCls} value={city} onChange={(e) => setCity(e.target.value)}>
+                    {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* payment */}
+            <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 02</p>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Payment <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-[0.14em] text-soft">(dummy)</span></h2>
+              <div className="mt-6 space-y-3">
+                {PAYMENT_METHODS.map((m) => {
+                  const selected = method === m.id;
+                  return (
+                    <div key={m.id} className={`rounded-2xl border p-4 transition-colors ${selected ? "border-accent/60 bg-accent/5" : "border-ink/10 hover:border-ink/30"}`}>
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input type="radio" name="pay-method" checked={selected} onChange={() => setMethod(m.id)} className="mt-1 h-4 w-4 shrink-0 accent-amber-600" />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold">{m.title}</span>
+                          <span className="pretty mt-0.5 block text-[13px] leading-relaxed text-soft">{m.desc}</span>
+                        </span>
+                      </label>
+                      {selected && m.id === "upi" && (
+                        <div className="mt-3 pl-7">
+                          <input className={inputCls} value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="yourname@okbank" inputMode="email" aria-label="UPI id" />
+                        </div>
+                      )}
+                      {selected && m.id === "card" && (
+                        <div className="mt-3 grid gap-3 pl-7 sm:grid-cols-[1fr_110px_90px]">
+                          <input className={inputCls} value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} placeholder="1234 5678 9012 3456" inputMode="numeric" aria-label="Card number" />
+                          <input className={inputCls} value={expiry} onChange={(e) => setExpiry(e.target.value)} placeholder="MM/YY" aria-label="Card expiry" />
+                          <input className={inputCls} value={cvv} onChange={(e) => setCvv(e.target.value)} placeholder="CVV" inputMode="numeric" aria-label="Card CVV" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-4 flex items-start gap-2 text-xs font-semibold leading-relaxed text-soft">
+                <IconShield width={14} height={14} className="mt-0.5 shrink-0 text-accent" />
+                Dummy payment only — please never enter real card or UPI details on a demo.
+              </p>
+            </div>
+          </div>
+
+          {/* summary */}
+          <aside className="rounded-[20px] border border-ink/10 bg-card p-6 lg:sticky lg:top-28">
+            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
+            <ul className="mt-5 divide-y divide-ink/10">
+              {items.map((item) => (
+                <li key={item.id} className="flex items-center gap-3 py-3.5">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                    <Image src={item.image} alt="" fill sizes="44px" className="object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{item.name}</p>
+                    <p className="text-xs font-semibold text-soft">{inr(item.price)} each</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" onClick={() => setQty(item.id, item.qty - 1)} aria-label={`Decrease ${item.name}`} className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 transition-colors hover:border-accent hover:text-accent"><IconMinus width={13} height={13} /></button>
+                    <span className="w-6 text-center text-sm font-bold tabular-nums">{item.qty}</span>
+                    <button type="button" onClick={() => setQty(item.id, item.qty + 1)} aria-label={`Increase ${item.name}`} className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 transition-colors hover:border-accent hover:text-accent"><IconPlus width={13} height={13} /></button>
+                  </div>
+                  <p className="w-16 shrink-0 text-right text-sm font-bold">{inr(item.price * item.qty)}</p>
+                </li>
+              ))}
+            </ul>
+
+            <dl className="mt-2 space-y-2 border-t border-ink/10 pt-4 text-sm font-semibold text-soft">
+              <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{inr(subtotal)}</dd></div>
+              <div className="flex justify-between"><dt>Delivery {subtotal >= 299 ? "(free above ₹299)" : ""}</dt><dd className="text-ink">{totals.delivery === 0 ? "Free" : inr(totals.delivery)}</dd></div>
+              <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{inr(totals.gst)}</dd></div>
+              <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Steel thali deposit</dt><dd className="text-ink">{inr(totals.deposit)} <span className="text-xs">(refundable)</span></dd></div>
+              <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-extrabold text-ink"><dt>To pay (dummy)</dt><dd>{inr(totals.total)}</dd></div>
+            </dl>
+
+            {error && (
+              <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+            )}
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={placeOrder}
+              disabled={processing}
+              className="mt-5 w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-60"
+            >
+              {method === "cod" ? "Place order" : `Pay ${inr(totals.total)} (demo)`}
+            </motion.button>
+            <p className="mt-3 text-center text-[11px] font-semibold text-soft">No real payment is processed in this demo.</p>
+          </aside>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {processing && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] grid place-items-center bg-canvas/60 backdrop-blur-md" role="status" aria-label="Processing dummy payment">
+            <div className="flex flex-col items-center px-6 text-center">
+              <PlateLoader className="h-32 w-32" />
+              <p className="mt-7 text-lg font-bold tracking-tight">Processing {METHOD_LABEL[method]} payment…</p>
+              <p className="mt-1.5 text-sm font-medium text-soft">Demo gateway — no real money moves.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

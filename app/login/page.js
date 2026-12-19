@@ -1,0 +1,19 @@
+import { Suspense } from "react";
+import AuthForm from "@/components/AuthForm";
+import PlateLoader from "@/components/PlateLoader";
+
+export const metadata = { title: "Log in — Home Mandi" };
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center pt-28">
+          <PlateLoader className="h-28 w-28" />
+        </div>
+      }
+    >
+      <AuthForm mode="login" />
+    </Suspense>
+  );
+}

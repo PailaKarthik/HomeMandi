@@ -1,0 +1,132 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { useCart } from "./CartProvider";
+import { useAuth } from "./AuthProvider";
+import ThemeToggle from "./ThemeToggle";
+import HelpButton from "./HelpButton";
+import { IconBag, LogoMark } from "./icons";
+
+const LINKS = [
+  { href: "/mandis", label: "Mandis", match: (p) => p.startsWith("/mandis") },
+  { href: "/restaurants", label: "Restaurants", match: (p) => p.startsWith("/restaurants") },
+  { href: "/offers", label: "Offers", match: (p) => p.startsWith("/offers") },
+  { href: "/partner", label: "Partner", match: (p) => p.startsWith("/partner") },
+];
+
+export default function Navbar() {
+  const { count, openCart } = useCart();
+  const { user } = useAuth();
+  const pathname = usePathname() || "/";
+  const [scrolled, setScrolled] = useState(false);
+
+  // Instant logo behaviour: already home -> jump straight to top (no slow
+  // animated scroll); elsewhere -> fast client navigation home.
+  const onLogoClick = (e) => {
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      document.documentElement.scrollTop = 0;
+    }
+  };
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isActive = (link) => link.match(pathname);
+  const accountActive =
+    pathname.startsWith("/account") || pathname.startsWith("/login") || pathname.startsWith("/register");
+
+  return (
+    <header className="fixed inset-x-0 top-3 z-50 sm:top-4">
+      <div className="shell">
+        <motion.div
+          initial={{ y: -70, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          className={`flex h-[60px] items-center justify-between gap-2 rounded-full border px-3 pl-2 backdrop-blur-xl transition-all duration-500 sm:px-4 ${
+            scrolled ? "border-ink/15 bg-surface/90 shadow-soft" : "border-ink/10 bg-surface/70 shadow-none"
+          }`}
+        >
+          <Link href="/" prefetch onClick={onLogoClick} className="flex min-w-0 items-center gap-2.5" aria-label="Home Mandi — home">
+            <LogoMark size={38} className="shrink-0" />
+            <span className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-extrabold tracking-tight">
+              Home
+              <span className="font-display text-[22px] font-semibold italic text-accent">Mandi</span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+            {LINKS.map((link) => {
+              const active = isActive(link);
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    active ? "bg-accent/10 text-ink" : "text-ink/70 hover:bg-accent/10 hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+
+            <motion.button
+              type="button"
+              onClick={openCart}
+              whileTap={{ scale: 0.9 }}
+              aria-label={`Open basket, ${count} item${count === 1 ? "" : "s"}`}
+              className="relative hidden h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface/70 text-ink backdrop-blur transition-colors hover:border-accent/60 hover:text-accent md:grid"
+            >
+              <IconBag width={18} height={18} />
+              <AnimatePresence>
+                {count > 0 && (
+                  <motion.span
+                    key={count}
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.4, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                    className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-extrabold text-onaccent"
+                  >
+                    {count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+
+            <HelpButton />
+
+            {user && (
+              <Link
+                href="/account"
+                aria-current={accountActive ? "page" : undefined}
+                className={`hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 transition-colors sm:border sm:pr-3 md:flex ${
+                  accountActive ? "sm:border-accent/60 sm:bg-accent/10" : "sm:border-ink/15 sm:bg-surface/70 sm:hover:border-accent/60"
+                }`}
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-xs font-extrabold text-onaccent" aria-hidden>
+                  {(user.name || "D").charAt(0).toUpperCase()}
+                </span>
+                <span className="hidden max-w-[110px] truncate text-sm font-bold xl:block">{user.name}</span>
+              </Link>
+            )}
+          </div>
+        </motion.div>
+      </div>
+    </header>
+  );
+}
