@@ -36,7 +36,7 @@ export default function BannerCarousel({ banners }) {
   if (!banners?.length) return null;
 
   return (
-    <section aria-label="Offers and highlights" className="shell mt-2 sm:mt-4">
+    <section aria-label="Offers and highlights" className="shell mt-1">
       <div
         className="relative overflow-hidden rounded-[22px] border border-ink/10 shadow-lift"
         onMouseEnter={() => setPaused(true)}

@@ -54,7 +54,7 @@ export default function Navbar({ stripOffset = false }) {
   return (
     <header
       className={`fixed inset-x-0 z-50 transition-[top] duration-300 ${
-        stripOffset && !pastStrip ? "top-[44px] sm:top-12" : "top-3 sm:top-4"
+        stripOffset && !pastStrip ? "top-[40px] sm:top-[44px]" : "top-2 sm:top-3"
       }`}
     >
       <div className="shell">
