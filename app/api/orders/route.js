@@ -19,6 +19,7 @@ const createSchema = z.object({
     address: z.string().trim().min(8, "Please enter a fuller address").max(300),
     city: z.string().trim().min(2).max(60),
   }),
+  addressId: z.string().uuid().optional(),
   paymentMethod: z.enum(["upi", "card", "cod"]),
   couponCode: z.string().trim().max(32).optional(),
 });
@@ -57,6 +58,23 @@ export const POST = route(async (req) => {
     const missing = ids.filter((id) => !byId.has(id));
     if (missing.length) {
       throw new ApiError(400, "Some items are unavailable or the kitchen is not accepting orders. Please refresh the menu.");
+    }
+
+    // Saved-address checkout: the DB row (owned by this customer) wins
+    // over client-sent fields, so the order snapshot can't be tampered.
+    if (body.addressId) {
+      const { rows: addrRows } = await client.query(
+        "SELECT * FROM addresses WHERE id = $1 AND user_id = $2",
+        [body.addressId, user.id]
+      );
+      const saved = addrRows[0];
+      if (!saved) throw new ApiError(400, "Please choose a saved delivery address.");
+      body.address = {
+        name: saved.name,
+        phone: saved.phone,
+        address: [saved.address_line, saved.landmark, saved.pincode ? `- ${saved.pincode}` : ""].filter(Boolean).join(", "),
+        city: saved.city,
+      };
     }
 
     // Group by restaurant — a mixed cart becomes one order per kitchen.

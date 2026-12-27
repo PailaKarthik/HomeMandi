@@ -38,9 +38,9 @@ export default function MobileBottomNav() {
             return (
               <div key="cart" className="flex justify-center">
                 <Link
-                  href="/cart"
-                  aria-label={`View cart, ${count} item${count === 1 ? "" : "s"}`}
-                  aria-current={pathname.startsWith("/cart") ? "page" : undefined}
+                  href="/checkout"
+                  aria-label={`Go to checkout, ${count} item${count === 1 ? "" : "s"} in cart`}
+                  aria-current={pathname.startsWith("/checkout") ? "page" : undefined}
                   className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
                 >
                   <IconBag width={22} height={22} />

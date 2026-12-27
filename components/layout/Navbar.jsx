@@ -141,8 +141,8 @@ export default function Navbar({ stripOffset = false }) {
 
             {/* Cart — the one highlighted action: solid accent pill */}
             <Link
-              href="/cart"
-              aria-label={`View cart, ${count} item${count === 1 ? "" : "s"}`}
+              href="/checkout"
+              aria-label={`Go to checkout, ${count} item${count === 1 ? "" : "s"} in cart`}
               className="relative hidden h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-accent to-flame px-3.5 text-onaccent shadow-[0_8px_20px_-8px_rgb(var(--accent)/0.7)] transition-all hover:brightness-110 active:scale-95 md:flex"
             >
               <IconBag width={18} height={18} />

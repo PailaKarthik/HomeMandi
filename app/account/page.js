@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AddressSection from "@/components/checkout/AddressSection";
 import { IconArrow, IconBag, IconStore, IconTag, IconUtensils } from "@/components/ui/icons";
 
 const LINKS = [
@@ -19,6 +20,7 @@ const LINKS = [
 export default function AccountPage() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
+  const [selectedAddress, setSelectedAddress] = useState(null);
 
   useEffect(() => {
     if (ready && !user) router.replace("/login?next=/account");
@@ -92,6 +94,21 @@ export default function AccountPage() {
             ))}
           </dl>
         </div>
+
+        {/* saved delivery addresses (customers) */}
+        {user.role === "customer" && (
+          <div className="mt-6 rounded-[20px] border border-ink/10 bg-card p-5">
+            <h2 className="text-base font-extrabold tracking-tight">Saved addresses</h2>
+            <p className="mt-1 text-sm font-medium text-soft">Add, edit or delete the addresses you order to.</p>
+            <div className="mt-4">
+              <AddressSection
+                user={user}
+                selectedId={selectedAddress?.id}
+                onSelect={setSelectedAddress}
+              />
+            </div>
+          </div>
+        )}
 
         <button
           type="button"

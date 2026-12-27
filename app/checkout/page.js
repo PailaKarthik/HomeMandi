@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AddressSection from "@/components/checkout/AddressSection";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
@@ -29,11 +30,8 @@ export default function CheckoutPage() {
   const { items, subtotal, setQty, clear } = useCart();
   const { user, ready } = useAuth();
 
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [cityOptions, setCityOptions] = useState([]); // live kitchen cities (datalist suggestions)
+  const [selectedAddress, setSelectedAddress] = useState(null); // chosen saved address (AddressSection)
+  const [cityOptions, setCityOptions] = useState([]); // live kitchen cities (address datalist)
   const [method, setMethod] = useState("upi");
   const [upiId, setUpiId] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -46,13 +44,6 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(null);
 
-  useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setPhone(user.phone || "");
-    }
-  }, [user]);
-
   // City suggestions come from live kitchens — free text still allowed.
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +53,6 @@ export default function CheckoutPage() {
         if (!cancelled) {
           const cities = [...new Set((data.restaurants || []).map((r) => r.city).filter(Boolean))];
           setCityOptions(cities);
-          setCity((prev) => prev || cities[0] || "");
         }
       } catch {
         /* suggestions are optional — the field stays editable */
@@ -116,10 +106,7 @@ export default function CheckoutPage() {
   };
 
   const placeOrder = async () => {
-    if (name.trim().length < 2) return setError("Please enter your name for delivery.");
-    if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits.");
-    if (address.trim().length < 8) return setError("Please enter a full delivery address.");
-    if (city.trim().length < 2) return setError("Please enter your city.");
+    if (!selectedAddress) return setError("Please choose or add a delivery address first.");
     // Dummy payment: any non-empty detail succeeds — nothing is charged.
     if (method === "upi" && upiId.trim().length === 0)
       return setError("Enter any UPI id (demo — nothing is charged).");
@@ -132,11 +119,20 @@ export default function CheckoutPage() {
     setProcessing(true);
     const snapshotItems = items.map((i) => ({ ...i }));
     try {
+      const addressSnapshot = {
+        name: selectedAddress.name,
+        phone: selectedAddress.phone,
+        address: [selectedAddress.addressLine, selectedAddress.landmark, selectedAddress.pincode ? `- ${selectedAddress.pincode}` : ""]
+          .filter(Boolean)
+          .join(", "),
+        city: selectedAddress.city,
+      };
       const data = await apiFetch("/api/orders", {
         method: "POST",
         body: {
           items: items.map((i) => ({ id: i.id, qty: i.qty })),
-          address: { name: name.trim(), phone: phone.trim(), address: address.trim(), city },
+          address: addressSnapshot,
+          addressId: selectedAddress.id,
           paymentMethod: method,
           couponCode: coupon?.code || undefined,
         },
@@ -149,7 +145,7 @@ export default function CheckoutPage() {
         deposit: orders.reduce((s, o) => s + o.deposit, 0),
         total: orders.reduce((s, o) => s + o.total, 0),
         paymentMethod: METHOD_LABEL[method],
-        address: { name: name.trim(), phone: phone.trim(), address: address.trim(), city },
+        address: addressSnapshot,
       };
       clear();
       setPlaced(order);
@@ -253,30 +249,17 @@ export default function CheckoutPage() {
 
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-6">
-            {/* delivery */}
+            {/* delivery address — saved addresses; form only when none chosen */}
             <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 01</p>
-              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Delivery details</h2>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="co-name" className={labelCls}>Name</label>
-                  <input id="co-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
-                </div>
-                <div>
-                  <label htmlFor="co-phone" className={labelCls}>Phone</label>
-                  <input id="co-phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="co-address" className={labelCls}>Address</label>
-                  <textarea id="co-address" rows={3} className={`${inputCls} resize-none`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Flat, street, landmark… (demo — anything works)" />
-                </div>
-                <div>
-                  <label htmlFor="co-city" className={labelCls}>City</label>
-                  <input id="co-city" className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Your city" list="hm-cities" autoComplete="address-level2" />
-                  <datalist id="hm-cities">
-                    {cityOptions.map((c) => <option key={c} value={c} />)}
-                  </datalist>
-                </div>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Delivery address</h2>
+              <div className="mt-5">
+                <AddressSection
+                  user={user}
+                  cityOptions={cityOptions}
+                  selectedId={selectedAddress?.id}
+                  onSelect={setSelectedAddress}
+                />
               </div>
             </div>
 
@@ -389,11 +372,14 @@ export default function CheckoutPage() {
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={placeOrder}
-              disabled={processing}
-              className="mt-5 w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-60"
+              disabled={processing || !selectedAddress}
+              className="mt-5 w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:cursor-not-allowed disabled:opacity-50"
             >
               {method === "cod" ? "Place order" : `Pay ${formatINR(totals.total)} (demo)`}
             </motion.button>
+            {!selectedAddress && (
+              <p className="mt-3 text-center text-[11px] font-bold text-accent">Choose or add a delivery address to place your order.</p>
+            )}
             <p className="mt-3 text-center text-[11px] font-semibold text-soft">No real payment is processed in this demo.</p>
           </aside>
         </div>
