@@ -22,10 +22,10 @@ const ITEMS = [
  * icon+label tab with an active pill.
  */
 const ADMIN_ITEMS = [
-  { href: "/dashboard/admin", label: "Overview", Icon: IconHome, match: (p) => p === "/dashboard/admin" },
-  { href: "/dashboard/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/dashboard/admin/restaurants") },
+  { href: "/", label: "Overview", Icon: IconHome, match: (p) => p === "/" },
+  { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/restaurants") },
   null, // partner requests sit in the middle, raised
-  { href: "/dashboard/admin/orders", label: "Orders", Icon: IconBag, match: (p) => p.startsWith("/dashboard/admin/orders") },
+  { href: "/admin/orders", label: "Orders", Icon: IconBag, match: (p) => p.startsWith("/admin/orders") },
   { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") },
 ];
 
@@ -50,9 +50,9 @@ export default function MobileBottomNav() {
             return isAdmin ? (
               <div key="admin-center" className="flex justify-center">
                 <Link
-                  href="/dashboard/admin/applications"
+                  href="/admin/applications"
                   aria-label="Partner requests"
-                  aria-current={pathname.startsWith("/dashboard/admin/applications") ? "page" : undefined}
+                  aria-current={pathname.startsWith("/admin/applications") ? "page" : undefined}
                   className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
                 >
                   <IconUtensils width={22} height={22} />

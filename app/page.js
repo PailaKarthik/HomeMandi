@@ -6,6 +6,9 @@ import RestaurantCard from "@/components/cards/RestaurantCard";
 import DishCard from "@/components/cards/DishCard";
 import { IconArrow } from "@/components/ui/icons";
 import { fetchRestaurants, fetchAllDishes, fetchBanners } from "@/lib/server/catalog";
+import { cookies } from "next/headers";
+import AdminShell from "@/components/admin/AdminShell";
+import AdminOverview from "@/components/admin/AdminOverview";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +56,15 @@ function SectionRow({ title, href, label = "View all" }) {
  * Every rail is horizontally scrollable; empty sections hide themselves.
  */
 export default async function HomePage() {
+  // Admins: "/" itself is the dashboard — no storefront, no /dashboard detour.
+  if ((await cookies()).get("hm-user-role")?.value === "admin") {
+    return (
+      <AdminShell>
+        <AdminOverview />
+      </AdminShell>
+    );
+  }
+
   const [restaurants, dishes, banners] = await Promise.all([
     fetchRestaurants(),
     fetchAllDishes(),

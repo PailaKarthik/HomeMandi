@@ -53,11 +53,12 @@ INSERT INTO users (name, email, password_hash, role)
 VALUES ('Admin', 'admin@your-domain.com', crypt('YourStrongPassword', gen_salt('bf')), 'admin');
 ```
 
-From then on, admins manage everything from `/dashboard/admin` — including
+From then on, admins manage everything from the dashboard at `/`
+(sections under `/admin/*`) — including
 changing any user's role or removing accounts. Customers, restaurant owners
 and riders self-register normally (registration can never create an admin).
 Restaurant owners apply from the Partner page (`/partner`); admins review
-requests in `/dashboard/admin/applications` and approve (creates the
+requests in `/admin/applications` and approve (creates the
 restaurant + upgrades the applicant to the restaurant role) or reject.
 There is no static/demo dataset — every page renders
 live Postgres content (empty tables show proper empty states).
@@ -69,7 +70,7 @@ live Postgres content (empty tables show proper empty states).
 | `customer` | `/orders`, `/account` | Browse, cart, coupons, checkout, track & cancel orders, reorder |
 | `restaurant` | `/dashboard/restaurant` | Apply to list, manage own menu (add/price/activate), move orders `placed → confirmed → preparing → ready` |
 | `delivery` | `/dashboard/delivery` | See ready-order pool, accept (atomic — one rider wins), mark picked up / delivered (COD marked paid on delivery) |
-| `admin` | `/dashboard/admin` (multi-page, own sidebar) | Overview stats, partner requests (approve creates restaurant + assigns restaurant role), approve/reject/suspend kitchens, users & roles (edit role, block, remove), coupons, home banners, all orders with cancel/advance. Admins see only this dashboard in the nav — no customer pages |
+| `admin` | `/` itself is the dashboard (sections under `/admin/*`) | Overview stats, partner requests (approve creates restaurant + assigns restaurant role), approve/reject/suspend kitchens, users & roles (edit role, block, remove), coupons, home banners, all orders with cancel/advance. Admins see only the dashboard — middleware sends them there from every customer page |
 
 `/dashboard` redirects each role to its home. Order status is one shared
 state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,

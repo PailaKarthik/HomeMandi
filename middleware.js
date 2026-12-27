@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
 /**
- * Admins live in their dashboard — it is their home page.
- * Any customer/product page (home, mandis, restaurants, offers,
- * partner, checkout, orders) redirects an admin cookie straight to
- * /dashboard/admin. This is UX routing only (reads the role cookie
- * synced at login); the APIs still enforce the real JWT server-side.
+ * Admins live in their dashboard — and the dashboard IS the home page:
+ * "/" itself renders the admin dashboard for an admin cookie (see
+ * app/page.js). Every customer/product page redirects an admin
+ * straight back to "/" — no /dashboard detour. Old /dashboard/admin
+ * links also land on "/". UX routing only (role cookie synced at
+ * login); the APIs still enforce the real JWT server-side.
  */
 const CUSTOMER_PAGE = /^\/(mandis|restaurants|offers|partner|checkout|orders)(\/|$)/;
 
@@ -14,12 +15,16 @@ export function middleware(req) {
   if (role !== "admin") return NextResponse.next();
 
   const { pathname } = req.nextUrl;
-  if (pathname !== "/" && !CUSTOMER_PAGE.test(pathname)) return NextResponse.next();
+  const toHome = () => {
+    const url = req.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  };
 
-  const url = req.nextUrl.clone();
-  url.pathname = "/dashboard/admin";
-  url.search = "";
-  return NextResponse.redirect(url);
+  if (pathname.startsWith("/dashboard/admin")) return toHome();
+  if (pathname !== "/" && CUSTOMER_PAGE.test(pathname)) return toHome();
+  return NextResponse.next();
 }
 
 export const config = {

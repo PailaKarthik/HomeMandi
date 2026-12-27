@@ -34,12 +34,12 @@ function KpiCard({ label, value, sub, Icon, href }) {
 }
 
 const QUICK_ACTIONS = [
-  { href: "/dashboard/admin/applications", label: "Review partner requests", desc: "Approve new restaurants" },
-  { href: "/dashboard/admin/restaurants", label: "Manage restaurants", desc: "Approve, suspend, reject" },
-  { href: "/dashboard/admin/users", label: "Users & roles", desc: "Assign roles, block accounts" },
-  { href: "/dashboard/admin/coupons", label: "Create a coupon", desc: "New offer code" },
-  { href: "/dashboard/admin/banners", label: "Home banners", desc: "What shows on the home page" },
-  { href: "/dashboard/admin/orders", label: "All orders", desc: "Track every order" },
+  { href: "/admin/applications", label: "Review partner requests", desc: "Approve new restaurants" },
+  { href: "/admin/restaurants", label: "Manage restaurants", desc: "Approve, suspend, reject" },
+  { href: "/admin/users", label: "Users & roles", desc: "Assign roles, block accounts" },
+  { href: "/admin/coupons", label: "Create a coupon", desc: "New offer code" },
+  { href: "/admin/banners", label: "Home banners", desc: "What shows on the home page" },
+  { href: "/admin/orders", label: "All orders", desc: "Track every order" },
 ];
 
 export default function AdminOverview() {
@@ -90,12 +90,12 @@ export default function AdminOverview() {
       {(pendingApps > 0 || pendingRestaurants > 0) && (
         <div className="mt-4 flex flex-wrap gap-2">
           {pendingApps > 0 && (
-            <Link href="/dashboard/admin/applications" className="rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-onaccent shadow-glow transition-transform hover:scale-[1.03] active:scale-95">
+            <Link href="/admin/applications" className="rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-onaccent shadow-glow transition-transform hover:scale-[1.03] active:scale-95">
               {pendingApps} partner application{pendingApps === 1 ? "" : "s"} waiting for review
             </Link>
           )}
           {pendingRestaurants > 0 && (
-            <Link href="/dashboard/admin/restaurants" className="rounded-full border border-accent/50 bg-accent/10 px-4 py-2 text-xs font-extrabold text-accent transition-colors hover:bg-accent hover:text-onaccent">
+            <Link href="/admin/restaurants" className="rounded-full border border-accent/50 bg-accent/10 px-4 py-2 text-xs font-extrabold text-accent transition-colors hover:bg-accent hover:text-onaccent">
               {pendingRestaurants} restaurant{pendingRestaurants === 1 ? "" : "s"} pending review
             </Link>
           )}
@@ -106,11 +106,11 @@ export default function AdminOverview() {
         <KpiCard label="Total revenue" value={stats ? formatINR(rev.gross) : "—"} sub="All time, excl. cancelled" />
         <KpiCard label="Revenue today" value={stats ? formatINR(rev.today) : "—"} Icon={IconClock} />
         <KpiCard label="Avg order value" value={stats ? formatINR(rev.avgOrderValue) : "—"} Icon={IconBag} sub={`${rev.totalOrders ?? 0} orders all time`} />
-        <KpiCard label="Orders today" value={stats ? rev.ordersToday ?? 0 : "—"} Icon={IconBag} href="/dashboard/admin/orders" />
-        <KpiCard label="Partner applications" value={stats ? pendingApps : "—"} sub="Waiting for review" Icon={IconUtensils} href="/dashboard/admin/applications" />
-        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} Icon={IconStore} href="/dashboard/admin/restaurants" />
-        <KpiCard label="Total users" value={stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : "—"} Icon={IconUser} href="/dashboard/admin/users" />
-        <KpiCard label="Coupon redemptions" value={stats ? stats.coupons?.redemptions ?? 0 : "—"} Icon={IconTag} sub={`${stats?.coupons?.active ?? 0} active coupons`} href="/dashboard/admin/coupons" />
+        <KpiCard label="Orders today" value={stats ? rev.ordersToday ?? 0 : "—"} Icon={IconBag} href="/admin/orders" />
+        <KpiCard label="Partner applications" value={stats ? pendingApps : "—"} sub="Waiting for review" Icon={IconUtensils} href="/admin/applications" />
+        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} Icon={IconStore} href="/admin/restaurants" />
+        <KpiCard label="Total users" value={stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : "—"} Icon={IconUser} href="/admin/users" />
+        <KpiCard label="Coupon redemptions" value={stats ? stats.coupons?.redemptions ?? 0 : "—"} Icon={IconTag} sub={`${stats?.coupons?.active ?? 0} active coupons`} href="/admin/coupons" />
       </div>
 
       <h3 className="mt-8 text-base font-extrabold tracking-tight">Quick actions</h3>
