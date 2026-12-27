@@ -68,7 +68,7 @@ export default async function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-6 text-xs font-semibold text-soft sm:flex-row">
-          <p>© 2026 Home Mandi · Built with Next.js</p>
+          <p>© 2026 Home Mandi</p>
           <p>Food delivery, made simple</p>
         </div>
       </div>

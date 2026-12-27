@@ -8,6 +8,7 @@ import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AddressSection from "@/components/checkout/AddressSection";
+import BackButton from "@/components/ui/BackButton";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
@@ -39,6 +40,7 @@ export default function CheckoutPage() {
   const [cvv, setCvv] = useState("");
   const [error, setError] = useState("");
   const [couponCode, setCouponCode] = useState("");
+  const [availableCoupons, setAvailableCoupons] = useState([]);
   const [coupon, setCoupon] = useState(null); // { code, discount }
   const [couponMsg, setCouponMsg] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -91,8 +93,20 @@ export default function CheckoutPage() {
     return { discount, delivery, gst, deposit, total };
   }, [items, coupon]);
 
-  const applyCoupon = async () => {
-    const code = couponCode.trim().toUpperCase();
+  // Available coupons for the dropdown (public list).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await apiFetch("/api/coupons");
+        if (!cancelled) setAvailableCoupons(data.coupons || []);
+      } catch { /* dropdown stays empty; manual entry still works via offers page codes */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const applyCoupon = async (codeArg) => {
+    const code = (codeArg ?? couponCode).trim().toUpperCase();
     if (!code) return setCouponMsg("Enter a coupon code first.");
     setCouponMsg("Checking…");
     try {
@@ -242,15 +256,18 @@ export default function CheckoutPage() {
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-6xl">
-        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout</p>
-        <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Checkout
-        </h1>
+        <div className="flex items-center gap-3">
+          <BackButton fallback="/mandis" />
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Checkout
+          </h1>
+        </div>
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="min-w-0 space-y-6">
+        {/* Mobile order: items+coupon → address → payment → bill+pay.
+            Desktop: 2 columns (steps left, items/bill right). */}
+        <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
             {/* delivery address — saved addresses; form only when none chosen */}
-            <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">
+            <div className="order-2 rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7 lg:col-start-1 lg:row-start-1">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 01</p>
               <h2 className="mt-1.5 text-xl font-bold tracking-tight">Delivery address</h2>
               <div className="mt-5">
@@ -264,7 +281,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* payment */}
-            <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">
+            <div className="order-3 rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7 lg:col-start-1 lg:row-start-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 02</p>
               <h2 className="mt-1.5 text-xl font-bold tracking-tight">Payment <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-[0.14em] text-soft">(dummy)</span></h2>
               <div className="mt-6 space-y-3">
@@ -300,11 +317,10 @@ export default function CheckoutPage() {
                 Dummy payment only — please never enter real card or UPI details on a demo.
               </p>
             </div>
-          </div>
 
-          {/* summary */}
-          <aside className="rounded-[20px] border border-ink/10 bg-card p-6 lg:sticky lg:top-28">
-            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
+          {/* items + coupon — first on mobile, right column on desktop */}
+          <section className="order-1 rounded-[20px] border border-ink/10 bg-card p-6 lg:col-start-2 lg:row-start-1">
+            <h2 className="text-lg font-bold tracking-tight">Your items</h2>
             <ul className="mt-5 divide-y divide-ink/10">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 py-3.5">
@@ -337,23 +353,36 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <input
+                <div>
+                  <label htmlFor="co-coupon" className={labelCls}>Coupon</label>
+                  <select
+                    id="co-coupon"
                     className={inputCls}
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                    placeholder="Coupon code (optional)"
-                    aria-label="Coupon code"
-                  />
-                  <button type="button" onClick={applyCoupon} className="shrink-0 rounded-xl bg-ink px-4 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
-                    Apply
-                  </button>
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      setCouponCode(code);
+                      if (code) applyCoupon(code);
+                    }}
+                    aria-label="Choose a coupon"
+                  >
+                    <option value="">Choose a coupon (optional)</option>
+                    {availableCoupons.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} — {c.value}{c.title ? ` · ${c.title}` : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               )}
               {couponMsg && <p className="mt-2 text-xs font-semibold text-soft">{couponMsg}</p>}
             </div>
+          </section>
 
-            <dl className="mt-2 space-y-2 border-t border-ink/10 pt-4 text-sm font-semibold text-soft">
+          {/* bill + pay button — last on mobile, right column on desktop */}
+          <section className="order-4 rounded-[20px] border border-ink/10 bg-card p-6 lg:col-start-2 lg:row-start-2 lg:sticky lg:top-28 lg:self-start">
+            <h2 className="text-lg font-bold tracking-tight">Bill details</h2>
+            <dl className="mt-4 space-y-2 text-sm font-semibold text-soft">
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{formatINR(subtotal)}</dd></div>
               {coupon && (
                 <div className="flex justify-between text-accent"><dt>Coupon ({coupon.code})</dt><dd>−{formatINR(coupon.discount)}</dd></div>
@@ -381,7 +410,7 @@ export default function CheckoutPage() {
               <p className="mt-3 text-center text-[11px] font-bold text-accent">Choose or add a delivery address to place your order.</p>
             )}
             <p className="mt-3 text-center text-[11px] font-semibold text-soft">No real payment is processed in this demo.</p>
-          </aside>
+          </section>
         </div>
       </div>
 

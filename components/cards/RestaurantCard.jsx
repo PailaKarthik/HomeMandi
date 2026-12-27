@@ -11,9 +11,9 @@ export default function RestaurantCard({ restaurant, compact = false }) {
     return (
       <Link
         href={`/restaurants/${restaurant.slug}`}
-        className="group flex h-[92px] overflow-hidden rounded-[16px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:h-[116px] sm:rounded-[18px]"
+        className="group flex h-[84px] overflow-hidden rounded-[16px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:h-[104px] sm:rounded-[18px]"
       >
-        <span className="relative block w-[92px] shrink-0 overflow-hidden bg-surface sm:w-[116px]">
+        <span className="relative block w-[84px] shrink-0 overflow-hidden bg-surface sm:w-[104px]">
           <Image
             src={restaurant.image}
             alt={restaurant.name}
@@ -72,14 +72,14 @@ export default function RestaurantCard({ restaurant, compact = false }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-accent sm:text-[10px]">
           {restaurant.cuisine}
         </p>
-        <h3 className="mt-1.5 line-clamp-2 min-h-[42px] font-display text-[16px] font-semibold leading-snug tracking-tight sm:mt-2 sm:line-clamp-1 sm:min-h-0 sm:text-[20px]">
+        <h3 className="mt-1 line-clamp-2 font-display text-[15px] font-semibold leading-snug tracking-tight sm:mt-1.5 sm:line-clamp-1 sm:text-lg">
           {restaurant.name}
         </h3>
-        <p className="pretty mt-1.5 line-clamp-2 min-h-[36px] text-[13px] leading-relaxed text-soft sm:mt-2 sm:min-h-[44px] sm:text-sm">
+        <p className="pretty mt-1 line-clamp-2 text-[12px] leading-relaxed text-soft sm:mt-1.5 sm:text-[13px]">
           {restaurant.tagline}
         </p>
 

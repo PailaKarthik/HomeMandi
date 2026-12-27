@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
+import BackButton from "@/components/ui/BackButton";
 
 const primaryBtnCls =
   "rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
@@ -90,10 +91,10 @@ export default function DeliveryDashboard() {
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-4xl">
-        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Delivery dashboard</p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Rider <em className="font-display font-medium italic text-accent">console</em>
-        </h1>
+        <div className="flex items-center gap-3">
+          <BackButton fallback="/account" />
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Delivery dashboard</h1>
+        </div>
 
         {error && (
           <p role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">

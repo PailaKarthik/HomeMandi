@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
+import { useAuth } from "@/providers/AuthProvider";
 import { IconBag, IconHome, IconStore, IconUser, IconUtensils } from "@/components/ui/icons";
 
 // Offers and Partner live in the profile (Account) section — not in this bar.
@@ -20,9 +21,20 @@ const ITEMS = [
  * centre (thumb-friendly, modern app-style), everything else is a clean
  * icon+label tab with an active pill.
  */
+const ADMIN_ITEMS = [
+  { href: "/dashboard/admin", label: "Overview", Icon: IconHome, match: (p) => p === "/dashboard/admin" },
+  { href: "/dashboard/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/dashboard/admin/restaurants") },
+  null, // partner requests sit in the middle, raised
+  { href: "/dashboard/admin/orders", label: "Orders", Icon: IconBag, match: (p) => p.startsWith("/dashboard/admin/orders") },
+  { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") },
+];
+
 export default function MobileBottomNav() {
   const pathname = usePathname() || "/";
   const { count } = useCart();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const items = isAdmin ? ADMIN_ITEMS : ITEMS;
 
   return (
     <div
@@ -33,9 +45,20 @@ export default function MobileBottomNav() {
         aria-label="Mobile quick actions"
         className="grid grid-cols-5 items-end rounded-[28px] border border-ink/10 bg-surface px-2 pb-2 pt-2 shadow-lift"
       >
-        {ITEMS.map((item, i) => {
+        {items.map((item, i) => {
           if (!item) {
-            return (
+            return isAdmin ? (
+              <div key="admin-center" className="flex justify-center">
+                <Link
+                  href="/dashboard/admin/applications"
+                  aria-label="Partner requests"
+                  aria-current={pathname.startsWith("/dashboard/admin/applications") ? "page" : undefined}
+                  className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
+                >
+                  <IconUtensils width={22} height={22} />
+                </Link>
+              </div>
+            ) : (
               <div key="cart" className="flex justify-center">
                 <Link
                   href="/checkout"

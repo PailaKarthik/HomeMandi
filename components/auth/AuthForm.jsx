@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
-import { IconShield, LogoMark } from "@/components/ui/icons";
+import { IconEye, IconEyeOff, IconShield, LogoMark } from "@/components/ui/icons";
+import BackButton from "@/components/ui/BackButton";
 import { roleHome } from "@/lib/domain/roles";
 
 /**
@@ -36,6 +37,8 @@ export default function AuthForm({ mode }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [next, setNext] = useState(null);
@@ -49,7 +52,13 @@ export default function AuthForm({ mode }) {
     if (isRegister && name.trim().length < 2) return setError("Please enter your full name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return setError("Please enter a valid email address.");
+    if (phone.trim() && phone.replace(/\D/g, "").length < 10)
+      return setError("Phone number needs at least 10 digits.");
     if (password.length < 8) return setError("Password needs at least 8 characters.");
+    if (!/[a-zA-Z]/.test(password) || !/\d/.test(password))
+      return setError("Password needs at least one letter and one number.");
+    if (isRegister && password !== confirmPassword)
+      return setError("Passwords do not match. Please type the same password in both boxes.");
     setError("");
     setBusy(true);
     try {
@@ -70,6 +79,9 @@ export default function AuthForm({ mode }) {
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
+      <div className="mx-auto mb-3 w-full max-w-md">
+        <BackButton fallback="/" />
+      </div>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -117,8 +129,33 @@ export default function AuthForm({ mode }) {
           )}
           <div>
             <label htmlFor="hm-password" className={labelCls}>Password</label>
-            <input id="hm-password" type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" autoComplete={isRegister ? "new-password" : "current-password"} />
+            <div className="relative">
+              <input
+                id="hm-password"
+                type={showPassword ? "text" : "password"}
+                className={`${inputCls} pr-12`}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters, with a number"
+                autoComplete={isRegister ? "new-password" : "current-password"}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-soft transition-colors hover:bg-accent/10 hover:text-accent"
+              >
+                {showPassword ? <IconEyeOff width={18} height={18} /> : <IconEye width={18} height={18} />}
+              </button>
+            </div>
           </div>
+          {isRegister && (
+            <div>
+              <label htmlFor="hm-confirm" className={labelCls}>Confirm password</label>
+              <input id="hm-confirm" type={showPassword ? "text" : "password"} className={inputCls} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Type the same password again" autoComplete="new-password" />
+            </div>
+          )}
 
           <motion.button
             type="submit"

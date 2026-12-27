@@ -2,6 +2,7 @@ import OfferCard from "@/components/cards/OfferCard";
 import Reveal from "@/components/ui/Reveal";
 import { fetchCoupons } from "@/lib/server/catalog";
 import { IconCheck } from "@/components/ui/icons";
+import BackButton from "@/components/ui/BackButton";
 
 export const dynamic = "force-dynamic";
 
@@ -20,19 +21,13 @@ export default async function OffersPage() {
   const OFFERS = await fetchCoupons();
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow justify-center">
-          <span aria-hidden className="h-px w-8 bg-accent" /> Live offers
-          <span aria-hidden className="h-px w-8 bg-accent" />
-        </p>
-        <h1 className="balance mt-2 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-          Offers
-        </h1>
-        <p className="pretty mx-auto mt-5 max-w-xl text-lg leading-relaxed text-soft">
-          {OFFERS.length > 0
-            ? `${OFFERS.length} active coupon${OFFERS.length === 1 ? "" : "s"} right now. Copy a code and apply it at checkout.`
-            : "New coupons land here as soon as they're live."}
-        </p>
+      <div className="mx-auto max-w-3xl">
+        <div className="flex items-center gap-3">
+          <BackButton fallback="/" />
+          <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+            Offers
+          </h1>
+        </div>
       </div>
 
       {OFFERS.length === 0 ? (

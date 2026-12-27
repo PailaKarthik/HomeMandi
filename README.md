@@ -56,8 +56,10 @@ VALUES ('Admin', 'admin@your-domain.com', crypt('YourStrongPassword', gen_salt('
 From then on, admins manage everything from `/dashboard/admin` — including
 changing any user's role or removing accounts. Customers, restaurant owners
 and riders self-register normally (registration can never create an admin).
-Restaurant owners then apply from their dashboard; admins approve before a
-kitchen goes public. There is no static/demo dataset — every page renders
+Restaurant owners apply from the Partner page (`/partner`); admins review
+requests in `/dashboard/admin/applications` and approve (creates the
+restaurant + upgrades the applicant to the restaurant role) or reject.
+There is no static/demo dataset — every page renders
 live Postgres content (empty tables show proper empty states).
 
 ## Roles & dashboards
@@ -67,7 +69,7 @@ live Postgres content (empty tables show proper empty states).
 | `customer` | `/orders`, `/account` | Browse, cart, coupons, checkout, track & cancel orders, reorder |
 | `restaurant` | `/dashboard/restaurant` | Apply to list, manage own menu (add/price/activate), move orders `placed → confirmed → preparing → ready` |
 | `delivery` | `/dashboard/delivery` | See ready-order pool, accept (atomic — one rider wins), mark picked up / delivered (COD marked paid on delivery) |
-| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, manage users (edit roles, block/unblock, remove), create/edit/delete coupons, moderate reviews, all orders with cancel |
+| `admin` | `/dashboard/admin` (multi-page, own sidebar) | Overview stats, partner requests (approve creates restaurant + assigns restaurant role), approve/reject/suspend kitchens, users & roles (edit role, block, remove), coupons, home banners, all orders with cancel/advance. Admins see only this dashboard in the nav — no customer pages |
 
 `/dashboard` redirects each role to its home. Order status is one shared
 state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,
@@ -112,7 +114,9 @@ Authenticated flows require the database (clear 503 if unconfigured).
 - Coupons: `POST /api/coupons/validate`
 - Restaurant: `POST /api/restaurant/apply`, `GET /api/restaurant/me`, menu CRUD under `/api/restaurant/menu`, order flow under `/api/restaurant/orders`
 - Delivery: `GET /api/delivery/available`, `GET /api/delivery/mine`, `POST /api/delivery/orders/[id]/accept`, `PATCH /api/delivery/orders/[id]`
-- Admin: `/api/admin/stats`, `/api/admin/restaurants`, `/api/admin/users`, `/api/admin/coupons`, `/api/admin/orders`
+- Admin: `/api/admin/stats`, `/api/admin/restaurants`, `/api/admin/users`, `/api/admin/coupons`, `/api/admin/orders`, `/api/admin/applications` (+ `[id]` approve/reject)
+- Partner: `GET/POST /api/partner/apply` (login required; status tracked on `/partner`)
+- Addresses: `GET/POST /api/addresses`, `PATCH/DELETE /api/addresses/[id]` (owner-only; used at checkout + My Account → Saved addresses)
 
 ## Build / deploy
 

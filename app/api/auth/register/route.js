@@ -7,8 +7,21 @@ import { REGISTERABLE_ROLES } from "@/lib/domain/roles";
 const schema = z.object({
   name: z.string().trim().min(2, "Name needs at least 2 characters").max(80),
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
-  password: z.string().min(8, "Password needs at least 8 characters").max(128),
-  phone: z.string().trim().max(20).optional().default(""),
+  password: z
+    .string()
+    .min(8, "Password needs at least 8 characters")
+    .max(128)
+    .refine((v) => /[a-zA-Z]/.test(v) && /\d/.test(v), "Password needs at least one letter and one number"),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => {
+      const digits = v.replace(/\D/g, "");
+      return digits.length === 0 || digits.length >= 10;
+    }, "Phone number needs at least 10 digits")
+    .optional()
+    .default(""),
   role: z.enum(REGISTERABLE_ROLES).default("customer"),
 });
 

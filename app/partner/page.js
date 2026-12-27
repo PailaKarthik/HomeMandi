@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
 import { IconArrow } from "@/components/ui/icons";
+import BackButton from "@/components/ui/BackButton";
+import PartnerApplyForm from "@/components/partner/PartnerApplyForm";
 import { fetchRestaurants } from "@/lib/server/catalog";
 
 export const metadata = {
@@ -26,17 +28,13 @@ export default async function PartnerPage() {
   const kitchenCount = (await fetchRestaurants().catch(() => [])).length;
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="eyebrow justify-center">
-          <span aria-hidden className="h-px w-8 bg-accent" /> For partners
-        </p>
-        <h1 className="balance mt-2 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-          Grow with <em className="font-display font-medium italic text-accent">Home Mandi</em>
-        </h1>
-        <p className="pretty mx-auto mt-4 max-w-xl text-base leading-relaxed text-soft sm:text-lg">
-          Join as a kitchen partner — apply, get approved, and start selling.
-        </p>
-
+      <div className="mx-auto max-w-2xl">
+        <div className="flex items-center gap-3">
+          <BackButton fallback="/account" />
+          <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+            Partner with <em className="font-display font-medium italic text-accent">Home Mandi</em>
+          </h1>
+        </div>
       </div>
 
       {/* how it works */}
@@ -64,8 +62,13 @@ export default async function PartnerPage() {
         ))}
       </div>
 
+      {/* apply form */}
+      <div className="mx-auto mt-10 max-w-3xl">
+        <PartnerApplyForm />
+      </div>
+
       {/* CTA */}
-      <Reveal className="mx-auto mt-12 max-w-5xl">
+      <Reveal className="mx-auto mt-10 max-w-5xl">
         <div className="rounded-[24px] bg-gradient-to-r from-accent to-flame p-6 text-center text-onaccent shadow-lift sm:p-8">
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Ready when you are.</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-onaccent/80">
@@ -74,17 +77,17 @@ export default async function PartnerPage() {
               : "Be the first kitchen on board."}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <Link
-              href="/restaurants"
+            <a
+              href="#apply"
               className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-3 text-sm font-bold text-flame shadow-lift transition-all hover:bg-white active:scale-95"
             >
-              Browse kitchens <IconArrow width={15} height={15} />
-            </Link>
+              Apply now <IconArrow width={15} height={15} />
+            </a>
             <Link
-              href="/offers"
+              href="/restaurants"
               className="inline-flex items-center rounded-full border border-white/60 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
             >
-              See offers
+              See kitchens on Home Mandi
             </Link>
           </div>
         </div>

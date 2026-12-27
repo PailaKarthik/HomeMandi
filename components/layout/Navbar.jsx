@@ -16,7 +16,6 @@ const LINKS = [
   { href: "/mandis", label: "Mandis", match: (p) => p.startsWith("/mandis") },
   { href: "/restaurants", label: "Restaurants", match: (p) => p.startsWith("/restaurants") },
   { href: "/offers", label: "Offers", match: (p) => p.startsWith("/offers") },
-  { href: "/partner", label: "Partner", match: (p) => p.startsWith("/partner") },
 ];
 
 /** Quiet ghost icon button — no border, no shadow, soft tint on hover. */
@@ -88,7 +87,7 @@ export default function Navbar({ stripOffset = false }) {
           initial={{ y: -24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className={`flex h-[60px] items-center justify-between gap-2 rounded-full border px-3 pl-2 transition-[border-color,box-shadow] duration-300 sm:px-4 ${
+          className={`flex h-[60px] items-center justify-between gap-3 rounded-full border px-4 pl-2.5 transition-[border-color,box-shadow] duration-300 sm:px-5 ${
             scrolled
               ? "border-ink/10 bg-surface shadow-[0_10px_36px_-16px_rgb(var(--ink)/0.35)]"
               : "border-ink/10 bg-surface"
@@ -102,6 +101,20 @@ export default function Navbar({ stripOffset = false }) {
             </span>
           </Link>
 
+          {/* Admins see only their dashboard in the nav — no customer pages. */}
+          {user?.role === "admin" ? (
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+              <Link
+                href="/dashboard/admin"
+                aria-current={pathname.startsWith("/dashboard/admin") ? "page" : undefined}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  pathname.startsWith("/dashboard/admin") ? "bg-accent/10 font-bold text-accent" : "text-ink/70 hover:bg-accent/5 hover:text-ink"
+                }`}
+              >
+                Admin dashboard
+              </Link>
+            </nav>
+          ) : (
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {LINKS.map((link) => {
               const active = isActive(link);
@@ -121,11 +134,12 @@ export default function Navbar({ stripOffset = false }) {
               );
             })}
           </nav>
+          )}
 
           {/* search — inline pill with live suggestions on md+ screens */}
-          <NavbarSearch className="mx-2 hidden min-w-0 flex-1 md:block lg:max-w-md" />
+          <NavbarSearch className="mx-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {/* search toggle — mobile/tablet */}
             <button
               type="button"
