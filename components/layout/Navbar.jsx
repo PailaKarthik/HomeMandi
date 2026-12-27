@@ -48,7 +48,7 @@ export default function Navbar({ stripOffset = false }) {
     pathname.startsWith("/account") || pathname.startsWith("/login") || pathname.startsWith("/register");
 
   return (
-    <header className={`fixed inset-x-0 z-50 ${stripOffset ? "top-[48px] sm:top-[52px]" : "top-3 sm:top-4"}`}>
+    <header className={`fixed inset-x-0 z-50 ${stripOffset ? "top-[44px] sm:top-12" : "top-3 sm:top-4"}`}>
       <div className="shell">
         <motion.div
           initial={{ y: -70, opacity: 0 }}

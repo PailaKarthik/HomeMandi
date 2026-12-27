@@ -50,11 +50,11 @@ export default function TopOfferStrip({ offers }) {
   };
 
   const sideBtn =
-    "grid h-7 w-7 shrink-0 place-items-center rounded-full text-onaccent transition-all hover:bg-white/25 active:scale-90";
+    "grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#fff0dc]/60 transition-all hover:bg-white/10 hover:text-[#fff0dc] active:scale-90";
 
   return (
     <div
-      className="fixed inset-x-0 top-0 z-[60] flex h-9 items-center gap-1 bg-gradient-to-r from-accent to-flame px-2 text-onaccent shadow-sm sm:px-3"
+      className="fixed inset-x-0 top-0 z-[60] flex h-8 items-center gap-1 bg-[#1d1206] px-2 text-[#fff0dc]/85 sm:px-3"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
@@ -68,7 +68,7 @@ export default function TopOfferStrip({ offers }) {
         type="button"
         onClick={copyCode}
         aria-label={`Copy coupon code ${offer.code}`}
-        className="relative min-w-0 flex-1 overflow-hidden text-center text-[11px] font-bold leading-none sm:text-xs"
+        className="relative min-w-0 flex-1 overflow-hidden text-center text-[11px] font-semibold leading-none"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -86,8 +86,8 @@ export default function TopOfferStrip({ offers }) {
             ) : (
               <>
                 <span className="truncate">
-                  {offer.value} · {offer.title || offer.desc}
-                  <span className="hidden font-semibold opacity-80 sm:inline"> · Code {offer.code} · Tap to copy</span>
+                  <span className="font-bold text-[#f5b25e]">{offer.value}</span> · {offer.title || offer.desc}
+                  <span className="hidden opacity-55 sm:inline"> · {offer.code} · Tap to copy</span>
                 </span>
               </>
             )}
