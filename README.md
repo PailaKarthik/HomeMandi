@@ -19,14 +19,13 @@ on **Neon Postgres**, with four role-based dashboards (Admin, Customer, Restaura
 
 ```bash
 npm install
-cp .env.example .env.local   # fill DATABASE_URL (Neon) + JWT_SECRET
+cp .env.example .env         # fill DATABASE_URL (Neon) + JWT_SECRET
 npm run db:migrate           # create tables on your Neon database
 npm run dev                  # http://localhost:3000
 ```
 
-Local dev without Neon: any Postgres works, e.g.
-`docker run -d --name hm-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=homemandi -p 5433:5432 postgres:16-alpine`
-with `DATABASE_URL="postgresql://postgres:postgres@localhost:5433/homemandi"`.
+The database is Neon Postgres only — set `DATABASE_URL` to your Neon's
+**pooled** connection string (`?sslmode=require`).
 
 ## Environment variables
 
