@@ -28,24 +28,20 @@ export default function AdminShell({ children }) {
   const pathname = usePathname() || "/";
   const [badges, setBadges] = useState({ applications: 0, restaurants: 0 });
 
+  // One lightweight counts request when the shell mounts — NOT on every
+  // navigation, and never the two full lists just to count pending items.
   useEffect(() => {
     if (user?.role !== "admin") return;
     let cancelled = false;
     (async () => {
       try {
-        const [apps, rests] = await Promise.all([
-          apiFetch("/api/admin/applications"),
-          apiFetch("/api/admin/restaurants"),
-        ]);
-        if (cancelled) return;
-        setBadges({
-          applications: (apps.applications || []).filter((a) => a.status === "pending").length,
-          restaurants: (rests.restaurants || []).filter((r) => r.status === "pending").length,
-        });
+        const data = await apiFetch("/api/admin/badges");
+        if (!cancelled && data.badges) setBadges(data.badges);
       } catch { /* badges are best-effort */ }
     })();
     return () => { cancelled = true; };
-  }, [user, pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.role]);
 
   const isActive = (href) => (href === "/overview" ? pathname === "/overview" : pathname.startsWith(href));
 

@@ -12,7 +12,23 @@ import { IconCheck } from "./icons";
  */
 export default function FilterSelect({ label, value, options, onChange, defaultValue, align = "left" }) {
   const [open, setOpen] = useState(false);
+  const [panelRight, setPanelRight] = useState(align === "right");
   const ref = useRef(null);
+
+  // Keep the panel on-screen on mobile: if it would overflow the right
+  // edge (button wrapped to the right side), open leftwards instead —
+  // and vice versa. Without this the panel gets clipped and "vanishes".
+  const toggle = () => {
+    if (!open && ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const w = 250;
+      let right = align === "right";
+      if (rect.left + w > window.innerWidth - 12) right = true;
+      if (right && rect.right - w < 12) right = false;
+      setPanelRight(right);
+    }
+    setOpen((o) => !o);
+  };
   const selected = options.find((o) => o.value === value) || options[0];
   const isDefault = value === defaultValue;
 
@@ -40,7 +56,7 @@ export default function FilterSelect({ label, value, options, onChange, defaultV
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label} filter`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
           isDefault
             ? "border-ink/15 bg-card text-ink hover:border-accent/60"
@@ -63,8 +79,8 @@ export default function FilterSelect({ label, value, options, onChange, defaultV
         <div
           role="listbox"
           aria-label={`${label} options`}
-          className={`absolute top-full z-40 mt-2 min-w-[190px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-ink/10 bg-card p-1.5 shadow-lift ${
-            align === "right" ? "right-0" : "left-0"
+          className={`absolute top-full z-50 mt-2 min-w-[190px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-ink/10 bg-card p-1.5 shadow-lift ${
+            panelRight ? "right-0" : "left-0"
           }`}
         >
           <div role="group" aria-label={label}>

@@ -9,7 +9,7 @@ import { AdminError, btnCls, dangerBtnCls, inputCls, submitBtnCls, useAdminList 
 const emptyForm = { code: "", title: "", discountType: "percent", discountValue: "", minOrder: "0", maxDiscount: "", expiresAt: "", usageLimit: "" };
 
 export default function AdminCoupons() {
-  const { items: coupons, error, busyId, act } = useAdminList("/api/admin/coupons", "coupons");
+  const { items: coupons, error, busyId, act, upsertItem, removeItem } = useAdminList("/api/admin/coupons", "coupons");
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(null);
@@ -31,10 +31,11 @@ export default function AdminCoupons() {
 
   const create = (e) => {
     e.preventDefault();
-    act("coupon-new", async () => {
-      await apiFetch("/api/admin/coupons", { method: "POST", body: { code: form.code.trim().toUpperCase(), ...payload(form) } });
-      setForm(emptyForm);
-    });
+    act(
+      "coupon-new",
+      () => apiFetch("/api/admin/coupons", { method: "POST", body: { code: form.code.trim().toUpperCase(), ...payload(form) } }),
+      (res) => { upsertItem(res.coupon); setForm(emptyForm); }
+    );
   };
 
   const startEdit = (c) => {
@@ -47,15 +48,15 @@ export default function AdminCoupons() {
   };
 
   const saveEdit = (c) =>
-    act(`cedit-${c.id}`, async () => {
-      await apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: payload(editForm) });
-      setEditForm(null);
-      setEditingId(null);
-    });
+    act(
+      `cedit-${c.id}`,
+      () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: payload(editForm) }),
+      (res) => { upsertItem(res.coupon); setEditForm(null); setEditingId(null); }
+    );
 
   const remove = (c) => {
     setConfirmDeleteId(null);
-    act(`cdel-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "DELETE" }));
+    act(`cdel-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "DELETE" }), (res) => removeItem(res.removed?.id || c.id));
   };
 
   const fields = (f, setF, prefix) => (
@@ -99,7 +100,7 @@ export default function AdminCoupons() {
                 {c.expiresAt ? ` · expires ${formatDateTime(c.expiresAt)}` : ""}
               </span>
               <span className={`text-xs font-bold ${c.isActive ? "text-green-600" : "text-red-500"}`}>{c.isActive ? "Active" : "Off"}</span>
-              <button type="button" disabled={busyId === `c-${c.id}`} onClick={() => act(`c-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: { isActive: !c.isActive } }))} className={btnCls}>
+              <button type="button" disabled={busyId === `c-${c.id}`} onClick={() => act(`c-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: { isActive: !c.isActive } }), (res) => upsertItem(res.coupon))} className={btnCls}>
                 {c.isActive ? "Deactivate" : "Activate"}
               </button>
               <button type="button" onClick={() => startEdit(c)} className={btnCls}>Edit</button>

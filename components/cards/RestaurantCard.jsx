@@ -1,42 +1,52 @@
 import Image from "next/image";
 import Link from "next/link";
-import { IconArrow, IconStar } from "@/components/ui/icons";
+import { IconArrow, IconClock, IconPin, IconStar } from "@/components/ui/icons";
 
 /**
- * Compact formal kitchen card — like real food apps: small rectangle on
- * mobile (2 across), structured Location/Time/Minimum table from sm up.
+ * Kitchen card — photo-first with a gradient scrim, cuisine + delivery
+ * chips on the image, rating pill, and a clean Location / Time /
+ * Minimum footer. Compact variant (mobile list rows) keeps the small
+ * horizontal shape but with the same chips and rating treatment.
  */
 export default function RestaurantCard({ restaurant, compact = false }) {
+  const freeDelivery = restaurant.delivery === "Free delivery";
+
   if (compact) {
     return (
       <Link
         href={`/restaurants/${restaurant.slug}`}
-        className="group flex h-[84px] overflow-hidden rounded-[16px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:h-[104px] sm:rounded-[18px]"
+        className="group flex h-[92px] overflow-hidden rounded-[18px] border border-ink/10 bg-card shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift sm:h-[108px]"
       >
-        <span className="relative block w-[84px] shrink-0 overflow-hidden bg-surface sm:w-[104px]">
+        <span className="relative block w-[100px] shrink-0 overflow-hidden bg-surface sm:w-[124px]">
           <Image
             src={restaurant.image}
             alt={restaurant.name}
             fill
-            sizes="116px"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            sizes="140px"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
           />
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-neutral-900">
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-neutral-900 shadow">
             <span className="text-amber-500">
               <IconStar />
             </span>
             {restaurant.rating.toFixed(1)}
           </span>
+          {freeDelivery && (
+            <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-onaccent">
+              Free delivery
+            </span>
+          )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-2.5 sm:gap-1 sm:p-3">
-          <span className="truncate text-sm font-bold tracking-tight sm:text-[15px]">{restaurant.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 sm:p-3.5">
+          <span className="truncate text-[15px] font-extrabold tracking-tight">{restaurant.name}</span>
+          <span className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-accent">{restaurant.cuisine}</span>
           <span className="truncate text-[11px] font-semibold text-soft sm:text-xs">
-            {restaurant.cuisine} · {restaurant.area}
+            {restaurant.area} · {restaurant.time} · Min ₹{restaurant.minOrder}
           </span>
-          <span className="truncate text-[11px] font-bold text-accent">
-            {restaurant.time} · Min ₹{restaurant.minOrder}
-            {restaurant.delivery === "Free delivery" ? " · Free delivery" : ""}
-          </span>
+        </span>
+        <span className="grid w-8 shrink-0 place-items-center text-soft transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-accent">
+          <IconArrow width={16} height={16} />
         </span>
       </Link>
     );
@@ -45,76 +55,76 @@ export default function RestaurantCard({ restaurant, compact = false }) {
   return (
     <Link
       href={`/restaurants/${restaurant.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-ink/10 bg-card transition-colors duration-300 hover:border-accent/50 sm:rounded-[20px]"
+      className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-ink/10 bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-lift"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-surface">
         <Image
           src={restaurant.image}
           alt={restaurant.name}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
         />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-bold text-neutral-900 sm:bottom-4 sm:left-4 sm:px-2.5 sm:text-xs">
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/10" />
+        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white sm:left-4 sm:top-4">
+          {restaurant.cuisine}
+        </span>
+        {freeDelivery && (
+          <span className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-onaccent sm:right-4 sm:top-4">
+            Free delivery
+          </span>
+        )}
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-neutral-900 shadow sm:bottom-4 sm:left-4">
           <span className="text-amber-500">
             <IconStar />
           </span>
           {restaurant.rating.toFixed(1)}
-          <span className="hidden font-semibold text-neutral-500 sm:inline">
-            ({restaurant.reviews.toLocaleString("en-IN")})
-          </span>
+          <span className="font-semibold text-neutral-500">({restaurant.reviews.toLocaleString("en-IN")})</span>
         </span>
-        {restaurant.delivery === "Free delivery" && (
-          <span className="absolute bottom-4 right-4 hidden rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white sm:inline-flex">
-            Free delivery
-          </span>
-        )}
+        <span className="absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white sm:bottom-4 sm:right-4 sm:inline-flex">
+          <IconClock width={12} height={12} className="text-accent" /> {restaurant.time}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-accent sm:text-[10px]">
-          {restaurant.cuisine}
-        </p>
-        <h3 className="mt-1 line-clamp-2 font-display text-[15px] font-semibold leading-snug tracking-tight sm:mt-1.5 sm:line-clamp-1 sm:text-lg">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="line-clamp-1 font-display text-xl font-bold leading-snug tracking-tight">
           {restaurant.name}
         </h3>
-        <p className="pretty mt-1 line-clamp-2 text-[12px] leading-relaxed text-soft sm:mt-1.5 sm:text-[13px]">
+        <p className="pretty mt-1 line-clamp-2 min-h-[40px] text-[13px] leading-relaxed text-soft">
           {restaurant.tagline}
         </p>
 
-        <div className="mt-auto">
-          {/* mobile meta row */}
-          <div className="mt-3.5 flex items-baseline justify-between gap-2 border-t border-ink/10 pt-3 text-[11px] sm:hidden">
-            <span className="min-w-0 truncate font-semibold text-soft">
-              {restaurant.city} · {restaurant.time}
-            </span>
-            <span className="shrink-0 font-bold">₹{restaurant.minOrder} min</span>
+        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-ink/10 pt-4">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-soft">
+              <IconPin width={11} height={11} className="text-accent" /> Location
+            </p>
+            <p className="mt-1 truncate text-[13px] font-bold">{restaurant.city}</p>
+            <p className="truncate text-[11px] font-semibold text-soft">{restaurant.area}</p>
           </div>
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-soft">
+              <IconClock width={11} height={11} className="text-accent" /> Time
+            </p>
+            <p className="mt-1 truncate text-[13px] font-bold">{restaurant.time}</p>
+            <p className="truncate text-[11px] font-semibold text-soft">delivery window</p>
+          </div>
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-soft">
+              <span className="text-accent">₹</span> Minimum
+            </p>
+            <p className="mt-1 truncate text-[13px] font-bold">{restaurant.minOrder}</p>
+            <p className="truncate text-[11px] font-semibold text-soft">order value</p>
+          </div>
+        </div>
 
-          {/* sm+ structured footer */}
-          <div className="hidden pt-4 sm:block">
-            <div className="grid grid-cols-3 gap-3 border-t border-ink/10 pt-4">
-              {[
-                ["Location", restaurant.city],
-                ["Time", restaurant.time],
-                ["Minimum", `₹${restaurant.minOrder}`],
-              ].map(([label, value]) => (
-                <div key={label} className="min-w-0">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-soft">{label}</p>
-                  <p className="mt-1 truncate text-[13px] font-bold">{value}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4">
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-soft transition-colors group-hover:text-accent">
-                View kitchen
-              </span>
-              <span className="text-soft transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent">
-                <IconArrow width={16} height={16} />
-              </span>
-            </div>
-          </div>
+        <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent">
+            View kitchen
+          </span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-accent transition-all duration-300 group-hover:translate-x-1 group-hover:bg-accent group-hover:text-onaccent">
+            <IconArrow width={15} height={15} />
+          </span>
         </div>
       </div>
     </Link>

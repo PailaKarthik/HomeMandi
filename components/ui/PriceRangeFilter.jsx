@@ -12,7 +12,21 @@ export default function PriceRangeFilter({ min, max, onChange, align = "left" })
   const [draftMin, setDraftMin] = useState("");
   const [draftMax, setDraftMax] = useState("");
   const [msg, setMsg] = useState("");
+  const [panelRight, setPanelRight] = useState(align === "right");
   const ref = useRef(null);
+
+  // Keep the panel inside the screen on mobile (no clipped/vanishing panels).
+  const toggle = () => {
+    if (!open && ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      const w = 260;
+      let right = align === "right";
+      if (rect.left + w > window.innerWidth - 12) right = true;
+      if (right && rect.right - w < 12) right = false;
+      setPanelRight(right);
+    }
+    setOpen((o) => !o);
+  };
 
   const isDefault = min == null && max == null;
   const label = isDefault
@@ -68,7 +82,7 @@ export default function PriceRangeFilter({ min, max, onChange, align = "left" })
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Price filter"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
           isDefault
             ? "border-ink/15 bg-card text-ink hover:border-accent/60"
@@ -91,8 +105,8 @@ export default function PriceRangeFilter({ min, max, onChange, align = "left" })
         <div
           role="dialog"
           aria-label="Price options"
-          className={`absolute top-full z-40 mt-2 w-[248px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-ink/10 bg-card p-4 shadow-lift ${
-            align === "right" ? "right-0" : "left-0"
+          className={`absolute top-full z-50 mt-2 w-[248px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-ink/10 bg-card p-4 shadow-lift ${
+            panelRight ? "right-0" : "left-0"
           }`}
         >
           <p className="text-xs font-extrabold text-ink">Price range</p>

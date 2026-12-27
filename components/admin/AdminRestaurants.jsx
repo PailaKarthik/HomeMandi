@@ -8,7 +8,7 @@ import { AdminError, btnCls, inputCls, primaryBtnCls, submitBtnCls, useAdminList
 const emptyForm = { name: "", city: "Hyderabad", area: "", cuisine: "", tagline: "", minOrder: "199", ownerEmail: "", status: "approved" };
 
 export default function AdminRestaurants() {
-  const { items: restaurants, error, busyId, act } = useAdminList("/api/admin/restaurants", "restaurants");
+  const { items: restaurants, error, busyId, act, upsertItem, mergeItem } = useAdminList("/api/admin/restaurants", "restaurants");
   const [form, setForm] = useState(emptyForm);
 
   if (restaurants === null) {
@@ -16,23 +16,25 @@ export default function AdminRestaurants() {
   }
 
   const setStatus = (id, status) =>
-    act(`r-${id}`, () => apiFetch(`/api/admin/restaurants/${id}`, { method: "PATCH", body: { status } }));
+    act(`r-${id}`, () => apiFetch(`/api/admin/restaurants/${id}`, { method: "PATCH", body: { status } }), (res) => mergeItem(id, res.restaurant));
 
   const create = (e) => {
     e.preventDefault();
-    act("restaurant-new", async () => {
-      await apiFetch("/api/admin/restaurants", {
-        method: "POST",
-        body: {
-          name: form.name.trim(), city: form.city.trim(), area: form.area.trim(),
-          cuisine: form.cuisine.trim(), tagline: form.tagline.trim(),
-          minOrder: Number(form.minOrder || 0),
-          ownerEmail: form.ownerEmail.trim() || undefined,
-          status: form.status,
-        },
-      });
-      setForm(emptyForm);
-    });
+    act(
+      "restaurant-new",
+      () =>
+        apiFetch("/api/admin/restaurants", {
+          method: "POST",
+          body: {
+            name: form.name.trim(), city: form.city.trim(), area: form.area.trim(),
+            cuisine: form.cuisine.trim(), tagline: form.tagline.trim(),
+            minOrder: Number(form.minOrder || 0),
+            ownerEmail: form.ownerEmail.trim() || undefined,
+            status: form.status,
+          },
+        }),
+      (res) => { upsertItem(res.restaurant); setForm(emptyForm); }
+    );
   };
 
   return (

@@ -44,23 +44,21 @@ const QUICK_ACTIONS = [
 
 export default function AdminOverview() {
   const [stats, setStats] = useState(null);
-  const [pendingApps, setPendingApps] = useState(0);
   const [error, setError] = useState("");
 
+  // Single request: stats now includes the pending-applications count, so
+  // no separate applications list download is needed here.
   useEffect(() => {
     (async () => {
       try {
-        const [s, a] = await Promise.all([
-          apiFetch("/api/admin/stats"),
-          apiFetch("/api/admin/applications"),
-        ]);
-        setStats(s);
-        setPendingApps((a.applications || []).filter((x) => x.status === "pending").length);
+        setStats(await apiFetch("/api/admin/stats"));
       } catch (err) {
         setError(err.message);
       }
     })();
   }, []);
+
+  const pendingApps = stats?.pendingApplications || 0;
 
   if (!stats && !error) {
     return (

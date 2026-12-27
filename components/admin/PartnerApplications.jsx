@@ -14,7 +14,7 @@ const STATUS_STYLE = {
 };
 
 export default function PartnerApplications() {
-  const { items, error, busyId, act } = useAdminList("/api/admin/applications", "applications");
+  const { items, error, busyId, act, mergeItem } = useAdminList("/api/admin/applications", "applications");
   const [filter, setFilter] = useState("pending");
   const [confirmRejectId, setConfirmRejectId] = useState(null);
 
@@ -34,10 +34,14 @@ export default function PartnerApplications() {
   };
 
   const decide = (a, action) =>
-    act(`app-${a.id}`, async () => {
-      await apiFetch(`/api/admin/applications/${a.id}`, { method: "POST", body: { action } });
-      setConfirmRejectId(null);
-    });
+    act(
+      `app-${a.id}`,
+      () => apiFetch(`/api/admin/applications/${a.id}`, { method: "POST", body: { action } }),
+      (res) => {
+        mergeItem(a.id, { status: res.status, restaurantId: res.restaurantId || a.restaurantId, decidedAt: new Date().toISOString() });
+        setConfirmRejectId(null);
+      }
+    );
 
   return (
     <div>

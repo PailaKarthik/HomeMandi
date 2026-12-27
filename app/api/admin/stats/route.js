@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
-  const [users, restaurants, orders, revenue, topRestaurants, coupons] = await Promise.all([
+  const [users, restaurants, orders, revenue, topRestaurants, coupons, pendingApps] = await Promise.all([
     query("SELECT role, count(*)::int AS n FROM users GROUP BY role"),
     query("SELECT status, count(*)::int AS n FROM restaurants GROUP BY status"),
     query("SELECT status, count(*)::int AS n FROM orders GROUP BY status"),
@@ -35,6 +35,7 @@ export const GET = route(async (req) => {
               COALESCE(SUM(used_count),0)::int AS redemptions
          FROM coupons`
     ),
+    query("SELECT count(*)::int AS n FROM partner_applications WHERE status = 'pending'"),
   ]);
   const byKey = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], r.n]));
   const rev = revenue.rows[0];
@@ -52,5 +53,6 @@ export const GET = route(async (req) => {
     },
     topRestaurants: topRestaurants.rows,
     coupons: coupons.rows[0],
+    pendingApplications: pendingApps.rows[0]?.n || 0,
   });
 });

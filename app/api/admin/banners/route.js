@@ -26,7 +26,9 @@ const createSchema = z.object({
       message: "Link must be an internal path or an http(s) URL.",
     })
     .default(""),
-  sortOrder: z.number().int().min(0).max(9999).default(0),
+  // Optional now: the admin form only uploads an image + title, so the
+  // server appends new banners after the current last position.
+  sortOrder: z.number().int().min(0).max(9999).optional(),
 });
 
 export const GET = route(async (req) => {
@@ -40,8 +42,9 @@ export const POST = route(async (req) => {
   const body = createSchema.parse(await readJson(req));
   const { rows } = await query(
     `INSERT INTO banners (title, subtitle, image_url, link_url, sort_order)
-     VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-    [body.title, body.subtitle, body.imageUrl, body.linkUrl, body.sortOrder]
+     VALUES ($1,$2,$3,$4, COALESCE($5, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM banners)))
+     RETURNING *`,
+    [body.title, body.subtitle, body.imageUrl, body.linkUrl, body.sortOrder ?? null]
   );
   return ok({ banner: mapBanner(rows[0]) }, 201);
 });

@@ -13,8 +13,12 @@ export const submitBtnCls =
   "rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
 
 /**
- * Shared admin list fetching: loads `data[key]` from an admin API route
- * and provides act(key, fn) which runs a mutation then reloads the list.
+ * Shared admin list fetching: loads `data[key]` from an admin API route.
+ *
+ * act(key, fn, applyResult) runs a mutation. When applyResult is given it
+ * updates the list LOCALLY from the mutation response (the APIs return the
+ * saved item) — no extra GET reload. Without it, act reloads the list
+ * (fallback). Local helpers: upsertItem, mergeItem, removeItem.
  */
 export function useAdminList(path, key) {
   const [items, setItems] = useState(null);
@@ -35,11 +39,40 @@ export function useAdminList(path, key) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  const act = async (k, fn) => {
+  const upsertItem = useCallback((item) => {
+    if (!item?.id) return;
+    setItems((prev) => {
+      if (!prev) return prev;
+      const exists = prev.some((x) => x.id === item.id);
+      const next = exists ? prev.map((x) => (x.id === item.id ? { ...x, ...item } : x)) : [...prev, item];
+      // Banners carry sortOrder — keep display order without a reload.
+      if (next.every((x) => typeof x.sortOrder === "number")) {
+        next.sort((a, b) => a.sortOrder - b.sortOrder);
+      }
+      return next;
+    });
+  }, []);
+
+  const mergeItem = useCallback((id, patch) => {
+    if (!patch) return;
+    setItems((prev) => (prev ? prev.map((x) => (x.id === id ? { ...x, ...patch } : x)) : prev));
+  }, []);
+
+  const removeItem = useCallback((id) => {
+    setItems((prev) => (prev ? prev.filter((x) => x.id !== id) : prev));
+  }, []);
+
+  const act = async (k, fn, applyResult) => {
     setBusyId(k);
     try {
-      await fn();
-      await reload();
+      const result = await fn();
+      if (applyResult) {
+        applyResult(result);
+        setError("");
+      } else {
+        await reload();
+      }
+      return result;
     } catch (err) {
       setError(err.message);
     } finally {
@@ -47,7 +80,7 @@ export function useAdminList(path, key) {
     }
   };
 
-  return { items, error, busyId, act, reload, setItems };
+  return { items, error, busyId, act, reload, setItems, upsertItem, mergeItem, removeItem };
 }
 
 export function AdminError({ error }) {

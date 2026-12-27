@@ -17,7 +17,7 @@ const ADMIN_NEXT = {
 const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
 export default function AdminOrders() {
-  const { items: orders, error, busyId, act } = useAdminList("/api/admin/orders", "orders");
+  const { items: orders, error, busyId, act, mergeItem } = useAdminList("/api/admin/orders", "orders");
   const [statusFilter, setStatusFilter] = useState("all");
   const [expandedId, setExpandedId] = useState(null);
 
@@ -67,12 +67,12 @@ export default function AdminOrders() {
               <span className="text-sm font-bold">{formatINR(o.total)}</span>
               <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{STATUS_LABEL[o.status] || o.status}</span>
               {ADMIN_NEXT[o.status] && (
-                <button type="button" disabled={busyId === `ofwd-${o.id}`} onClick={() => act(`ofwd-${o.id}`, () => apiFetch(`/api/restaurant/orders/${o.id}`, { method: "PATCH", body: { status: ADMIN_NEXT[o.status].status } }))} className={primaryBtnCls}>
+                <button type="button" disabled={busyId === `ofwd-${o.id}`} onClick={() => act(`ofwd-${o.id}`, () => apiFetch(`/api/restaurant/orders/${o.id}`, { method: "PATCH", body: { status: ADMIN_NEXT[o.status].status } }), (res) => mergeItem(o.id, res.order))} className={primaryBtnCls}>
                   {ADMIN_NEXT[o.status].label}
                 </button>
               )}
               {ADMIN_CANCELLABLE.includes(o.status) && (
-                <button type="button" disabled={busyId === `ocancel-${o.id}`} onClick={() => act(`ocancel-${o.id}`, () => apiFetch(`/api/orders/${o.id}/cancel`, { method: "POST" }))} className={dangerBtnCls}>
+                <button type="button" disabled={busyId === `ocancel-${o.id}`} onClick={() => act(`ocancel-${o.id}`, () => apiFetch(`/api/orders/${o.id}/cancel`, { method: "POST" }), (res) => mergeItem(o.id, res.order))} className={dangerBtnCls}>
                   Cancel order
                 </button>
               )}

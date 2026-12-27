@@ -18,7 +18,7 @@ const ROLE_FILTERS = [
 
 export default function AdminUsers() {
   const { user } = useAuth();
-  const { items: users, error, busyId, act } = useAdminList("/api/admin/users", "users");
+  const { items: users, error, busyId, act, mergeItem, removeItem } = useAdminList("/api/admin/users", "users");
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
@@ -33,11 +33,11 @@ export default function AdminUsers() {
       `${u.name} ${u.email}`.toLowerCase().includes(query.trim().toLowerCase())
   );
 
-  const toggle = (u) => act(`u-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }));
-  const changeRole = (u, role) => act(`role-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { role } }));
+  const toggle = (u) => act(`u-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }), (res) => mergeItem(u.id, res.user));
+  const changeRole = (u, role) => act(`role-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { role } }), (res) => mergeItem(u.id, res.user));
   const remove = (u) => {
     setConfirmRemoveId(null);
-    act(`del-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "DELETE" }));
+    act(`del-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "DELETE" }), (res) => removeItem(res.removed?.id || u.id));
   };
 
   return (
