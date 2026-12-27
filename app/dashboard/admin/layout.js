@@ -8,7 +8,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
-import { IconBag, IconHome, IconStore, IconTag, IconUser, IconUtensils } from "@/components/ui/icons";
+import { LogoMark, IconBag, IconHome, IconStore, IconTag, IconUser, IconUtensils } from "@/components/ui/icons";
 
 const NAV = [
   { href: "/dashboard/admin", label: "Overview", Icon: IconHome },
@@ -20,6 +20,11 @@ const NAV = [
   { href: "/dashboard/admin/orders", label: "All orders", Icon: IconBag },
 ];
 
+/**
+ * Admin shell — a completely separate UI from the storefront:
+ * fixed dark sidebar (both themes), the dashboard is the admin's home.
+ * Customer/product pages redirect here via middleware for admins.
+ */
 export default function AdminLayout({ children }) {
   const { user, ready } = useAuth();
   const router = useRouter();
@@ -30,7 +35,6 @@ export default function AdminLayout({ children }) {
     if (ready && !user) router.replace("/login?next=/dashboard/admin");
   }, [ready, user, router]);
 
-  // Pending-work badges (partner applications + restaurants awaiting review).
   useEffect(() => {
     if (user?.role !== "admin") return;
     let cancelled = false;
@@ -43,14 +47,12 @@ export default function AdminLayout({ children }) {
         if (cancelled) return;
         setBadges({
           applications: (apps.applications || []).filter((a) => a.status === "pending").length,
-          restaurants: (restaurants2(rests)).filter((r) => r.status === "pending").length,
+          restaurants: (rests.restaurants || []).filter((r) => r.status === "pending").length,
         });
       } catch { /* badges are best-effort */ }
     })();
     return () => { cancelled = true; };
   }, [user, pathname]);
-
-  function restaurants2(data) { return data.restaurants || []; }
 
   if (!ready || !user) {
     return (
@@ -61,12 +63,7 @@ export default function AdminLayout({ children }) {
   }
   if (user.role !== "admin") return <AccessDenied requiredRole="admin" />;
 
-  const linkCls = (href) => {
-    const active = href === "/dashboard/admin" ? pathname === href : pathname.startsWith(href);
-    return `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-colors ${
-      active ? "bg-accent text-onaccent" : "text-soft hover:bg-accent/10 hover:text-ink"
-    }`;
-  };
+  const isActive = (href) => (href === "/dashboard/admin" ? pathname === href : pathname.startsWith(href));
 
   const badge = (key) =>
     key && badges[key] > 0 ? (
@@ -75,43 +72,75 @@ export default function AdminLayout({ children }) {
       </span>
     ) : null;
 
-  const navList = (mobile) => (
-    <>
-      {NAV.map(({ href, label, Icon, badgeKey }) => (
-        <Link key={href} href={href} className={mobile ? linkCls(href) + " shrink-0" : linkCls(href)} aria-current={pathname === href ? "page" : undefined}>
-          <Icon width={17} height={17} />
-          <span>{label}</span>
-          {badge(badgeKey)}
-        </Link>
-      ))}
-      <Link href="/" className={mobile ? linkCls("/") + " shrink-0" : linkCls("/")}>
-        <IconHome width={17} height={17} />
-        <span>Back to site</span>
-      </Link>
-    </>
+  const sidebarLink = (item) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      aria-current={isActive(item.href) ? "page" : undefined}
+      className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors ${
+        isActive(item.href)
+          ? "bg-accent text-onaccent shadow-[0_10px_24px_-10px_rgb(var(--accent)/0.8)]"
+          : "text-[#cbbfa8] hover:bg-white/5 hover:text-white"
+      }`}
+    >
+      <item.Icon width={17} height={17} />
+      <span>{item.label}</span>
+      {badge(item.badgeKey)}
+    </Link>
   );
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="flex items-center gap-3">
-        <BackButton fallback="/account" />
+        <BackButton fallback="/" />
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Admin dashboard</h1>
+        <span className="hidden rounded-full bg-accent/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-accent sm:inline-flex">
+          Admin only
+        </span>
       </div>
 
-      {/* mobile section tabs */}
-      <nav aria-label="Admin sections" className="no-scrollbar -mx-5 mt-5 flex gap-1.5 overflow-x-auto px-5 pb-1 lg:hidden">
-        {navList(true)}
+      {/* mobile section tabs — dark bar */}
+      <nav aria-label="Admin sections" className="no-scrollbar -mx-5 mt-5 flex gap-1 overflow-x-auto bg-[#171008] px-4 py-2.5 sm:mx-0 sm:rounded-2xl lg:hidden">
+        {NAV.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
+              isActive(item.href) ? "bg-accent text-onaccent" : "text-[#cbbfa8] hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <item.Icon width={15} height={15} />
+            {item.label}
+            {badge(item.badgeKey)}
+          </Link>
+        ))}
       </nav>
 
       <div className="mt-6 flex items-start gap-6">
-        <aside className="sticky top-28 hidden w-60 shrink-0 lg:block">
-          <nav aria-label="Admin sections" className="space-y-1 rounded-[20px] border border-ink/10 bg-card p-3">
-            {navList(false)}
+        {/* dark sidebar */}
+        <aside className="sticky top-28 hidden w-64 shrink-0 overflow-hidden rounded-[24px] bg-[#171008] text-[#f3e9d7] shadow-lift lg:block">
+          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+            <LogoMark size={38} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold text-white">Home Mandi</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f5b25e]">Admin console</p>
+            </div>
+          </div>
+          <nav aria-label="Admin sections" className="space-y-1 p-3">
+            {NAV.map(sidebarLink)}
           </nav>
-          <p className="mt-3 px-2 text-[11px] font-semibold leading-relaxed text-soft">
-            You are signed in as admin. Customers, restaurants and riders each see only their own dashboard.
-          </p>
+          <div className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-extrabold text-onaccent" aria-hidden>
+              {(user.name || "A").charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white">{user.name}</p>
+              <p className="truncate text-[11px] font-semibold text-[#cbbfa8]">{user.email}</p>
+            </div>
+          </div>
         </aside>
+
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </section>

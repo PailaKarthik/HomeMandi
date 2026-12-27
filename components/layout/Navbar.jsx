@@ -136,24 +136,29 @@ export default function Navbar({ stripOffset = false }) {
           </nav>
           )}
 
-          {/* search — inline pill with live suggestions on md+ screens */}
-          <NavbarSearch className="mx-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
+          {/* search — inline pill with live suggestions on md+ screens (customers only) */}
+          {user?.role !== "admin" && (
+            <NavbarSearch className="mx-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
+          )}
 
           <div className="flex shrink-0 items-center gap-2.5">
             {/* search toggle — mobile/tablet */}
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((v) => !v)}
-              aria-label="Toggle search"
-              aria-expanded={mobileSearchOpen}
-              className={`${GHOST_BTN} md:hidden ${mobileSearchOpen ? "bg-accent/10 text-accent" : ""}`}
-            >
-              <IconSearch width={19} height={19} />
-            </button>
+            {user?.role !== "admin" && (
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+                aria-label="Toggle search"
+                aria-expanded={mobileSearchOpen}
+                className={`${GHOST_BTN} md:hidden ${mobileSearchOpen ? "bg-accent/10 text-accent" : ""}`}
+              >
+                <IconSearch width={19} height={19} />
+              </button>
+            )}
             <ThemeToggle />
             <NotificationBell />
 
-            {/* Cart — the one highlighted action: solid accent pill */}
+            {/* Cart — the one highlighted action: solid accent pill (customers only) */}
+            {user?.role !== "admin" && (
             <Link
               href="/checkout"
               aria-label={`Go to checkout, ${count} item${count === 1 ? "" : "s"} in cart`}
@@ -176,6 +181,7 @@ export default function Navbar({ stripOffset = false }) {
                 )}
               </AnimatePresence>
             </Link>
+            )}
 
             <HelpButton />
 
@@ -201,7 +207,7 @@ export default function Navbar({ stripOffset = false }) {
 
         {/* search row — mobile/tablet, expands under the pill */}
         <AnimatePresence>
-          {mobileSearchOpen && (
+          {mobileSearchOpen && user?.role !== "admin" && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}

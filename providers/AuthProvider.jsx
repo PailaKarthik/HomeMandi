@@ -22,6 +22,22 @@ function cacheUser(user) {
 }
 
 /**
+ * Role cookie (UX routing only — APIs still enforce the real JWT).
+ * Lets middleware/layout send admins straight to their dashboard and
+ * keep every customer/product page out of the admin experience.
+ */
+const ROLE_COOKIE = "hm-user-role";
+function syncRoleCookie(role) {
+  try {
+    document.cookie = role
+      ? `${ROLE_COOKIE}=${role}; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax`
+      : `${ROLE_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
  * Real authentication against /api/auth. The JWT lives in localStorage;
  * the profile is cached for instant paint and refreshed via /api/auth/me.
  */
@@ -34,7 +50,11 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const raw = localStorage.getItem(USER_KEY);
-        if (raw) setUser(JSON.parse(raw));
+        if (raw) {
+          const cached = JSON.parse(raw);
+          setUser(cached);
+          syncRoleCookie(cached?.role);
+        }
       } catch {
         /* corrupted cache */
       }
@@ -44,12 +64,14 @@ export function AuthProvider({ children }) {
           if (!cancelled && data.user) {
             setUser(data.user);
             cacheUser(data.user);
+            syncRoleCookie(data.user.role);
           }
         } catch {
           if (!cancelled) {
             setToken(null);
             setUser(null);
             cacheUser(null);
+            syncRoleCookie(null);
           }
         }
       }
@@ -64,6 +86,7 @@ export function AuthProvider({ children }) {
     setToken(data.token);
     setUser(data.user);
     cacheUser(data.user);
+    syncRoleCookie(data.user?.role);
     return data.user;
   }, []);
 
@@ -87,6 +110,7 @@ export function AuthProvider({ children }) {
     setUser(null);
     setToken(null);
     cacheUser(null);
+    syncRoleCookie(null);
   }, []);
 
   const value = useMemo(() => ({ user, ready, login, register, logout }), [user, ready, login, register, logout]);
