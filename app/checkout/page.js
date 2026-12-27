@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AccessDenied from "@/components/ui/AccessDenied";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import { priceOrder, FREE_DELIVERY_FROM } from "@/lib/domain/pricing";
@@ -203,6 +204,8 @@ export default function CheckoutPage() {
       </section>
     );
   }
+
+  if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
 
   if (items.length === 0) {
     return (

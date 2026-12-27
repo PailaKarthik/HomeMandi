@@ -35,6 +35,12 @@ export default function NotFound() {
         >
           Browse mandis
         </Link>
+        <Link
+          href="/restaurants"
+          className="inline-flex items-center rounded-full border border-ink/20 px-7 py-4 text-base font-extrabold transition-colors hover:border-accent/60 hover:text-accent"
+        >
+          Visit restaurants
+        </Link>
       </div>
     </section>
   );

@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { query } from "@/lib/server/db";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
-
-const ROLES = ["customer", "restaurant", "delivery", "admin"];
+import { ROLES } from "@/lib/domain/roles";
 
 const patchSchema = z
   .object({

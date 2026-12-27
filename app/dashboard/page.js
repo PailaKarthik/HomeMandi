@@ -4,13 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
-
-const ROLE_HOME = {
-  admin: "/dashboard/admin",
-  restaurant: "/dashboard/restaurant",
-  delivery: "/dashboard/delivery",
-  customer: "/orders",
-};
+import { roleHome } from "@/lib/domain/roles";
 
 export default function DashboardIndex() {
   const { user, ready } = useAuth();
@@ -19,7 +13,7 @@ export default function DashboardIndex() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login?next=/dashboard");
-    else router.replace(ROLE_HOME[user.role] || "/orders");
+    else router.replace(roleHome(user.role));
   }, [ready, user, router]);
 
   return (

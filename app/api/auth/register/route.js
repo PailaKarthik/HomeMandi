@@ -2,13 +2,14 @@ import { z } from "zod";
 import { query } from "@/lib/server/db";
 import { hashPassword, signToken, publicUser } from "@/lib/server/auth";
 import { route, ok, readJson, ApiError } from "@/lib/server/http";
+import { REGISTERABLE_ROLES } from "@/lib/domain/roles";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name needs at least 2 characters").max(80),
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
   password: z.string().min(8, "Password needs at least 8 characters").max(128),
   phone: z.string().trim().max(20).optional().default(""),
-  role: z.enum(["customer", "restaurant", "delivery"]).default("customer"),
+  role: z.enum(REGISTERABLE_ROLES).default("customer"),
 });
 
 export const POST = route(async (req) => {

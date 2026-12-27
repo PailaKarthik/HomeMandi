@@ -6,6 +6,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AccessDenied from "@/components/ui/AccessDenied";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
@@ -37,7 +38,7 @@ export default function RestaurantDashboard() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login?next=/dashboard/restaurant");
-    else if (user.role !== "restaurant") router.replace("/dashboard");
+    // wrong role: AccessDenied renders below (no silent bounce)
   }, [ready, user, router]);
 
   const load = useCallback(async () => {
@@ -102,7 +103,15 @@ export default function RestaurantDashboard() {
     );
   };
 
-  if (!ready || !user || user.role !== "restaurant" || restaurants === null) {
+  if (!ready || !user) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center pt-28">
+        <PlateLoader className="h-28 w-28" />
+      </div>
+    );
+  }
+  if (user.role !== "restaurant") return <AccessDenied requiredRole="restaurant" />;
+  if (restaurants === null) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-28">
         <PlateLoader className="h-28 w-28" />

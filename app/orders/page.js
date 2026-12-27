@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatINR, formatDateTime } from "@/lib/domain/format";
 import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AccessDenied from "@/components/ui/AccessDenied";
 import { IconArrow, IconCheck, IconShield } from "@/components/ui/icons";
 
 const STEPS = ["Placed", "Preparing", "On the way", "Delivered"];
@@ -39,8 +40,8 @@ export default function OrdersPage() {
   }, []);
 
   useEffect(() => {
-    if (ready && user) load();
-    if (ready && !user) setLoading(false);
+    if (ready && user?.role === "customer") load();
+    if (ready && (!user || user.role !== "customer")) setLoading(false);
   }, [ready, user, load]);
 
   const reorder = (order) => {
@@ -92,6 +93,8 @@ export default function OrdersPage() {
       </section>
     );
   }
+
+  if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
 
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">

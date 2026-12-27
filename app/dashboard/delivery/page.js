@@ -6,6 +6,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AccessDenied from "@/components/ui/AccessDenied";
 
 const primaryBtnCls =
   "rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
@@ -43,7 +44,7 @@ export default function DeliveryDashboard() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login?next=/dashboard/delivery");
-    else if (user.role !== "delivery") router.replace("/dashboard");
+    // wrong role: AccessDenied renders below (no silent bounce)
   }, [ready, user, router]);
 
   const load = useCallback(async () => {
@@ -74,13 +75,14 @@ export default function DeliveryDashboard() {
     }
   };
 
-  if (!ready || !user || user.role !== "delivery") {
+  if (!ready || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-28">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
   }
+  if (user.role !== "delivery") return <AccessDenied requiredRole="delivery" />;
 
   const active = mine.filter((o) => o.assignmentStatus === "assigned" || o.assignmentStatus === "picked_up");
   const history = mine.filter((o) => o.assignmentStatus === "delivered" || o.assignmentStatus === "cancelled");

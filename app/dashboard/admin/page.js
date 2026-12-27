@@ -6,6 +6,8 @@ import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import AccessDenied from "@/components/ui/AccessDenied";
+import { ROLES } from "@/lib/domain/roles";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
@@ -16,7 +18,6 @@ const primaryBtnCls =
 const dangerBtnCls =
   "rounded-full border border-red-500/40 px-3.5 py-1.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-50 dark:text-red-400";
 
-const ROLES = ["customer", "restaurant", "delivery", "admin"];
 
 function Stat({ label, value }) {
   return (
@@ -53,7 +54,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace("/login?next=/dashboard/admin");
-    else if (user.role !== "admin") router.replace("/dashboard");
+    // wrong role: AccessDenied renders below (no silent bounce)
   }, [ready, user, router]);
 
   const load = useCallback(async () => {
@@ -133,13 +134,14 @@ export default function AdminDashboard() {
     }
   };
 
-  if (!ready || !user || user.role !== "admin") {
+  if (!ready || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-28">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
   }
+  if (user.role !== "admin") return <AccessDenied requiredRole="admin" />;
 
   const totalUsers = stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : 0;
   const totalOrders = stats ? Object.values(stats.ordersByStatus || {}).reduce((a, b) => a + b, 0) : 0;

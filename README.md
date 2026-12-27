@@ -58,8 +58,15 @@ owners then apply from their dashboard; admins approve before a kitchen goes pub
 | `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, block/unblock users, create/toggle coupons, all orders |
 
 `/dashboard` redirects each role to its home. Order status is one shared
-state machine (`lib/orderStatus.js`); every transition is role-checked server-side,
+state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,
 and mixed-restaurant baskets split into one order per kitchen at checkout.
+
+**RBAC enforcement:** every protected API route checks the JWT role server-side
+(`requireRole` in `lib/server/http.js`, roles defined once in `lib/domain/roles.js`),
+plus ownership checks (owners/riders/customers only touch their own records).
+Page-level guards mirror this: logged-out users are sent to login, wrong-role
+users see the 403 Access Denied page (`/access-denied`) with a link to their own
+dashboard, and unknown URLs render the 404 page.
 
 ## Pages
 
@@ -119,7 +126,7 @@ providers/                      AuthProvider, CartProvider, SmoothScroll (Lenis)
 lib/
   client/                       browser API client (JWT fetch)
   server/                       db pool, auth/JWT, http helpers, catalog + order queries
-  domain/                       pure rules: pricing, order-status, formatting
+  domain/                       pure rules: pricing, order-status, roles (RBAC), formatting
   data/                         static catalog (seed source + DB-down fallback)
 migrations/                     SQL schema (applied in order by scripts/migrate.mjs)
 scripts/                        db:migrate / db:seed entry points
