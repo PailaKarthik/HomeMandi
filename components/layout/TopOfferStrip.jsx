@@ -52,11 +52,11 @@ export default function TopOfferStrip({ offers }) {
   };
 
   const sideBtn =
-    "grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#fff0dc]/60 transition-all hover:bg-white/10 hover:text-[#fff0dc] active:scale-90";
+    "grid h-6 w-6 shrink-0 place-items-center rounded-full text-soft transition-all hover:bg-accent/10 hover:text-accent active:scale-90";
 
   return (
     <div
-      className="relative z-40 flex h-8 items-center gap-1 bg-[#1d1206] px-2 text-[#fff0dc]/85 sm:px-3"
+      className="relative z-40 flex h-8 items-center gap-1 border-b border-ink/10 bg-card px-2 text-ink/80 sm:px-3"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
@@ -88,7 +88,7 @@ export default function TopOfferStrip({ offers }) {
             ) : (
               <>
                 <span className="truncate">
-                  <span className="font-bold text-[#f5b25e]">{offer.value}</span> · {offer.title || offer.desc}
+                  <span className="font-bold text-accent">{offer.value}</span> · {offer.title || offer.desc}
                   <span className="hidden opacity-55 sm:inline"> · {offer.code} · Tap to copy</span>
                 </span>
               </>

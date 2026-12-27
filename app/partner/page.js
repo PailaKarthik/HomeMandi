@@ -66,9 +66,9 @@ export default async function PartnerPage() {
 
       {/* CTA */}
       <Reveal className="mx-auto mt-12 max-w-5xl">
-        <div className="rounded-[24px] bg-ink p-6 text-center text-canvas sm:p-8">
+        <div className="rounded-[24px] bg-gradient-to-r from-accent to-flame p-6 text-center text-onaccent shadow-lift sm:p-8">
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Ready when you are.</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-canvas/70">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-onaccent/80">
             {kitchenCount > 0
               ? `${kitchenCount} kitchen${kitchenCount === 1 ? "" : "s"} already on board. Yours could be next.`
               : "Be the first kitchen on board."}
@@ -76,13 +76,13 @@ export default async function PartnerPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               href="/restaurants"
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-onaccent transition-transform hover:scale-[1.03] active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-3 text-sm font-bold text-flame shadow-lift transition-all hover:bg-white active:scale-95"
             >
               Browse kitchens <IconArrow width={15} height={15} />
             </Link>
             <Link
               href="/offers"
-              className="inline-flex items-center rounded-full border border-canvas/30 px-5 py-3 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex items-center rounded-full border border-white/60 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
             >
               See offers
             </Link>

@@ -121,16 +121,13 @@ export default async function RestaurantPage({ params }) {
             </dl>
           </div>
 
-          <div
-            className="noise relative overflow-hidden rounded-[20px] p-6"
-            style={{ backgroundColor: "#201206", color: "#fff0dc" }}
-          >
+          <div className="relative overflow-hidden rounded-[20px] border border-ink/10 bg-card p-6 text-ink">
             <div className="relative">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f59e0b]/20 text-[#f5b25e]">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-accent/15 text-accent">
                 <IconShield width={20} height={20} />
               </span>
               <h3 className="mt-4 text-lg font-extrabold">Served in a steel thali</h3>
-              <p className="pretty mt-2 text-sm leading-relaxed text-[#fff0dc]/70">
+              <p className="pretty mt-2 text-sm leading-relaxed text-soft">
                 A ₹99 deposit is taken per order. It is fully refundable when you
                 return the thali to the delivery person.
               </p>
