@@ -97,9 +97,9 @@ export default async function RestaurantPage({ params }) {
           <p className="balance font-display text-2xl font-medium italic leading-snug text-ink/90 sm:text-[28px]">
             “{restaurant.cuisine}, cooked the slow way — and served like it matters.”
           </p>
-          <MenuGroup eyebrow="To wake the fire" title="Starters" dishes={menu.starters} />
-          <MenuGroup eyebrow="From the clay oven" title="Mandi & mains" dishes={menu.mains} />
-          <MenuGroup eyebrow="Rice, breads & sips" title="Sides & drinks" dishes={menu.extras} />
+          <MenuGroup eyebrow="Menu" title="Starters" dishes={menu.starters} />
+          <MenuGroup eyebrow="Menu" title="Mandi & mains" dishes={menu.mains} />
+          <MenuGroup eyebrow="Menu" title="Sides & drinks" dishes={menu.extras} />
         </div>
 
         <aside className="h-fit space-y-5 lg:sticky lg:top-28">
@@ -129,10 +129,10 @@ export default async function RestaurantPage({ params }) {
               <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f59e0b]/20 text-[#f5b25e]">
                 <IconShield width={20} height={20} />
               </span>
-              <h3 className="mt-4 text-lg font-extrabold">Arrives in a steel thali</h3>
+              <h3 className="mt-4 text-lg font-extrabold">Served in a steel thali</h3>
               <p className="pretty mt-2 text-sm leading-relaxed text-[#fff0dc]/70">
-                A refundable ₹99 deposit holds your thali. Return it at pickup and the
-                deposit comes straight back — royal dining, smart return.
+                A ₹99 deposit is taken per order. It is fully refundable when you
+                return the thali to the delivery person.
               </p>
             </div>
           </div>

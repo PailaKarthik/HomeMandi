@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const createSchema = z.object({
   items: z
     .array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) }))
-    .min(1, "Your basket is empty")
+    .min(1, "Your cart is empty")
     .max(100),
   address: z.object({
     name: z.string().trim().min(2).max(80),
@@ -59,7 +59,7 @@ export const POST = route(async (req) => {
       throw new ApiError(400, "Some items are unavailable or the kitchen is not accepting orders. Please refresh the menu.");
     }
 
-    // Group by restaurant — a mixed basket becomes one order per kitchen.
+    // Group by restaurant — a mixed cart becomes one order per kitchen.
     const groups = new Map();
     for (const item of body.items) {
       const menu = byId.get(item.id);
@@ -75,7 +75,7 @@ export const POST = route(async (req) => {
       }
     }
 
-    // Coupon: validated against the whole basket, allocated to the largest order.
+    // Coupon: validated against the whole cart, applied to the largest order.
     let coupon = null;
     let couponDiscountTotal = 0;
     const grandSubtotal = [...groups.values()].reduce((s, g) => s + g.subtotal, 0);

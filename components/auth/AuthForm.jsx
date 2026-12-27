@@ -87,8 +87,8 @@ export default function AuthForm({ mode }) {
           </h1>
           <p className="pretty mt-2.5 text-sm leading-relaxed text-soft">
             {isRegister
-              ? "One step to your steel thali. No verification emails — just cook, order, track."
-              : "Log in to check out faster and track your live orders."}
+              ? "Create an account to order food and track your delivery. No email verification needed."
+              : "Log in to order faster and track your orders."}
           </p>
         </div>
 

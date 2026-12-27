@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Restaurants — Home Mandi",
-  description: "Browse live Home Mandi kitchens — filter by city or search a craving.",
+  description: "Browse all restaurants. Filter by city or search for a dish.",
 };
 
 export default async function RestaurantsPage() {
@@ -19,13 +19,12 @@ export default async function RestaurantsPage() {
           <span aria-hidden className="h-px w-8 bg-accent" /> All kitchens
         </p>
         <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-          Choose your{" "}
-          <em className="font-display font-medium italic text-accent">clay oven</em>
+          Restaurants
         </h1>
         <p className="pretty mt-5 max-w-xl text-lg leading-relaxed text-soft">
           {restaurants.length > 0
-            ? `${restaurants.length} live kitchen${restaurants.length === 1 ? "" : "s"}, one standard: slow fire, saffron rice, and a steel thali worth returning. Filter by city or search a craving.`
-            : "Kitchens appear here as soon as they're approved. Filter by city or search a craving."}
+            ? `${restaurants.length} restaurant${restaurants.length === 1 ? "" : "s"} available. Filter by city or search for a dish.`
+            : "Restaurants will appear here soon. Filter by city or search for a dish."}
         </p>
       </div>
 

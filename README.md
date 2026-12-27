@@ -71,7 +71,7 @@ live Postgres content (empty tables show proper empty states).
 
 `/dashboard` redirects each role to its home. Order status is one shared
 state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,
-and mixed-restaurant baskets split into one order per kitchen at checkout.
+and mixed-restaurant carts split into one order per kitchen at checkout.
 
 **RBAC enforcement:** every protected API route checks the JWT role server-side
 (`requireRole` in `lib/server/http.js`, roles defined once in `lib/domain/roles.js`),
@@ -89,7 +89,7 @@ dashboard, and unknown URLs render the 404 page.
 | `/restaurants`, `/restaurants/[slug]` | Kitchens with city filter + live search; detail with grouped menu and text reviews (verified buyers only, rating summary drives the displayed rating) |
 | `/offers` | Coupons with copy-to-clipboard |
 | `/login`, `/register` | Real auth (JWT session) |
-| `/cart` | Your basket — quantities, subtotal, clear; "Place order" goes to checkout (cart buttons navigate here directly) |
+| `/cart` | Your cart — quantities, subtotal, clear; "Place order" goes to checkout (cart buttons navigate here directly) |
 | `/checkout` | Delivery form, coupon apply, dummy payment (UPI/card/COD), server-priced orders — customer login required |
 | `/orders` | Your orders with live status timeline, bill, cancel & reorder |
 | `/account` | Profile, role-aware menu (incl. Dashboard), logout |

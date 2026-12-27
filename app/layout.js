@@ -27,9 +27,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata = {
-  title: "Home Mandi — Royal Mandi, Smart Return",
+  title: "Home Mandi — Order Food Online",
   description:
-    "Slow-cooked royal mandi, saffron-layered rice and a steel-thali return system — real accounts, menus and orders from live local kitchens.",
+    "Order mandi, biryani and more from local restaurants near you.",
 };
 
 /** Runs before first paint: restores the saved theme (default: dark). */

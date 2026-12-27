@@ -10,13 +10,13 @@ import { IconBag, IconHome, IconStore, IconUser, IconUtensils } from "@/componen
 const ITEMS = [
   { href: "/", label: "Home", Icon: IconHome, match: (p) => p === "/" },
   { href: "/mandis", label: "Mandis", Icon: IconUtensils, match: (p) => p.startsWith("/mandis") },
-  null, // basket sits in the middle, raised
+  null, // cart sits in the middle, raised
   { href: "/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/restaurants") },
   { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") || p.startsWith("/login") || p.startsWith("/register") },
 ];
 
 /**
- * Mobile-only floating dock. The basket is a raised accent button in the
+ * Mobile-only floating dock. The cart is a raised accent button in the
  * centre (thumb-friendly, modern app-style), everything else is a clean
  * icon+label tab with an active pill.
  */
@@ -36,10 +36,10 @@ export default function MobileBottomNav() {
         {ITEMS.map((item, i) => {
           if (!item) {
             return (
-              <div key="basket" className="flex justify-center">
+              <div key="cart" className="flex justify-center">
                 <Link
                   href="/cart"
-                  aria-label={`View basket, ${count} item${count === 1 ? "" : "s"}`}
+                  aria-label={`View cart, ${count} item${count === 1 ? "" : "s"}`}
                   aria-current={pathname.startsWith("/cart") ? "page" : undefined}
                   className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
                 >

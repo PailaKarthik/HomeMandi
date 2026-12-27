@@ -3,10 +3,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 /**
- * Basket state — pure client state, no backend. Items snapshot the dish
+ * Cart state — pure client state, no backend. Items snapshot the dish
  * (name/price/image) at add-time; the server re-prices everything from
  * the database at checkout, so these values are display-only.
- * The basket lives at /cart — there is no drawer.
+ * The cart lives at /cart — there is no drawer.
  */
 const CartContext = createContext(null);
 

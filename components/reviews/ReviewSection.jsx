@@ -208,7 +208,7 @@ export default function ReviewSection({ slug }) {
           <ul className="mt-6 space-y-3">
             {reviews.length === 0 && (
               <li className="rounded-[20px] border border-dashed border-ink/20 bg-card p-6 text-sm font-semibold text-soft">
-                No reviews yet — be the first to describe the feast.
+                No reviews yet. Be the first to write one.
               </li>
             )}
             {reviews.map((r) => (

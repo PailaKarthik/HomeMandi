@@ -7,28 +7,28 @@ import { IconX } from "@/components/ui/icons";
 
 const SECTIONS = [
   {
-    title: "Cancellation & refunds",
-    body: "Until the kitchen confirms your order (placed → confirmed), you can cancel any time from Your Orders; the kitchen can cancel while preparing, and support can cancel until pickup. UPI/card orders marked paid show as refunded on cancellation. Cash-on-delivery is only charged when your food reaches you.",
+    title: "Cancelling your order",
+    body: "You can cancel your order any time before the restaurant confirms it. Go to Your Orders to cancel. If you paid online, you will see a refund. Cash on delivery is paid only when your food reaches you.",
   },
   {
-    title: "Delivery & timings",
-    body: "Each kitchen prepares within the window shown on its menu. Your order status — confirmed, preparing, ready, picked up, delivered — updates live on the Orders page, and every change also lands in your notifications bell.",
+    title: "Delivery",
+    body: "Each restaurant shows its delivery time on the menu page. You can track your order live on the Orders page: confirmed, preparing, ready, picked up, and delivered. You will also get a notification for every update.",
   },
   {
-    title: "Steel thali returns",
-    body: "Every order carries a refundable steel-thali deposit, charged per kitchen at checkout. Hand the thali back to the delivery partner on your next order or at pickup — good-condition returns earn the full deposit back, damaged or missing thalis are charged accordingly.",
+    title: "Steel thali deposit",
+    body: "Every order has a ₹99 steel thali deposit (per restaurant). It is fully refundable. Return the thali in good condition to the delivery person on your next order or at pickup to get your deposit back.",
   },
   {
-    title: "Offers & coupons",
-    body: "Copy a code from the Offers page and paste it at checkout. One code per order; percent codes respect their maximum discount and minimum-order rules shown on each offer.",
+    title: "Coupons",
+    body: "Copy a coupon code from the Offers page and paste it at checkout. You can use one code per order. Each offer shows its rules (maximum discount and minimum order value).",
   },
   {
-    title: "Accounts & your data",
-    body: "Accounts, menus and orders are stored securely on the server. Your basket lives in this browser until checkout, where prices are always re-checked against the live menu before your order is placed.",
+    title: "Your account and cart",
+    body: "Your account, menus and orders are saved securely on the server. Your cart stays in this browser until you place the order. At checkout, prices are checked again against the live menu.",
   },
   {
     title: "Reviews",
-    body: "After a delivery completes, you can leave a text review with a star rating on that kitchen's page. One review per customer per kitchen — you can edit or delete your own any time.",
+    body: "After your order is delivered, you can rate the restaurant (1 to 5 stars) and write a short review on its page. You can save only one review per restaurant, but you can edit or delete it any time.",
   },
 ];
 

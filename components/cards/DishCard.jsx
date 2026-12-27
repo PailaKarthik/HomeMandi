@@ -83,7 +83,7 @@ export default function DishCard({ dish, compact = false }) {
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={() => addDish(dish)}
-              aria-label={`Add ${dish.name} to basket`}
+              aria-label={`Add ${dish.name} to cart`}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-[13px] ${
                 justAdded
                   ? "border-ink bg-ink text-canvas"

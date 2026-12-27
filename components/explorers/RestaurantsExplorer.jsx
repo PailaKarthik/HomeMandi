@@ -93,9 +93,9 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
             <div className="h-2.5 w-24 rounded-full bg-accent" />
             <div className="h-11 w-32 rounded-b-[999px] rounded-t-md bg-gradient-to-b from-gold to-flame/70" />
           </div>
-          <p className="text-lg font-extrabold">No kitchens match that craving</p>
+          <p className="text-lg font-extrabold">No restaurants found</p>
           <p className="pretty max-w-sm text-sm leading-relaxed text-soft">
-            Try a different city or clear your search — the clay oven is always on somewhere.
+            Try a different city or clear your search.
           </p>
           <button
             type="button"

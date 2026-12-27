@@ -38,8 +38,7 @@ export default async function Footer() {
               </span>
             </Link>
             <p className="pretty mt-4 max-w-sm text-sm leading-relaxed text-soft">
-              Royal mandi dining with a smart steel-thali return. Real accounts,
-              menus and orders — payments are demo-only.
+              Order food online from local restaurants. Payments are demo only — nothing is charged.
             </p>
           </div>
 
@@ -70,7 +69,7 @@ export default async function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-6 text-xs font-semibold text-soft sm:flex-row">
           <p>© 2026 Home Mandi · Built with Next.js</p>
-          <p>Royal Dining · Smart Return</p>
+          <p>Food delivery, made simple</p>
         </div>
       </div>
 

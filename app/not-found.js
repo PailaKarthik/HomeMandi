@@ -16,11 +16,10 @@ export default function NotFound() {
 
       <p className="mt-8 font-display text-7xl font-semibold italic leading-none text-accent sm:text-8xl">404</p>
       <h1 className="balance mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-        This platter wandered off
+        Page not found
       </h1>
       <p className="pretty mt-4 max-w-md text-base leading-relaxed text-soft">
-        The page you&apos;re looking for isn&apos;t on the menu. Let&apos;s get you back
-        to the kitchens while everything&apos;s still hot.
+        The page you are looking for does not exist. Go back home or browse the food menu.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
         <Link

@@ -177,7 +177,7 @@ export default function CheckoutPage() {
             <IconCheck width={36} height={36} />
           </motion.span>
           <h1 className="balance mt-7 text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Order placed, <em className="font-display font-medium italic text-accent">royally.</em>
+            Order placed!
           </h1>
           <p className="pretty mx-auto mt-4 max-w-md text-base leading-relaxed text-soft">
             Order <span className="font-bold text-ink">{placed.id}</span> is being prepared for {placed.address.city},
@@ -209,10 +209,10 @@ export default function CheckoutPage() {
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
           <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
-            Log in to <em className="font-display font-medium italic text-accent">check out</em>
+            Log in to continue
           </h1>
           <p className="pretty mt-3 text-sm leading-relaxed text-soft">
-            Log in with your account and your basket is ready for the dummy payment step.
+            Log in and the items in your cart will be ready for payment. This is demo payment — nothing is charged.
           </p>
           <Link href="/login?next=/checkout" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
             Log in to continue <IconArrow width={16} height={16} />
@@ -233,8 +233,8 @@ export default function CheckoutPage() {
       <section className="shell pb-20 pt-28 sm:pt-32">
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Your basket is empty</h1>
-          <p className="pretty mt-3 text-sm leading-relaxed text-soft">Add a slow-cooked mandi first — checkout will be waiting right here.</p>
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Your cart is empty</h1>
+          <p className="pretty mt-3 text-sm leading-relaxed text-soft">Add some food to your cart first — you can checkout from here afterwards.</p>
           <Link href="/mandis" className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
             Browse mandis <IconArrow width={16} height={16} />
           </Link>
@@ -248,7 +248,7 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-6xl">
         <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout</p>
         <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Almost <em className="font-display font-medium italic text-accent">feasting</em>
+          Checkout
         </h1>
 
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

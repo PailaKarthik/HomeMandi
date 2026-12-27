@@ -11,14 +11,14 @@ export const metadata = {
 const STEPS = [
   { n: "01", title: "Apply", desc: "Share your kitchen details in one short form." },
   { n: "02", title: "Review", desc: "We verify your kitchen and approve it." },
-  { n: "03", title: "Onboard", desc: "Accept the commission and thali policy. Done." },
+  { n: "03", title: "Onboard", desc: "Agree to the commission and steel thali rules." },
   { n: "04", title: "Start selling", desc: "Menus, orders and earnings in one dashboard." },
 ];
 
 const PERKS = [
   { title: "Online menu", desc: "Your dishes, priced and pictured, in minutes." },
   { title: "Orders & earnings", desc: "Every order and payout split clearly." },
-  { title: "Thali returns", desc: "Deposits and pickups handled automatically." },
+  { title: "Steel thali returns", desc: "Deposit refunds are handled automatically." },
   { title: "Your own offers", desc: "Run kitchen offers alongside platform coupons." },
 ];
 

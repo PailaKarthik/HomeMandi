@@ -11,9 +11,9 @@ export const metadata = {
 };
 
 const RULES = [
-  "One coupon code per order; the discount is calculated on your subtotal at checkout.",
-  "Percent coupons respect their maximum discount cap; flat coupons respect their minimum order.",
-  "Steel thali deposits are refundable money, never part of the discount math.",
+  "You can use only one coupon code per order. The discount is applied to your bill at checkout.",
+  "Percent coupons have a maximum discount limit. Flat coupons need a minimum order value.",
+  "The steel thali deposit is extra and fully refundable — it is not part of the discount.",
 ];
 
 export default async function OffersPage() {
@@ -26,8 +26,7 @@ export default async function OffersPage() {
           <span aria-hidden className="h-px w-8 bg-accent" />
         </p>
         <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-          Offers worth a{" "}
-          <em className="font-display font-medium italic text-accent">second helping</em>
+          Offers
         </h1>
         <p className="pretty mx-auto mt-5 max-w-xl text-lg leading-relaxed text-soft">
           {OFFERS.length > 0
@@ -38,7 +37,7 @@ export default async function OffersPage() {
 
       {OFFERS.length === 0 ? (
         <p className="mx-auto mt-14 max-w-md rounded-[20px] border border-dashed border-ink/20 bg-card p-8 text-center text-sm font-semibold text-soft">
-          No active offers at the moment — check back soon, or browse the mandis meanwhile.
+          No offers right now. Please check back later, or browse the food menu.
         </p>
       ) : (
       <div className="mt-14 grid grid-cols-2 items-stretch gap-3 sm:gap-6 xl:grid-cols-4">

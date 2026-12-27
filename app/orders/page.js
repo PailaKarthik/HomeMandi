@@ -83,10 +83,10 @@ export default function OrdersPage() {
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
           <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
-            Your orders live <em className="font-display font-medium italic text-accent">here</em>
+            Your orders
           </h1>
           <p className="pretty mt-3 text-sm leading-relaxed text-soft">
-            Log in to see this order, your past feasts, and place new ones.
+            Log in to see your orders and place new orders.
           </p>
           <Link href="/login?next=/orders" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
             Log in to view orders <IconArrow width={16} height={16} />
@@ -103,10 +103,10 @@ export default function OrdersPage() {
       <div className="mx-auto max-w-4xl">
         <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Your orders</p>
         <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Past <em className="font-display font-medium italic text-accent">feasts</em>
+          Your orders
         </h1>
         <p className="pretty mt-4 max-w-xl text-base leading-relaxed text-soft">
-          Live status from the kitchen and your rider — including the refundable steel-thali deposit.
+          Track your orders live, from the kitchen to delivery. The steel thali deposit is fully refundable.
         </p>
 
         {loadError && (

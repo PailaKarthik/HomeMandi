@@ -9,7 +9,7 @@ import { IconArrow, IconMinus, IconPlus, IconShield } from "@/components/ui/icon
 import { formatINR } from "@/lib/domain/format";
 
 /**
- * /cart — your basket. Viewing it needs no login; placing the order
+ * /cart — your cart. Viewing it needs no login; placing the order
  * (/checkout) is customer-only and guarded there.
  */
 export default function CartPage() {
@@ -28,9 +28,9 @@ export default function CartPage() {
           <div className="h-3 w-36 rounded-full bg-accent" />
           <div className="h-14 w-44 rounded-b-[999px] rounded-t-md bg-gradient-to-b from-gold to-flame/70" />
         </div>
-        <h1 className="balance mt-8 text-3xl font-extrabold tracking-tight">Your basket is empty</h1>
+        <h1 className="balance mt-8 text-3xl font-extrabold tracking-tight">Your cart is empty</h1>
         <p className="pretty mt-3 max-w-md text-base leading-relaxed text-soft">
-          Your mandi awaits. Add a slow-cooked platter and it will appear here, ready to order.
+          Add some food from the menu and it will show up here.
         </p>
         <Link
           href="/mandis"
@@ -45,9 +45,9 @@ export default function CartPage() {
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-3xl">
-        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Your basket</p>
+        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Cart</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Almost <em className="font-display font-medium italic text-accent">dinner</em>
+          Your cart
           <span className="ml-3 align-middle font-sans text-base font-bold text-soft">
             {count} item{count === 1 ? "" : "s"}
           </span>
@@ -107,7 +107,7 @@ export default function CartPage() {
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-soft">
-            GST, delivery and the refundable thali deposit are calculated per kitchen at checkout — free delivery from ₹299 per order.
+            Tax, delivery charges and the refundable steel thali deposit are calculated at checkout. Delivery is free on orders over ₹299.
           </p>
 
           <Link
@@ -126,7 +126,7 @@ export default function CartPage() {
             onClick={clear}
             className="mt-3 w-full text-center text-xs font-bold text-soft underline-offset-4 transition-colors hover:text-red-500 hover:underline"
           >
-            Clear basket
+            Clear cart
           </button>
         </div>
 

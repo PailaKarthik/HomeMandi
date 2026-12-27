@@ -11,9 +11,9 @@ import { fetchRestaurants, fetchAllDishes, fetchNewDishes, fetchBanners } from "
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Home Mandi — Royal Mandi, Smart Return",
+  title: "Home Mandi — Order Food Online",
   description:
-    "Slow-cooked royal mandi, saffron-layered rice and a steel-thali return system, delivered by your favourite local kitchens.",
+    "Order mandi, biryani and more from local restaurants near you.",
 };
 
 /**
@@ -63,9 +63,9 @@ export default async function HomePage() {
     <div className="pb-10 pt-[66px] sm:pb-16">
       {isEmpty && (
         <section className="shell mt-14 text-center">
-          <p className="text-lg font-extrabold tracking-tight">The ovens are warming up</p>
+          <p className="text-lg font-extrabold tracking-tight">No restaurants yet</p>
           <p className="pretty mx-auto mt-2 max-w-md text-sm font-medium text-soft">
-            No kitchens are live yet. Once a restaurant is approved, it will appear here automatically.
+            Once a restaurant joins Home Mandi, its menu will appear here.
           </p>
         </section>
       )}
