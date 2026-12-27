@@ -83,6 +83,19 @@ export default function NavbarSearch({ className = "", autoFocus = false, onSubm
     abortRef.current?.abort();
   }, []);
 
+  // ⌘K / Ctrl+K jumps straight into search from anywhere on the page.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const goToDish = (dish) => {
     setOpen(false);
     onSubmitted?.();
@@ -112,9 +125,9 @@ export default function NavbarSearch({ className = "", autoFocus = false, onSubm
       <form
         role="search"
         onSubmit={submit}
-        className="flex h-10 items-center gap-2 rounded-full border border-ink/15 bg-card/70 px-3.5 transition-colors focus-within:border-accent/60"
+        className="group flex h-10 items-center gap-2 rounded-full border border-ink/15 bg-card/70 px-3.5 transition-all duration-200 hover:border-accent/35 focus-within:border-accent/60 focus-within:shadow-[0_0_0_4px_rgb(var(--accent)/0.14)]"
       >
-        <IconSearch width={17} height={17} className="shrink-0 text-soft" />
+        <IconSearch width={17} height={17} className="shrink-0 text-soft transition-colors group-focus-within:text-accent" />
         <input
           ref={inputRef}
           type="search"
@@ -128,7 +141,13 @@ export default function NavbarSearch({ className = "", autoFocus = false, onSubm
           aria-expanded={showPanel}
           className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-soft"
         />
-        {loading && <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-ink/15 border-t-accent" aria-hidden />}
+        {loading ? (
+          <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-ink/15 border-t-accent" aria-hidden />
+        ) : (
+          <kbd aria-hidden className="hidden shrink-0 items-center rounded-md border border-ink/15 bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-soft transition-opacity group-focus-within:opacity-0 lg:flex">
+            ⌘K
+          </kbd>
+        )}
       </form>
 
       {showPanel && (

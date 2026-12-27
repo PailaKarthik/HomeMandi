@@ -63,11 +63,11 @@ export default function NotificationBell() {
         onClick={toggle}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition-all hover:border-accent/60 hover:text-accent active:scale-90"
+        className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-card/60 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent hover:shadow-glow active:translate-y-0 active:scale-90"
       >
         <IconBell width={18} height={18} />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-flame px-1 text-[11px] font-extrabold text-white">
+          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-flame to-accent px-1 text-[11px] font-extrabold text-white shadow-glow ring-2 ring-surface">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

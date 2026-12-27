@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,6 +26,7 @@ export default function Navbar({ stripOffset = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [pastStrip, setPastStrip] = useState(false); // offers strip (32px) scrolled off?
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const progressRef = useRef(null); // scroll-progress hairline (mutated directly — no re-render per scroll frame)
 
   // Instant logo behaviour: already home -> jump straight to top (no slow
   // animated scroll); elsewhere -> fast client navigation home.
@@ -41,11 +42,20 @@ export default function Navbar({ stripOffset = false }) {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       setPastStrip(window.scrollY >= 32);
+      const el = progressRef.current;
+      if (el) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        el.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Shared cool-glassy icon button: gentle lift + accent glow on hover.
+  const iconBtn =
+    "relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 bg-card/60 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent hover:shadow-glow active:translate-y-0 active:scale-90";
 
   const isActive = (link) => link.match(pathname);
   const accountActive =
@@ -62,15 +72,33 @@ export default function Navbar({ stripOffset = false }) {
           initial={{ y: -70, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-          className={`flex h-[60px] items-center justify-between gap-2 rounded-full border px-3 pl-2 transition-[background-color,border-color,box-shadow] duration-500 sm:px-4 ${
-            scrolled ? "border-ink/15 bg-surface shadow-soft" : "border-ink/10 bg-surface/85 shadow-none"
+          style={{
+            // Gradient hairline border (accent -> flame -> gold); brightens once scrolled.
+            backgroundImage: `linear-gradient(135deg, rgb(var(--surface) / 0.95), rgb(var(--card) / 0.88)) , linear-gradient(90deg, rgb(var(--accent) / ${scrolled ? 0.65 : 0.3}), rgb(var(--flame) / ${scrolled ? 0.5 : 0.22}), rgb(var(--gold) / ${scrolled ? 0.55 : 0.25}))`,
+            backgroundOrigin: "border-box",
+            backgroundClip: "padding-box, border-box",
+          }}
+          className={`relative flex h-[60px] items-center justify-between gap-2 rounded-full border border-transparent px-3 pl-2 transition-[box-shadow] duration-500 sm:px-4 ${
+            scrolled
+              ? "shadow-[0_18px_45px_-18px_rgb(var(--ink)/0.45),0_6px_22px_-8px_rgb(var(--accent)/0.4)]"
+              : "shadow-[0_10px_30px_-18px_rgb(var(--ink)/0.35)]"
           }`}
         >
-          <Link href="/" prefetch onClick={onLogoClick} className="flex min-w-0 items-center gap-2.5" aria-label="Home Mandi — home">
-            <LogoMark size={38} className="shrink-0" />
+          {/* scroll-progress hairline along the pill's lower edge */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-[3px] h-[2px] overflow-hidden rounded-full bg-ink/5 sm:inset-x-8">
+            <span
+              ref={progressRef}
+              className="block h-full w-full origin-left rounded-full bg-gradient-to-r from-accent via-flame to-gold"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </span>
+          <Link href="/" prefetch onClick={onLogoClick} className="group flex min-w-0 items-center gap-2.5" aria-label="Home Mandi — home">
+            <span className="shrink-0 drop-shadow-[0_4px_12px_rgb(var(--accent)/0.45)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+              <LogoMark size={38} />
+            </span>
             <span className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-extrabold tracking-tight">
               Home
-              <span className="font-display text-[22px] font-semibold italic text-accent">Mandi</span>
+              <span className="bg-gradient-to-r from-accent to-flame bg-clip-text font-display text-[22px] font-semibold italic text-transparent">Mandi</span>
             </span>
           </Link>
 
@@ -82,11 +110,19 @@ export default function Navbar({ stripOffset = false }) {
                   key={link.label}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    active ? "bg-accent/10 text-ink" : "text-ink/70 hover:bg-accent/10 hover:text-ink"
+                  className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
+                    active ? "font-extrabold text-accent" : "font-semibold text-ink/70 hover:bg-accent/5 hover:text-ink"
                   }`}
                 >
-                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      aria-hidden
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-accent/15 via-accent/10 to-flame/15 ring-1 ring-accent/30"
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
                 </Link>
               );
             })}
@@ -102,8 +138,8 @@ export default function Navbar({ stripOffset = false }) {
               onClick={() => setMobileSearchOpen((v) => !v)}
               aria-label="Toggle search"
               aria-expanded={mobileSearchOpen}
-              className={`grid h-10 w-10 place-items-center rounded-full border transition-all active:scale-90 md:hidden ${
-                mobileSearchOpen ? "border-accent/60 bg-accent/10 text-accent" : "border-ink/15 bg-surface text-ink"
+              className={`${iconBtn} md:hidden ${
+                mobileSearchOpen ? "border-accent/60 bg-accent/10 text-accent shadow-glow" : ""
               }`}
             >
               <IconSearch width={18} height={18} />
@@ -114,7 +150,7 @@ export default function Navbar({ stripOffset = false }) {
             <Link
               href="/cart"
               aria-label={`View basket, ${count} item${count === 1 ? "" : "s"}`}
-              className="relative hidden h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition-all hover:border-accent/60 hover:text-accent active:scale-90 md:grid"
+              className={`${iconBtn} group hidden md:grid`}
             >
               <IconBag width={18} height={18} />
               <AnimatePresence>
@@ -125,7 +161,7 @@ export default function Navbar({ stripOffset = false }) {
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.4, opacity: 0 }}
                     transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                    className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-extrabold text-onaccent"
+                    className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-accent to-flame px-1 text-[11px] font-extrabold text-onaccent shadow-glow ring-2 ring-surface"
                   >
                     {count}
                   </motion.span>
@@ -139,11 +175,11 @@ export default function Navbar({ stripOffset = false }) {
               <Link
                 href="/account"
                 aria-current={accountActive ? "page" : undefined}
-                className={`hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 transition-colors sm:border sm:pr-3 md:flex ${
-                  accountActive ? "sm:border-accent/60 sm:bg-accent/10" : "sm:border-ink/15 sm:bg-surface/70 sm:hover:border-accent/60"
+                className={`group hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow sm:border sm:pr-3 md:flex ${
+                  accountActive ? "sm:border-accent/60 sm:bg-accent/10" : "sm:border-ink/15 sm:bg-card/60 sm:hover:border-accent/60"
                 }`}
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-xs font-extrabold text-onaccent" aria-hidden>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-accent to-flame text-xs font-extrabold text-onaccent shadow-glow transition-transform duration-200 group-hover:scale-110" aria-hidden>
                   {(user.name || "D").charAt(0).toUpperCase()}
                 </span>
                 <span className="hidden max-w-[110px] truncate text-sm font-bold xl:block">{user.name}</span>
