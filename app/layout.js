@@ -3,7 +3,6 @@ import "./globals.css";
 import { CartProvider } from "@/providers/CartProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
 import SmoothScroll from "@/providers/SmoothScroll";
-import Preloader from "@/components/layout/Preloader";
 import Navbar from "@/components/layout/Navbar";
 import TopOfferStrip from "@/components/layout/TopOfferStrip";
 import Footer from "@/components/layout/Footer";
@@ -45,7 +44,6 @@ export default async function RootLayout({ children }) {
         <AuthProvider>
           <CartProvider>
             <SmoothScroll>
-              <Preloader />
               <TopOfferStrip offers={offers} />
               <Navbar stripOffset={hasStrip} />
               <main>{children}</main>

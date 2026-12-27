@@ -95,14 +95,6 @@
     display: none;
   }
 
-  /* Orbiting food icons for the plate loader */
-  .plate-orbit {
-    animation: plateSpin 2.4s linear infinite;
-  }
-  .plate-counter {
-    animation: plateSpinRev 2.4s linear infinite;
-  }
-
   /* Steam wisps for the mandi-pot loader / thali motifs */
   .steam-line {
     display: block;
@@ -133,22 +125,9 @@
   }
 }
 
-@keyframes plateSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes plateSpinRev {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .steam-line,
-  .plate-orbit,
-  .plate-counter {
+  .animate-loadbar {
     animation: none;
   }
 }

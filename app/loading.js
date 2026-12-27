@@ -1,14 +1,14 @@
 import PlateLoader from "@/components/ui/PlateLoader";
 
-/** Route-transition loader — plain translucent backdrop, just the orbiting icons. */
+/**
+ * Route-transition loader — in-flow (keeps the page height, so the
+ * footer never jumps up while loading) with the simple logo loader.
+ * No fixed overlay washing over the navbar/screen.
+ */
 export default function Loading() {
   return (
-    <div
-      role="status"
-      aria-label="Loading"
-      className="fixed inset-0 z-[90] grid place-items-center bg-canvas/40"
-    >
-      <PlateLoader className="h-32 w-32" />
+    <div role="status" aria-label="Loading" className="flex min-h-[75vh] items-center justify-center">
+      <PlateLoader />
     </div>
   );
 }

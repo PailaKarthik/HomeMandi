@@ -49,11 +49,16 @@ module.exports = {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
         },
+        loadbar: {
+          "0%": { transform: "translateX(-2.5rem)" },
+          "100%": { transform: "translateX(6rem)" },
+        },
       },
       animation: {
         marquee: "marquee 28s linear infinite",
         floaty: "floaty 5s ease-in-out infinite",
         spinSlow: "spinSlow 18s linear infinite",
+        loadbar: "loadbar 1.1s ease-in-out infinite",
       },
     },
   },

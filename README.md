@@ -137,7 +137,7 @@ Routes live in `app/`; everything reusable is grouped by concern outside it:
 ```
 app/                            pages, dashboards, API route handlers (thin)
 components/
-  layout/                       app shell: Navbar, Footer, MobileBottomNav, Preloader
+  layout/                       app shell: Navbar, Footer, MobileBottomNav
   ui/                           primitives: icons, PlateLoader, Reveal, ThemeToggle
   cards/                        DishCard, RestaurantCard, OfferCard
   auth/  home/  explorers/  reviews/   feature-specific components

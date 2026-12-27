@@ -72,16 +72,6 @@ export default async function Footer() {
           <p>Food delivery, made simple</p>
         </div>
       </div>
-
-      {/* Giant outline wordmark */}
-      <div aria-hidden className="pointer-events-none select-none overflow-hidden pb-2">
-        <p
-          className="whitespace-nowrap text-center text-[13.5vw] font-black leading-[0.78] tracking-tight text-transparent"
-          style={{ WebkitTextStroke: "1.5px rgb(var(--ink) / 0.14)" }}
-        >
-          HOME MANDI
-        </p>
-      </div>
     </footer>
   );
 }
