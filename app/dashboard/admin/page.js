@@ -70,6 +70,7 @@ export default function AdminDashboard() {
   const { user, ready } = useAuth();
   const router = useRouter();
   const [stats, setStats] = useState(null);
+  const [banners, setBanners] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [users, setUsers] = useState([]);
   const [coupons, setCoupons] = useState([]);
@@ -80,6 +81,9 @@ export default function AdminDashboard() {
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [confirmDeleteCouponId, setConfirmDeleteCouponId] = useState(null);
   const [couponForm, setCouponForm] = useState(emptyCouponForm);
+  const [bannerForm, setBannerForm] = useState({ title: "", subtitle: "", imageUrl: "", linkUrl: "", sortOrder: "0" });
+  const [editingBanner, setEditingBanner] = useState(null);
+  const [confirmDeleteBannerId, setConfirmDeleteBannerId] = useState(null);
   const [editingCouponId, setEditingCouponId] = useState(null);
   const [couponEditForm, setCouponEditForm] = useState(null);
   const [restaurantForm, setRestaurantForm] = useState(emptyRestaurantForm);
@@ -94,14 +98,16 @@ export default function AdminDashboard() {
 
   const load = useCallback(async () => {
     try {
-      const [s, r, u, c, o] = await Promise.all([
+      const [s, r, u, c, o, b] = await Promise.all([
         apiFetch("/api/admin/stats"),
         apiFetch("/api/admin/restaurants"),
         apiFetch("/api/admin/users"),
         apiFetch("/api/admin/coupons"),
         apiFetch("/api/admin/orders"),
+        apiFetch("/api/admin/banners"),
       ]);
       setStats(s);
+      setBanners(b.banners || []);
       setRestaurants(r.restaurants || []);
       setUsers(u.users || []);
       setCoupons(c.coupons || []);
@@ -219,6 +225,57 @@ export default function AdminDashboard() {
   const advanceOrder = (o, status) =>
     act(`ofwd-${o.id}`, () => apiFetch(`/api/restaurant/orders/${o.id}`, { method: "PATCH", body: { status } }));
 
+  // ---- Banners ----
+  // Uploaded files are read as data URLs and stored on the banner row
+  // (max ~2MB); admins can also paste an image URL instead.
+  const readBannerFile = (file, apply) => {
+    if (!file) return;
+    if (file.size > 2_000_000) return setError("Banner image must be under 2MB.");
+    const reader = new FileReader();
+    reader.onload = () => apply(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
+
+  const createBanner = (e) => {
+    e.preventDefault();
+    act("banner-new", async () => {
+      await apiFetch("/api/admin/banners", {
+        method: "POST",
+        body: {
+          title: bannerForm.title.trim(),
+          subtitle: bannerForm.subtitle.trim(),
+          imageUrl: bannerForm.imageUrl,
+          linkUrl: bannerForm.linkUrl.trim(),
+          sortOrder: Number(bannerForm.sortOrder || 0),
+        },
+      });
+      setBannerForm({ title: "", subtitle: "", imageUrl: "", linkUrl: "", sortOrder: "0" });
+    });
+  };
+
+  const saveBannerEdit = () =>
+    act(`bedit-${editingBanner.id}`, async () => {
+      await apiFetch(`/api/admin/banners/${editingBanner.id}`, {
+        method: "PATCH",
+        body: {
+          title: editingBanner.title.trim(),
+          subtitle: editingBanner.subtitle.trim(),
+          imageUrl: editingBanner.imageUrl,
+          linkUrl: editingBanner.linkUrl.trim(),
+          sortOrder: Number(editingBanner.sortOrder || 0),
+        },
+      });
+      setEditingBanner(null);
+    });
+
+  const toggleBanner = (b) =>
+    act(`b-${b.id}`, () => apiFetch(`/api/admin/banners/${b.id}`, { method: "PATCH", body: { isActive: !b.isActive } }));
+
+  const deleteBanner = (b) => {
+    setConfirmDeleteBannerId(null);
+    act(`bdel-${b.id}`, () => apiFetch(`/api/admin/banners/${b.id}`, { method: "DELETE" }));
+  };
+
   if (!ready || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-28">
@@ -294,6 +351,89 @@ export default function AdminDashboard() {
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section title="Home banners">
+          <form onSubmit={createBanner} className="grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <input required className={inputCls} placeholder="Banner title" value={bannerForm.title} onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })} aria-label="Banner title" />
+            <input className={inputCls} placeholder="Subtitle (optional)" value={bannerForm.subtitle} onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })} aria-label="Banner subtitle" />
+            <input className={inputCls} placeholder="Link URL (e.g. /offers)" value={bannerForm.linkUrl} onChange={(e) => setBannerForm({ ...bannerForm, linkUrl: e.target.value })} aria-label="Banner link URL" />
+            <input type="number" min="0" className={inputCls} placeholder="Sort order" value={bannerForm.sortOrder} onChange={(e) => setBannerForm({ ...bannerForm, sortOrder: e.target.value })} aria-label="Banner sort order" />
+            <input className={inputCls} placeholder="Image URL (https://… or /images/…)" value={bannerForm.imageUrl.startsWith("data:") ? "" : bannerForm.imageUrl} onChange={(e) => setBannerForm({ ...bannerForm, imageUrl: e.target.value })} aria-label="Banner image URL" />
+            <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-ink/25 px-3.5 py-2.5 text-xs font-bold text-soft transition-colors hover:border-accent hover:text-accent">
+              {bannerForm.imageUrl.startsWith("data:") ? "Image uploaded ✓ (change)" : "Upload image (max 2MB)"}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => readBannerFile(e.target.files?.[0], (v) => setBannerForm((f) => ({ ...f, imageUrl: v })))} aria-label="Upload banner image" />
+            </label>
+            <button type="submit" disabled={busyId === "banner-new"} className={submitBtnCls}>
+              Add banner
+            </button>
+            {bannerForm.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={bannerForm.imageUrl} alt="Banner preview" className="h-20 w-full rounded-xl border border-ink/10 object-cover sm:col-span-2 lg:col-span-4" />
+            )}
+          </form>
+
+          <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
+            {banners.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No banners yet — the home carousel stays hidden until one is live.</p>}
+            {banners.map((b, i) => (
+              <div key={b.id} className={i > 0 ? "border-t border-ink/10" : ""}>
+                <div className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={b.imageUrl} alt={b.title} className="h-11 w-20 shrink-0 rounded-lg border border-ink/10 object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{b.title}</p>
+                    <p className="truncate text-xs font-semibold text-soft">
+                      {b.subtitle || "—"} · order {b.sortOrder}{b.linkUrl ? ` · ${b.linkUrl}` : ""}
+                    </p>
+                  </div>
+                  <span className={`text-xs font-bold ${b.isActive ? "text-green-600" : "text-red-500"}`}>{b.isActive ? "Live" : "Hidden"}</span>
+                  <button type="button" disabled={busyId === `b-${b.id}`} onClick={() => toggleBanner(b)} className={btnCls}>
+                    {b.isActive ? "Hide" : "Show"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingBanner(editingBanner?.id === b.id ? null : { ...b, sortOrder: String(b.sortOrder ?? 0) })}
+                    className={btnCls}
+                  >
+                    Edit
+                  </button>
+                  {confirmDeleteBannerId === b.id ? (
+                    <span className="flex items-center gap-1.5">
+                      <button type="button" disabled={busyId === `bdel-${b.id}`} onClick={() => deleteBanner(b)} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
+                        Confirm delete
+                      </button>
+                      <button type="button" onClick={() => setConfirmDeleteBannerId(null)} className={btnCls}>Keep</button>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmDeleteBannerId(b.id)} className={dangerBtnCls}>
+                      Delete
+                    </button>
+                  )}
+                </div>
+                {editingBanner?.id === b.id && (
+                  <form
+                    onSubmit={(e) => { e.preventDefault(); saveBannerEdit(); }}
+                    className="grid gap-2.5 border-t border-ink/10 bg-surface/60 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4"
+                  >
+                    <input required className={inputCls} placeholder="Banner title" value={editingBanner.title} onChange={(e) => setEditingBanner({ ...editingBanner, title: e.target.value })} aria-label="Banner title" />
+                    <input className={inputCls} placeholder="Subtitle (optional)" value={editingBanner.subtitle} onChange={(e) => setEditingBanner({ ...editingBanner, subtitle: e.target.value })} aria-label="Banner subtitle" />
+                    <input className={inputCls} placeholder="Link URL" value={editingBanner.linkUrl} onChange={(e) => setEditingBanner({ ...editingBanner, linkUrl: e.target.value })} aria-label="Banner link URL" />
+                    <input type="number" min="0" className={inputCls} placeholder="Sort order" value={editingBanner.sortOrder} onChange={(e) => setEditingBanner({ ...editingBanner, sortOrder: e.target.value })} aria-label="Banner sort order" />
+                    <input className={inputCls} placeholder="Image URL" value={editingBanner.imageUrl.startsWith("data:") ? "" : editingBanner.imageUrl} onChange={(e) => setEditingBanner({ ...editingBanner, imageUrl: e.target.value })} aria-label="Banner image URL" />
+                    <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-ink/25 px-3.5 py-2.5 text-xs font-bold text-soft transition-colors hover:border-accent hover:text-accent">
+                      Upload replacement image
+                      <input type="file" accept="image/*" className="sr-only" onChange={(e) => readBannerFile(e.target.files?.[0], (v) => setEditingBanner((f) => ({ ...f, imageUrl: v })))} aria-label="Upload replacement banner image" />
+                    </label>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={busyId === `bedit-${b.id}`} className={submitBtnCls}>Save</button>
+                      <button type="button" onClick={() => setEditingBanner(null)} className={btnCls}>Cancel</button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs font-medium text-soft">Live banners appear at the top of the home page, lowest sort order first.</p>
         </Section>
 
         <Section title="Restaurants">

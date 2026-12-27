@@ -17,7 +17,7 @@ function applyFilter(dishes, id) {
   switch (id) {
     case "ordered":
       return [...dishes].sort(
-        (a, b) => Number(b.tag === "Bestseller") - Number(a.tag === "Bestseller") || b.rating - a.rating
+        (a, b) => Number(b.orderCount || 0) - Number(a.orderCount || 0) || b.rating - a.rating
       );
     case "rated":
       return dishes.filter((d) => d.rating >= 4.7).sort((a, b) => b.rating - a.rating);

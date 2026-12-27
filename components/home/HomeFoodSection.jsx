@@ -6,8 +6,8 @@ import DishCard from "@/components/cards/DishCard";
 import { IconArrow } from "@/components/ui/icons";
 
 const FILTERS = [
+  { id: "ordered", label: "Most popular" },
   { id: "all", label: "Recommended" },
-  { id: "ordered", label: "Mostly ordered" },
   { id: "rated", label: "Top rated" },
   { id: "veg", label: "Veg only" },
   { id: "budget", label: "Under ₹299" },
@@ -16,8 +16,9 @@ const FILTERS = [
 function applyFilter(dishes, id) {
   switch (id) {
     case "ordered":
+      // Real popularity: times ordered (order_items), then rating.
       return [...dishes].sort(
-        (a, b) => Number(b.tag === "Bestseller") - Number(a.tag === "Bestseller") || b.rating - a.rating
+        (a, b) => Number(b.orderCount || 0) - Number(a.orderCount || 0) || b.rating - a.rating
       );
     case "rated":
       return dishes.filter((d) => d.rating >= 4.7).sort((a, b) => b.rating - a.rating);
@@ -38,13 +39,13 @@ function applyFilter(dishes, id) {
  * hijacking touch inside the rail.
  */
 export default function HomeFoodSection({ dishes }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("ordered");
   const visible = useMemo(() => applyFilter(dishes, filter), [dishes, filter]);
 
   return (
     <div>
       <div className="mb-3 flex items-end justify-between gap-4">
-        <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Mandis you&apos;ll love</h2>
+        <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Most popular</h2>
         <Link
           href="/mandis"
           className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-accent hover:underline"

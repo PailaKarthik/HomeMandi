@@ -41,10 +41,10 @@ export default async function OffersPage() {
           No active offers at the moment — check back soon, or browse the mandis meanwhile.
         </p>
       ) : (
-      <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-14 grid grid-cols-2 items-stretch gap-3 sm:gap-6 xl:grid-cols-4">
         {OFFERS.map((offer, i) => (
           <Reveal key={offer.code} delay={i * 0.07} className="h-full">
-            <OfferCard offer={offer} />
+            <OfferCard offer={offer} compact />
           </Reveal>
         ))}
       </div>

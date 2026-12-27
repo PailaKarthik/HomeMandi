@@ -95,7 +95,10 @@ Authenticated flows require the database (clear 503 if unconfigured).
 ## API (selected)
 
 - Auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- Public: `GET /api/restaurants`, `GET /api/restaurants/[slug]`, `GET /api/mandis`
+- Public: `GET /api/restaurants`, `GET /api/restaurants/[slug]`, `GET /api/mandis`, `GET /api/banners`
+- Home: admin banners carousel → circular restaurant icons → most popular (real order counts) → recommendations (repeat buyers only) → newly arrived → popular restaurants. Coupons live on `/offers` (compact cards), not the home page.
+- Recommendations: `GET /api/recommendations` (customer; from recent delivered orders' kitchens/tags)
+- Banners (admin): `GET/POST /api/admin/banners`, `PATCH/DELETE /api/admin/banners/[id]` — image URL or≤2MB upload (data URL), link, sort order, activate/hide
 - Reviews: `GET/POST /api/restaurants/[slug]/reviews` (POST needs a delivered order; one per customer per kitchen, editable), `DELETE /api/reviews/[id]` (author or admin)
 - Notifications: `GET /api/notifications`, `POST /api/notifications/read` — generated on order placed/status changes/pickup-ready/delivered/cancelled
 - Orders: `POST /api/orders`, `GET /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`
