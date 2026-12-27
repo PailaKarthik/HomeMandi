@@ -64,8 +64,12 @@ export default async function HomePage() {
   return (
     <div className="pb-10 sm:pb-16">
       {/* search header — centered */}
-      <section className="shell pt-20 sm:pt-28">
-        <div className="flex flex-col items-center text-center">
+      <section className="shell relative overflow-hidden pt-20 sm:pt-28">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-0 mx-auto h-56 max-w-2xl">
+          <div className="glow-drift absolute -left-8 top-2 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
+          <div className="glow-drift-slow absolute -right-8 top-10 h-40 w-40 rounded-full bg-flame/15 blur-3xl" />
+        </div>
+        <div className="relative flex flex-col items-center text-center">
           {homeBase && (
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-soft">
               <span className="text-accent">

@@ -69,7 +69,7 @@ export default async function RestaurantPage({ params }) {
             </span>
             All mandis
           </Link>
-          <h1 className="balance mt-5 max-w-3xl text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+          <h1 className="balance mt-5 max-w-3xl text-[32px] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
             {restaurant.name}
           </h1>
           <p className="pretty mt-3 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">

@@ -18,7 +18,7 @@ export default async function MandisPage() {
         <p className="eyebrow">
           <span aria-hidden className="h-px w-8 bg-accent" /> All dishes
         </p>
-        <h1 className="balance mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+        <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Mandis from every{" "}
           <em className="font-display font-medium italic text-accent">kitchen</em>
         </h1>

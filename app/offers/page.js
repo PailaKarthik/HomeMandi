@@ -25,7 +25,7 @@ export default async function OffersPage() {
           <span aria-hidden className="h-px w-8 bg-accent" /> Live offers
           <span aria-hidden className="h-px w-8 bg-accent" />
         </p>
-        <h1 className="balance mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+        <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Offers worth a{" "}
           <em className="font-display font-medium italic text-accent">second helping</em>
         </h1>

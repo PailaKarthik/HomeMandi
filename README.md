@@ -21,8 +21,15 @@ on **Neon Postgres**, with four role-based dashboards (Admin, Customer, Restaura
 npm install
 cp .env.example .env         # fill DATABASE_URL (Neon) + JWT_SECRET
 npm run db:migrate           # create tables on your Neon database
+npm run db:seed              # OPTIONAL showcase data: 11 kitchens, menus, coupons, 3 banners, demo accounts
 npm run dev                  # http://localhost:3000
 ```
+
+> The seed is **dummy data for testing/showcase only** (source:
+> `lib/data/catalog.js`, removable any time — delete `scripts/seed.mjs`
+> + `lib/data/` and the demo rows in Postgres). Demo logins after seeding:
+> `admin@homemandi.demo / Admin@123`, `customer@homemandi.demo / Customer@123`,
+> `owner@homemandi.demo…owner11@… / Owner@123`, `rider@homemandi.demo / Rider@123`.
 
 The database is Neon Postgres only — set `DATABASE_URL` to your Neon's
 **pooled** connection string (`?sslmode=verify-full`).
@@ -139,7 +146,8 @@ lib/
   client/                       browser API client (JWT fetch)
   server/                       db pool, auth/JWT, http helpers, catalog + order queries, notifications
   domain/                       pure rules: pricing, order-status, roles (RBAC), formatting
+  data/                         dummy catalog read ONLY by scripts/seed.mjs (app never imports it)
 migrations/                     SQL schema (applied in order by scripts/migrate.mjs)
-scripts/                        db:migrate entry point (+ tiny env loader)
+scripts/                        db:migrate + db:seed (dummy showcase data) entry points
 public/images/                  local food photography (only images referenced in code)
 ```

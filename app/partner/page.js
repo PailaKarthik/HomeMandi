@@ -30,7 +30,7 @@ export default async function PartnerPage() {
         <p className="eyebrow justify-center">
           <span aria-hidden className="h-px w-8 bg-accent" /> For partners
         </p>
-        <h1 className="balance mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+        <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Grow with <em className="font-display font-medium italic text-accent">Home Mandi</em>
         </h1>
         <p className="pretty mx-auto mt-4 max-w-xl text-base leading-relaxed text-soft sm:text-lg">

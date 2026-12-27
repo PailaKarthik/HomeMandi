@@ -69,7 +69,7 @@ export default function HomeFoodSection({ dishes }) {
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(f.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold transition-colors ${
                 active
                   ? "border-accent bg-accent text-onaccent"
                   : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"
