@@ -13,6 +13,10 @@ const btnCls =
   "rounded-full border border-ink/20 px-3.5 py-1.5 text-xs font-bold transition-colors hover:border-accent hover:text-accent disabled:opacity-50";
 const primaryBtnCls =
   "rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
+const dangerBtnCls =
+  "rounded-full border border-red-500/40 px-3.5 py-1.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-50 dark:text-red-400";
+
+const ROLES = ["customer", "restaurant", "delivery", "admin"];
 
 function Stat({ label, value }) {
   return (
@@ -42,6 +46,8 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [userQuery, setUserQuery] = useState("");
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [couponForm, setCouponForm] = useState({ code: "", title: "", discountType: "percent", discountValue: "", minOrder: "0", maxDiscount: "" });
 
   useEffect(() => {
@@ -92,6 +98,14 @@ export default function AdminDashboard() {
   const toggleUser = (u) =>
     act(`u-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }));
 
+  const changeUserRole = (u, role) =>
+    act(`role-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { role } }));
+
+  const removeUser = (u) => {
+    setConfirmRemoveId(null);
+    act(`del-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "DELETE" }));
+  };
+
   const toggleCoupon = (c) =>
     act(`c-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: { isActive: !c.isActive } }));
 
@@ -130,6 +144,9 @@ export default function AdminDashboard() {
   const totalUsers = stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : 0;
   const totalOrders = stats ? Object.values(stats.ordersByStatus || {}).reduce((a, b) => a + b, 0) : 0;
   const pending = restaurants.filter((r) => r.status === "pending").length;
+  const visibleUsers = users.filter((u) =>
+    `${u.name} ${u.email}`.toLowerCase().includes(userQuery.trim().toLowerCase())
+  );
 
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
@@ -182,23 +199,66 @@ export default function AdminDashboard() {
         </Section>
 
         <Section title="Users">
-          <div className="overflow-hidden rounded-[18px] border border-ink/10 bg-card">
-            {users.map((u, i) => (
-              <div key={u.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{u.name}</p>
-                  <p className="truncate text-xs font-semibold text-soft">{u.email}</p>
+          <input
+            className={inputCls}
+            placeholder="Search by name or email…"
+            value={userQuery}
+            onChange={(e) => setUserQuery(e.target.value)}
+            aria-label="Search users"
+          />
+          <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
+            {visibleUsers.map((u, i) => (
+                <div key={u.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                      <span className="truncate">{u.name}</span>
+                      {u.id === user.id && (
+                        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-accent">You</span>
+                      )}
+                    </p>
+                    <p className="truncate text-xs font-semibold text-soft">{u.email}</p>
+                  </div>
+                  <span className={`text-xs font-bold ${u.isActive ? "text-green-600" : "text-red-500"}`}>{u.isActive ? "Active" : "Blocked"}</span>
+                  <label className="sr-only" htmlFor={`role-${u.id}`}>Role for {u.name}</label>
+                  <select
+                    id={`role-${u.id}`}
+                    value={u.role}
+                    disabled={busyId === `role-${u.id}` || u.id === user.id}
+                    onChange={(e) => changeUserRole(u, e.target.value)}
+                    className="rounded-full border border-ink/20 bg-surface px-3 py-1.5 text-xs font-bold capitalize outline-none transition-colors focus:border-accent disabled:opacity-50"
+                  >
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                  {u.id !== user.id && (
+                    <>
+                      <button type="button" disabled={busyId === `u-${u.id}`} onClick={() => toggleUser(u)} className={btnCls}>
+                        {u.isActive ? "Block" : "Unblock"}
+                      </button>
+                      {confirmRemoveId === u.id ? (
+                        <span className="flex items-center gap-1.5">
+                          <button type="button" disabled={busyId === `del-${u.id}`} onClick={() => removeUser(u)} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
+                            Confirm remove
+                          </button>
+                          <button type="button" onClick={() => setConfirmRemoveId(null)} className={btnCls}>Keep</button>
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => setConfirmRemoveId(u.id)} className={dangerBtnCls}>
+                          Remove
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
-                <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{u.role}</span>
-                <span className={`text-xs font-bold ${u.isActive ? "text-green-600" : "text-red-500"}`}>{u.isActive ? "Active" : "Blocked"}</span>
-                {u.id !== user.id && (
-                  <button type="button" disabled={busyId === `u-${u.id}`} onClick={() => toggleUser(u)} className={btnCls}>
-                    {u.isActive ? "Block" : "Unblock"}
-                  </button>
-                )}
-              </div>
-            ))}
+              ))}
+            {visibleUsers.length === 0 && (
+              <p className="p-5 text-sm font-semibold text-soft">No users match your search.</p>
+            )}
           </div>
+          <p className="mt-2 text-xs font-medium text-soft">
+            Changing a role takes effect on the user&apos;s next login. Users with orders or a restaurant can&apos;t be permanently removed — block them instead.
+          </p>
         </Section>
 
         <Section title="Coupons">
