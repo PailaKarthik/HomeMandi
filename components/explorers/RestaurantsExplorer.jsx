@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import RestaurantCard from "@/components/cards/RestaurantCard";
+import FilterSelect from "@/components/ui/FilterSelect";
 import Reveal from "@/components/ui/Reveal";
 
 function SearchIcon() {
@@ -13,11 +14,6 @@ function SearchIcon() {
     </svg>
   );
 }
-
-const chipCls = (active) =>
-  `shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-    active ? "border-accent bg-accent text-onaccent" : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"
-  }`;
 
 export default function RestaurantsExplorer({ restaurants, cities }) {
   const searchParams = useSearchParams();
@@ -49,19 +45,35 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-5 flex gap-1.5 overflow-x-auto no-scrollbar px-5 pb-1 sm:mx-0 sm:px-0 lg:min-w-0">
-          {["All", ...cities].map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCity(c)}
-              aria-pressed={city === c}
-              className={chipCls(city === c)}
-            >
-              {c}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            label="City"
+            value={city}
+            defaultValue="All"
+            onChange={setCity}
+            options={["All", ...cities].map((c) => ({ value: c, label: c }))}
+          />
+          <FilterSelect
+            label="Rating"
+            value={String(ratingMin)}
+            defaultValue="0"
+            onChange={(v) => setRatingMin(Number(v))}
+            options={[{ value: "0", label: "Any rating" }, { value: "4.5", label: "4.5 & above" }, { value: "4.7", label: "4.7 & above" }]}
+          />
+          <FilterSelect
+            label="Sort"
+            value={sort}
+            defaultValue="rating"
+            onChange={setSort}
+            align="right"
+            options={[
+              { value: "rating", label: "Top rated" },
+              { value: "reviews", label: "Most reviews" },
+              { value: "name", label: "Name A–Z" },
+              { value: "min-order", label: "Minimum order" },
+            ]}
+          />
         </div>
 
         <label className="relative block w-full shrink-0 lg:w-72">
@@ -77,21 +89,6 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
             className="w-full rounded-full border border-ink/15 bg-card py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70"
           />
         </label>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-soft">Rating</span>
-          {[{ v: 0, l: "Any" }, { v: 4.5, l: "4.5+" }, { v: 4.7, l: "4.7+" }].map((r) => (
-            <button key={r.l} type="button" aria-pressed={ratingMin === r.v} onClick={() => setRatingMin(r.v)} className={chipCls(ratingMin === r.v)}>{r.l}</button>
-          ))}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-soft">Sort</span>
-          {[{ v: "rating", l: "Top rated" }, { v: "reviews", l: "Most reviews" }, { v: "name", l: "Name A–Z" }, { v: "min-order", l: "Min order" }].map((s) => (
-            <button key={s.v} type="button" aria-pressed={sort === s.v} onClick={() => setSort(s.v)} className={chipCls(sort === s.v)}>{s.l}</button>
-          ))}
-        </span>
       </div>
 
       <div className="mt-4 flex items-center gap-3">

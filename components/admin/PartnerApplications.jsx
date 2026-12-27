@@ -4,6 +4,7 @@ import { useState } from "react";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { AdminError, btnCls, dangerBtnCls, primaryBtnCls, useAdminList } from "./ui";
 
 const STATUS_STYLE = {
@@ -43,24 +44,19 @@ export default function PartnerApplications() {
       <h2 className="text-2xl font-extrabold tracking-tight">Partner requests</h2>
       <AdminError error={error} />
 
-      <div className="mt-4 flex flex-wrap gap-1.5" role="tablist" aria-label="Filter applications">
-        {[
-          ["pending", `Pending (${counts.pending})`],
-          ["all", `All (${items.length})`],
-          ["approved", `Approved (${counts.approved})`],
-          ["rejected", `Rejected (${counts.rejected})`],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={filter === id}
-            onClick={() => setFilter(id)}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${filter === id ? "border-accent bg-accent text-onaccent" : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"}`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mt-4">
+        <FilterSelect
+          label="Status"
+          value={filter}
+          defaultValue="pending"
+          onChange={setFilter}
+          options={[
+            { value: "pending", label: `Pending (${counts.pending})` },
+            { value: "all", label: `All (${items.length})` },
+            { value: "approved", label: `Approved (${counts.approved})` },
+            { value: "rejected", label: `Rejected (${counts.rejected})` },
+          ]}
+        />
       </div>
 
       <div className="mt-4 space-y-3">

@@ -12,6 +12,7 @@ import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { IconArrow, IconCheck, IconChevronRight, IconShield, IconX } from "@/components/ui/icons";
 
 const STEPS = ["Placed", "Preparing", "On the way", "Delivered"];
@@ -30,11 +31,6 @@ const TIME_FILTERS = [
   { id: "week", label: "This week" },
   { id: "month", label: "This month" },
 ];
-
-const chip = (active) =>
-  `shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-    active ? "border-accent bg-accent text-onaccent" : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"
-  }`;
 
 function StatusTracker({ status }) {
   const active = STEP_INDEX[status] ?? 0;
@@ -186,17 +182,22 @@ export default function OrdersPage() {
               />
             </label>
 
-            <div className="mt-3 space-y-2">
-              <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter by status">
-                {STATUS_FILTERS.map((f) => (
-                  <button key={f.id} type="button" role="tab" aria-selected={statusFilter === f.id} onClick={() => setStatusFilter(f.id)} className={chip(statusFilter === f.id)}>{f.label}</button>
-                ))}
-              </div>
-              <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter by time">
-                {TIME_FILTERS.map((f) => (
-                  <button key={f.id} type="button" role="tab" aria-selected={timeFilter === f.id} onClick={() => setTimeFilter(f.id)} className={chip(timeFilter === f.id)}>{f.label}</button>
-                ))}
-              </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <FilterSelect
+                label="Status"
+                value={statusFilter}
+                defaultValue="all"
+                onChange={setStatusFilter}
+                options={STATUS_FILTERS.map((f) => ({ value: f.id, label: f.label }))}
+              />
+              <FilterSelect
+                label="Time"
+                value={timeFilter}
+                defaultValue="all"
+                onChange={setTimeFilter}
+                align="right"
+                options={TIME_FILTERS.map((f) => ({ value: f.id, label: f.label }))}
+              />
             </div>
           </>
         )}

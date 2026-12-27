@@ -5,6 +5,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { ROLES } from "@/lib/domain/roles";
 import PlateLoader from "@/components/ui/PlateLoader";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { AdminError, btnCls, dangerBtnCls, inputCls, useAdminList } from "./ui";
 
 const ROLE_FILTERS = [
@@ -52,20 +53,14 @@ export default function AdminUsers() {
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search users"
         />
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Filter by role">
-          {ROLE_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={roleFilter === f.id}
-              onClick={() => setRoleFilter(f.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${roleFilter === f.id ? "border-accent bg-accent text-onaccent" : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"}`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <FilterSelect
+          label="Role"
+          value={roleFilter}
+          defaultValue="all"
+          onChange={setRoleFilter}
+          align="right"
+          options={ROLE_FILTERS.map((f) => ({ value: f.id, label: f.label }))}
+        />
       </div>
 
       <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">

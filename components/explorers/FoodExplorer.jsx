@@ -3,11 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import DishCard from "@/components/cards/DishCard";
-
-const chip = (active) =>
-  `shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-    active ? "border-accent bg-accent text-onaccent" : "border-ink/15 bg-card text-soft hover:border-accent/60 hover:text-ink"
-  }`;
+import FilterSelect from "@/components/ui/FilterSelect";
 
 const PRICE_FILTERS = [
   { id: "any", label: "Any price", test: () => true },
@@ -30,16 +26,7 @@ const SORTS = [
   { id: "price-desc", label: "Price: high to low" },
 ];
 
-function FilterRow({ label, children }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-14 shrink-0 text-[11px] font-bold uppercase tracking-wide text-soft">{label}</span>
-      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5" data-lenis-prevent>
-        {children}
-      </div>
-    </div>
-  );
-}
+{}
 
 /**
  * All-dishes browser for /mandis: search + combinable filters
@@ -102,34 +89,45 @@ export default function FoodExplorer({ dishes }) {
         />
       </label>
 
-      <div className="mt-4 space-y-2">
-        <FilterRow label="Type">
-          {[["all", "All"], ["veg", "Veg"], ["nonveg", "Non-veg"]].map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)} className={chip(type === id)}>{label}</button>
-          ))}
-        </FilterRow>
-        <FilterRow label="Price">
-          {PRICE_FILTERS.map((p) => (
-            <button key={p.id} type="button" aria-pressed={priceId === p.id} onClick={() => setPriceId(p.id)} className={chip(priceId === p.id)}>{p.label}</button>
-          ))}
-        </FilterRow>
-        <FilterRow label="Rating">
-          {RATING_FILTERS.map((r) => (
-            <button key={r.id} type="button" aria-pressed={ratingId === r.id} onClick={() => setRatingId(r.id)} className={chip(ratingId === r.id)}>{r.label}</button>
-          ))}
-        </FilterRow>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <FilterSelect
+          label="Type"
+          value={type}
+          defaultValue="all"
+          onChange={setType}
+          options={[{ value: "all", label: "All" }, { value: "veg", label: "Veg" }, { value: "nonveg", label: "Non-veg" }]}
+        />
+        <FilterSelect
+          label="Price"
+          value={priceId}
+          defaultValue="any"
+          onChange={setPriceId}
+          options={PRICE_FILTERS.map((p) => ({ value: p.id, label: p.label }))}
+        />
+        <FilterSelect
+          label="Rating"
+          value={ratingId}
+          defaultValue="any"
+          onChange={setRatingId}
+          options={RATING_FILTERS.map((r) => ({ value: r.id, label: r.label }))}
+        />
         {cities.length > 1 && (
-          <FilterRow label="City">
-            {["All", ...cities].map((c) => (
-              <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>{c}</button>
-            ))}
-          </FilterRow>
+          <FilterSelect
+            label="City"
+            value={city}
+            defaultValue="All"
+            onChange={setCity}
+            options={["All", ...cities].map((c) => ({ value: c, label: c }))}
+          />
         )}
-        <FilterRow label="Sort">
-          {SORTS.map((s) => (
-            <button key={s.id} type="button" aria-pressed={sort === s.id} onClick={() => setSort(s.id)} className={chip(sort === s.id)}>{s.label}</button>
-          ))}
-        </FilterRow>
+        <FilterSelect
+          label="Sort"
+          value={sort}
+          defaultValue="popular"
+          onChange={setSort}
+          align="right"
+          options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
+        />
       </div>
 
       <div className="mt-4 flex items-center gap-3">
