@@ -4,20 +4,8 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import DishCard from "@/components/cards/DishCard";
 import FilterSelect from "@/components/ui/FilterSelect";
-
-const PRICE_FILTERS = [
-  { id: "any", label: "Any price", test: () => true },
-  { id: "u199", label: "Under ₹199", test: (d) => d.price < 199 },
-  { id: "199-299", label: "₹199–299", test: (d) => d.price >= 199 && d.price <= 299 },
-  { id: "299-499", label: "₹299–499", test: (d) => d.price >= 299 && d.price <= 499 },
-  { id: "a499", label: "₹499+", test: (d) => d.price > 499 },
-];
-
-const RATING_FILTERS = [
-  { id: "any", label: "Any rating", min: 0 },
-  { id: "45", label: "4.5+", min: 4.5 },
-  { id: "47", label: "4.7+", min: 4.7 },
-];
+import PriceRangeFilter from "@/components/ui/PriceRangeFilter";
+import RatingRangeFilter from "@/components/ui/RatingRangeFilter";
 
 const SORTS = [
   { id: "popular", label: "Most popular" },
@@ -26,19 +14,19 @@ const SORTS = [
   { id: "price-desc", label: "Price: high to low" },
 ];
 
-{}
-
 /**
- * All-dishes browser for /mandis: search + combinable filters
- * (veg/non-veg, price, rating, city, sort). On mobile the dishes are
- * one horizontal snap rail (short page, side-swipe); desktop is a grid.
+ * All-dishes browser for /mandis: search (right side on laptop, like
+ * /restaurants) + combinable filters (veg/non-veg, typed price range,
+ * rating slider, city, sort). Dishes stack vertically — a 2-column
+ * grid of small cards on mobile, wider grid on larger screens.
  */
 export default function FoodExplorer({ dishes }) {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get("q") || "");
   const [type, setType] = useState("all"); // all | veg | nonveg
-  const [priceId, setPriceId] = useState("any");
-  const [ratingId, setRatingId] = useState("any");
+  const [priceMin, setPriceMin] = useState(null); // typed by user (₹)
+  const [priceMax, setPriceMax] = useState(null); // typed by user (₹)
+  const [ratingMin, setRatingMin] = useState(0); // slider limit 0–5
   const [city, setCity] = useState("All");
   const [sort, setSort] = useState("popular");
 
@@ -46,13 +34,12 @@ export default function FoodExplorer({ dishes }) {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const price = PRICE_FILTERS.find((p) => p.id === priceId) || PRICE_FILTERS[0];
-    const rating = RATING_FILTERS.find((r) => r.id === ratingId) || RATING_FILTERS[0];
     const list = dishes.filter(
       (d) =>
         (type === "all" || (type === "veg" ? d.veg : !d.veg)) &&
-        price.test(d) &&
-        d.rating >= rating.min &&
+        (priceMin == null || d.price >= priceMin) &&
+        (priceMax == null || d.price <= priceMax) &&
+        d.rating >= ratingMin &&
         (city === "All" || d.restaurantCity === city) &&
         (!q ||
           d.name.toLowerCase().includes(q) ||
@@ -66,68 +53,69 @@ export default function FoodExplorer({ dishes }) {
       case "price-desc": return list.sort((a, b) => b.price - a.price);
       default: return list.sort((a, b) => Number(b.orderCount || 0) - Number(a.orderCount || 0) || b.rating - a.rating);
     }
-  }, [dishes, query, type, priceId, ratingId, city, sort]);
+  }, [dishes, query, type, priceMin, priceMax, ratingMin, city, sort]);
 
-  const hasFilters = type !== "all" || priceId !== "any" || ratingId !== "any" || city !== "All" || sort !== "popular" || query.trim();
+  const hasFilters =
+    type !== "all" || priceMin != null || priceMax != null || ratingMin > 0 || city !== "All" || sort !== "popular" || query.trim();
+
+  const clearAll = () => {
+    setQuery(""); setType("all"); setPriceMin(null); setPriceMax(null);
+    setRatingMin(0); setCity("All"); setSort("popular");
+  };
 
   return (
     <div>
-      <label className="relative block max-w-md">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-soft">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.8-3.8" />
-          </svg>
-        </span>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search dishes or restaurants…"
-          aria-label="Search dishes"
-          className="w-full rounded-full border border-ink/15 bg-card py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70"
-        />
-      </label>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <FilterSelect
-          label="Type"
-          value={type}
-          defaultValue="all"
-          onChange={setType}
-          options={[{ value: "all", label: "All" }, { value: "veg", label: "Veg" }, { value: "nonveg", label: "Non-veg" }]}
-        />
-        <FilterSelect
-          label="Price"
-          value={priceId}
-          defaultValue="any"
-          onChange={setPriceId}
-          options={PRICE_FILTERS.map((p) => ({ value: p.id, label: p.label }))}
-        />
-        <FilterSelect
-          label="Rating"
-          value={ratingId}
-          defaultValue="any"
-          onChange={setRatingId}
-          options={RATING_FILTERS.map((r) => ({ value: r.id, label: r.label }))}
-        />
-        {cities.length > 1 && (
+      {/* filters left, search right on laptop (same layout as /restaurants) */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <FilterSelect
-            label="City"
-            value={city}
-            defaultValue="All"
-            onChange={setCity}
-            options={["All", ...cities].map((c) => ({ value: c, label: c }))}
+            label="Type"
+            value={type}
+            defaultValue="all"
+            onChange={setType}
+            options={[{ value: "all", label: "All" }, { value: "veg", label: "Veg" }, { value: "nonveg", label: "Non-veg" }]}
           />
-        )}
-        <FilterSelect
-          label="Sort"
-          value={sort}
-          defaultValue="popular"
-          onChange={setSort}
-          align="right"
-          options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
-        />
+          <PriceRangeFilter
+            min={priceMin}
+            max={priceMax}
+            onChange={(lo, hi) => { setPriceMin(lo); setPriceMax(hi); }}
+          />
+          <RatingRangeFilter value={ratingMin} onChange={setRatingMin} />
+          {cities.length > 1 && (
+            <FilterSelect
+              label="City"
+              value={city}
+              defaultValue="All"
+              onChange={setCity}
+              options={["All", ...cities].map((c) => ({ value: c, label: c }))}
+            />
+          )}
+          <FilterSelect
+            label="Sort"
+            value={sort}
+            defaultValue="popular"
+            onChange={setSort}
+            align="right"
+            options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
+          />
+        </div>
+
+        <label className="relative block w-full shrink-0 lg:w-72">
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-soft">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.8-3.8" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search dishes or restaurants…"
+            aria-label="Search dishes"
+            className="w-full rounded-full border border-ink/15 bg-card py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70"
+          />
+        </label>
       </div>
 
       <div className="mt-4 flex items-center gap-3">
@@ -137,7 +125,7 @@ export default function FoodExplorer({ dishes }) {
         {hasFilters && (
           <button
             type="button"
-            onClick={() => { setQuery(""); setType("all"); setPriceId("any"); setRatingId("any"); setCity("All"); setSort("popular"); }}
+            onClick={clearAll}
             className="text-xs font-bold text-accent hover:underline"
           >
             Clear all filters
@@ -150,15 +138,9 @@ export default function FoodExplorer({ dishes }) {
           No dishes match these filters. Try clearing them.
         </p>
       ) : (
-        <div
-          data-lenis-prevent
-          className="no-scrollbar -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
-          aria-label={`${visible.length} dishes`}
-        >
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={`${visible.length} dishes`}>
           {visible.map((dish) => (
-            <div key={dish.id} className="w-[58%] shrink-0 snap-start sm:w-auto">
-              <DishCard dish={dish} compact />
-            </div>
+            <DishCard key={dish.id} dish={dish} compact />
           ))}
         </div>
       )}

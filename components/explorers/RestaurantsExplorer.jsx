@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import RestaurantCard from "@/components/cards/RestaurantCard";
 import FilterSelect from "@/components/ui/FilterSelect";
+import RatingRangeFilter from "@/components/ui/RatingRangeFilter";
 import Reveal from "@/components/ui/Reveal";
 
 function SearchIcon() {
@@ -54,13 +55,7 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
             onChange={setCity}
             options={["All", ...cities].map((c) => ({ value: c, label: c }))}
           />
-          <FilterSelect
-            label="Rating"
-            value={String(ratingMin)}
-            defaultValue="0"
-            onChange={(v) => setRatingMin(Number(v))}
-            options={[{ value: "0", label: "Any rating" }, { value: "4.5", label: "4.5 & above" }, { value: "4.7", label: "4.7 & above" }]}
-          />
+          <RatingRangeFilter value={ratingMin} onChange={setRatingMin} />
           <FilterSelect
             label="Sort"
             value={sort}
@@ -105,16 +100,10 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
 
       {filtered.length > 0 ? (
         <>
-          {/* mobile: one horizontal snap rail of small cards */}
-          <div
-            data-lenis-prevent
-            className="no-scrollbar -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:hidden"
-            aria-label={`${filtered.length} restaurants`}
-          >
+          {/* mobile: vertical stack of small cards */}
+          <div className="mt-4 flex flex-col gap-2.5 sm:hidden" aria-label={`${filtered.length} restaurants`}>
             {filtered.map((restaurant) => (
-              <div key={restaurant.slug} className="w-[82%] shrink-0 snap-start">
-                <RestaurantCard restaurant={restaurant} compact />
-              </div>
+              <RestaurantCard key={restaurant.slug} restaurant={restaurant} compact />
             ))}
           </div>
           {/* sm+: grid of full cards */}

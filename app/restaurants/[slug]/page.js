@@ -22,12 +22,27 @@ export async function generateMetadata({ params }) {
 function MenuGroup({ eyebrow, title, dishes }) {
   if (!dishes?.length) return null;
   return (
-    <section className="mt-14 first:mt-0">
+    <section className="mt-12 first:mt-0 sm:mt-14">
       <p className="eyebrow">
         <span aria-hidden className="h-px w-8 bg-accent" /> {eyebrow}
       </p>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+      <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">{title}</h2>
+
+      {/* mobile: small cards in a horizontal scrolling row for this section */}
+      <div
+        data-lenis-prevent
+        className="no-scrollbar -mx-5 mt-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-1 sm:hidden"
+        aria-label={`${title}: ${dishes.length} items`}
+      >
+        {dishes.map((dish) => (
+          <div key={dish.id} className="w-[196px] shrink-0 snap-start">
+            <DishCard dish={dish} compact />
+          </div>
+        ))}
+      </div>
+
+      {/* sm+: grid of full cards */}
+      <div className="mt-7 hidden gap-4 sm:grid sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
         {dishes.map((dish, i) => (
           <Reveal key={dish.id} delay={(i % 2) * 0.07} className="h-full">
             <DishCard dish={dish} />

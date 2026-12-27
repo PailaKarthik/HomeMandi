@@ -8,18 +8,16 @@ import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AddressSection from "@/components/checkout/AddressSection";
+import CouponField from "@/components/checkout/CouponField";
 import BackButton from "@/components/ui/BackButton";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import { priceOrder, FREE_DELIVERY_FROM } from "@/lib/domain/pricing";
-import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield, IconX } from "@/components/ui/icons";
+import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
-const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
-
-
 const PAYMENT_METHODS = [
   { id: "upi", title: "UPI", desc: "Any UPI id works in this demo — nothing is charged." },
   { id: "card", title: "Card", desc: "Any long-enough number works. Demo only, never enter a real card." },
@@ -342,40 +340,15 @@ export default function CheckoutPage() {
             </ul>
 
             <div className="mt-5">
-              {coupon ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-accent/50 bg-accent/10 px-3.5 py-2.5">
-                  <span className="truncate text-sm font-bold tracking-wide">{coupon.code} applied</span>
-                  <span className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-accent">
-                    −{formatINR(coupon.discount)}
-                    <button type="button" onClick={() => { setCoupon(null); setCouponCode(""); setCouponMsg(""); }} aria-label="Remove coupon" className="grid h-6 w-6 place-items-center rounded-full border border-accent/40 transition-colors hover:bg-accent hover:text-onaccent">
-                      <IconX width={12} height={12} />
-                    </button>
-                  </span>
-                </div>
-              ) : (
-                <div>
-                  <label htmlFor="co-coupon" className={labelCls}>Coupon</label>
-                  <select
-                    id="co-coupon"
-                    className={inputCls}
-                    value={couponCode}
-                    onChange={(e) => {
-                      const code = e.target.value;
-                      setCouponCode(code);
-                      if (code) applyCoupon(code);
-                    }}
-                    aria-label="Choose a coupon"
-                  >
-                    <option value="">Choose a coupon (optional)</option>
-                    {availableCoupons.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.code} — {c.value}{c.title ? ` · ${c.title}` : ""}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {couponMsg && <p className="mt-2 text-xs font-semibold text-soft">{couponMsg}</p>}
+              <CouponField
+                coupons={availableCoupons}
+                code={couponCode}
+                onCodeChange={(v) => { setCouponCode(v); if (couponMsg && !coupon) setCouponMsg(""); }}
+                coupon={coupon}
+                message={couponMsg}
+                onApply={applyCoupon}
+                onRemove={() => { setCoupon(null); setCouponCode(""); setCouponMsg(""); }}
+              />
             </div>
           </section>
 
