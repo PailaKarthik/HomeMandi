@@ -69,7 +69,7 @@ export default function AuthForm({ mode }) {
     : `/register?next=${encodeURIComponent(next ?? "/account")}`;
 
   return (
-    <section className="shell pb-20 pt-28 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}

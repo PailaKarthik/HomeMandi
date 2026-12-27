@@ -25,12 +25,12 @@ const PERKS = [
 export default async function PartnerPage() {
   const kitchenCount = (await fetchRestaurants().catch(() => [])).length;
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-2xl text-center">
         <p className="eyebrow justify-center">
           <span aria-hidden className="h-px w-8 bg-accent" /> For partners
         </p>
-        <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+        <h1 className="balance mt-2 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Grow with <em className="font-display font-medium italic text-accent">Home Mandi</em>
         </h1>
         <p className="pretty mx-auto mt-4 max-w-xl text-base leading-relaxed text-soft sm:text-lg">

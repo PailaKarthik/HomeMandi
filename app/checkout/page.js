@@ -159,7 +159,7 @@ export default function CheckoutPage() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-28">
+      <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
@@ -167,7 +167,7 @@ export default function CheckoutPage() {
 
   if (placed) {
     return (
-      <section className="shell pb-20 pt-28 sm:pt-32">
+      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-xl text-center">
           <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent/15 text-accent">
             <IconCheck width={36} height={36} />
@@ -201,7 +201,7 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <section className="shell pb-20 pt-28 sm:pt-32">
+      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
           <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
@@ -226,7 +226,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <section className="shell pb-20 pt-28 sm:pt-32">
+      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
           <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Your cart is empty</h1>
@@ -240,14 +240,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-6xl">
         <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout</p>
         <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
           Checkout
         </h1>
 
-        <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-6">
             {/* delivery address — saved addresses; form only when none chosen */}
             <div className="rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7">

@@ -28,7 +28,7 @@ export default function AccountPage() {
 
   if (!ready || !user) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-28">
+      <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
@@ -41,7 +41,7 @@ export default function AccountPage() {
       : LINKS;
 
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}

@@ -3,7 +3,7 @@ import { IconArrow } from "@/components/ui/icons";
 
 export default function NotFound() {
   return (
-    <section className="shell flex min-h-[80vh] flex-col items-center justify-center pb-20 pt-28 text-center">
+    <section className="shell flex min-h-[80vh] flex-col items-center justify-center pb-10 pt-[70px] text-center">
       <div className="flex flex-col items-center" aria-hidden>
         <div className="mb-1 flex items-end gap-2.5">
           <span className="steam-line" />

@@ -149,7 +149,7 @@ export default async function RestaurantPage({ params }) {
         </aside>
       </div>
 
-      <div className="shell pb-20">
+      <div className="shell pb-10">
         <ReviewSection slug={slug} />
       </div>
     </article>

@@ -71,7 +71,7 @@ export default function OrdersPage() {
 
   if (!ready || (user && loading)) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-28">
+      <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
@@ -79,7 +79,7 @@ export default function OrdersPage() {
 
   if (!user) {
     return (
-      <section className="shell pb-20 pt-28 sm:pt-32">
+      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
         <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
           <PlateLoader className="mx-auto h-24 w-24" />
           <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
@@ -99,7 +99,7 @@ export default function OrdersPage() {
   if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
 
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-4xl">
         <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Your orders</p>
         <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">

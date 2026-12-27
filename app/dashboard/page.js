@@ -17,7 +17,7 @@ export default function DashboardIndex() {
   }, [ready, user, router]);
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center pt-28">
+    <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
       <PlateLoader className="h-28 w-28" />
     </div>
   );

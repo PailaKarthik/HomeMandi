@@ -105,7 +105,7 @@ export default function RestaurantDashboard() {
 
   if (!ready || !user) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center pt-28">
+      <div className="flex min-h-[60vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
@@ -113,7 +113,7 @@ export default function RestaurantDashboard() {
   if (user.role !== "restaurant") return <AccessDenied requiredRole="restaurant" />;
   if (restaurants === null) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center pt-28">
+      <div className="flex min-h-[60vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
       </div>
     );
@@ -122,7 +122,7 @@ export default function RestaurantDashboard() {
   const primary = restaurants[0];
 
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-5xl">
         <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Restaurant dashboard</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">

@@ -19,13 +19,13 @@ const RULES = [
 export default async function OffersPage() {
   const OFFERS = await fetchCoupons();
   return (
-    <section className="shell pb-20 pt-24 sm:pt-32">
+    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="mx-auto max-w-3xl text-center">
         <p className="eyebrow justify-center">
           <span aria-hidden className="h-px w-8 bg-accent" /> Live offers
           <span aria-hidden className="h-px w-8 bg-accent" />
         </p>
-        <h1 className="balance mt-4 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+        <h1 className="balance mt-2 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Offers
         </h1>
         <p className="pretty mx-auto mt-5 max-w-xl text-lg leading-relaxed text-soft">
@@ -40,7 +40,7 @@ export default async function OffersPage() {
           No offers right now. Please check back later, or browse the food menu.
         </p>
       ) : (
-      <div className="mt-14 grid grid-cols-2 items-stretch gap-3 sm:gap-6 xl:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-6 xl:grid-cols-4">
         {OFFERS.map((offer, i) => (
           <Reveal key={offer.code} delay={i * 0.07} className="h-full">
             <OfferCard offer={offer} compact />
@@ -49,7 +49,7 @@ export default async function OffersPage() {
       </div>
       )}
 
-      <Reveal className="mx-auto mt-14 max-w-3xl">
+      <Reveal className="mx-auto mt-8 max-w-3xl">
         <div className="rounded-[20px] border border-ink/10 bg-card p-7 sm:p-8">
           <h2 className="text-lg font-extrabold tracking-tight">How offers work</h2>
           <ul className="mt-4 space-y-3">
