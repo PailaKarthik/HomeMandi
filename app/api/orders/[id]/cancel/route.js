@@ -1,6 +1,6 @@
-import { query, withTransaction } from "@/lib/db";
-import { canTransition } from "@/lib/orderStatus";
-import { route, ok, requireRole, ApiError } from "@/lib/serverApi";
+import { query, withTransaction } from "@/lib/server/db";
+import { canTransition } from "@/lib/domain/order-status";
+import { route, ok, requireRole, ApiError } from "@/lib/server/http";
 
 export const POST = route(async (req, { params }) => {
   const user = await requireRole(req, ["customer", "admin"]);

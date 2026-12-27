@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/AuthProvider";
-import { apiFetch } from "@/lib/apiClient";
-import PlateLoader from "@/components/PlateLoader";
+import { useAuth } from "@/providers/AuthProvider";
+import { apiFetch } from "@/lib/client/api-client";
+import { formatINR } from "@/lib/domain/format";
+import PlateLoader from "@/components/ui/PlateLoader";
 
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const btnCls =
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
           <Stat label="Restaurants" value={stats ? `${stats.restaurantsByStatus?.approved || 0} approved` : "—"} />
           <Stat label="Pending review" value={stats ? pending : "—"} />
           <Stat label="Orders" value={stats ? totalOrders : "—"} />
-          <Stat label="Revenue (today)" value={stats ? inr(stats.revenue?.today) : "—"} />
+          <Stat label="Revenue (today)" value={stats ? formatINR(stats.revenue?.today) : "—"} />
         </div>
 
         <Section title="Restaurant approvals">
@@ -221,8 +221,8 @@ export default function AdminDashboard() {
               <div key={c.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
                 <span className="font-bold tracking-wide">{c.code}</span>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
-                  {c.discountType === "percent" ? `${c.discountValue}% off` : `${inr(c.discountValue)} off`}
-                  {c.minOrder > 0 ? ` · min ${inr(c.minOrder)}` : ""} · used {c.usedCount}
+                  {c.discountType === "percent" ? `${c.discountValue}% off` : `${formatINR(c.discountValue)} off`}
+                  {c.minOrder > 0 ? ` · min ${formatINR(c.minOrder)}` : ""} · used {c.usedCount}
                 </span>
                 <span className={`text-xs font-bold ${c.isActive ? "text-green-600" : "text-red-500"}`}>{c.isActive ? "Active" : "Off"}</span>
                 <button type="button" disabled={busyId === `c-${c.id}`} onClick={() => toggleCoupon(c)} className={btnCls}>
@@ -242,7 +242,7 @@ export default function AdminDashboard() {
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
                   {o.restaurantName} · {o.customerName || "Customer"}
                 </span>
-                <span className="text-sm font-bold">{inr(o.total)}</span>
+                <span className="text-sm font-bold">{formatINR(o.total)}</span>
                 <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{o.status}</span>
               </div>
             ))}

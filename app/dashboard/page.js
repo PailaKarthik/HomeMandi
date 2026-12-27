@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/AuthProvider";
-import PlateLoader from "@/components/PlateLoader";
+import { useAuth } from "@/providers/AuthProvider";
+import PlateLoader from "@/components/ui/PlateLoader";
 
 const ROLE_HOME = {
   admin: "/dashboard/admin",

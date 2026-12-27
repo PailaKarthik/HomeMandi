@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { query, withTransaction } from "@/lib/db";
-import { ORDER_SELECT, shapeOrder } from "../../../orders/route";
-import { canTransition } from "@/lib/orderStatus";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query, withTransaction } from "@/lib/server/db";
+import { ORDER_SELECT, shapeOrder } from "@/lib/server/orders";
+import { canTransition } from "@/lib/domain/order-status";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({ status: z.enum(["picked_up", "delivered"]) });
 

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import AuthForm from "@/components/AuthForm";
-import PlateLoader from "@/components/PlateLoader";
+import AuthForm from "@/components/auth/AuthForm";
+import PlateLoader from "@/components/ui/PlateLoader";
 
 export const metadata = { title: "Log in — Home Mandi" };
 

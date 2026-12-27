@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Reveal from "@/components/Reveal";
-import { IconArrow } from "@/components/icons";
+import Reveal from "@/components/ui/Reveal";
+import { IconArrow } from "@/components/ui/icons";
 
 export const metadata = {
   title: "Partner — Home Mandi",

@@ -100,13 +100,28 @@ npm run start
 After the first deploy, run `npm run db:migrate && npm run db:seed` once from
 your machine against the Neon database to create tables and demo data.
 
+**Region:** `vercel.json` pins functions to Singapore (`sin1`) — create the
+Neon project in **AWS Asia Pacific (Singapore)** (`aws-ap-southeast-1`) so
+functions and database are co-located (~1–5ms queries vs ~40–80ms cross-region).
+
 ## Project structure
 
+Routes live in `app/`; everything reusable is grouped by concern outside it:
+
 ```
-app/                  pages, dashboards, API routes (app/api/**)
-components/           navbar, cards, cart drawer, dashboards' building blocks…
-lib/                  db pool, auth, server helpers, pricing, orderStatus, data
-migrations/           SQL schema (applied in order by scripts/migrate.mjs)
-scripts/              db:migrate / db:seed entry points
-public/images/        local food photography
+app/                            pages, dashboards, API route handlers (thin)
+components/
+  layout/                       app shell: Navbar, Footer, MobileBottomNav, Preloader
+  ui/                           primitives: icons, PlateLoader, Reveal, ThemeToggle
+  cards/                        DishCard, RestaurantCard, OfferCard
+  cart/  auth/  home/  explorers/   feature-specific components
+providers/                      AuthProvider, CartProvider, SmoothScroll (Lenis)
+lib/
+  client/                       browser API client (JWT fetch)
+  server/                       db pool, auth/JWT, http helpers, catalog + order queries
+  domain/                       pure rules: pricing, order-status, formatting
+  data/                         static catalog (seed source + DB-down fallback)
+migrations/                     SQL schema (applied in order by scripts/migrate.mjs)
+scripts/                        db:migrate / db:seed entry points
+public/images/                  local food photography (only images referenced in code)
 ```

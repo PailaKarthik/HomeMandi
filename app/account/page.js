@@ -4,9 +4,9 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { useAuth } from "@/components/AuthProvider";
-import PlateLoader from "@/components/PlateLoader";
-import { IconArrow, IconBag, IconStore, IconTag, IconUtensils } from "@/components/icons";
+import { useAuth } from "@/providers/AuthProvider";
+import PlateLoader from "@/components/ui/PlateLoader";
+import { IconArrow, IconBag, IconStore, IconTag, IconUtensils } from "@/components/ui/icons";
 
 const LINKS = [
   { href: "/orders", label: "Your orders", Icon: IconBag },

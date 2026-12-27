@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { assertCouponUsable } from "@/lib/pricing";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { assertCouponUsable } from "@/lib/domain/pricing";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({
   code: z.string().trim().min(2).max(32),

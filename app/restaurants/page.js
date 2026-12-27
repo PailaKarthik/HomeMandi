@@ -1,5 +1,5 @@
-import RestaurantsExplorer from "@/components/RestaurantsExplorer";
-import { fetchRestaurants } from "@/lib/serverData";
+import RestaurantsExplorer from "@/components/explorers/RestaurantsExplorer";
+import { fetchRestaurants } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 

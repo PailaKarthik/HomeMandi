@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/AuthProvider";
-import { apiFetch } from "@/lib/apiClient";
-import PlateLoader from "@/components/PlateLoader";
+import { useAuth } from "@/providers/AuthProvider";
+import { apiFetch } from "@/lib/client/api-client";
+import { formatINR } from "@/lib/domain/format";
+import PlateLoader from "@/components/ui/PlateLoader";
 
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const btnCls =
@@ -222,7 +222,7 @@ export default function RestaurantDashboard() {
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
                       {o.items.map((i) => `${i.qty} × ${i.name}`).join(", ")}
                     </span>
-                    <span className="text-sm font-bold">{inr(o.total)}</span>
+                    <span className="text-sm font-bold">{formatINR(o.total)}</span>
                     <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{o.status}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">

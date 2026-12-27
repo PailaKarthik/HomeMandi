@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import FoodExplorer from "@/components/FoodExplorer";
-import { fetchAllDishes } from "@/lib/serverData";
+import FoodExplorer from "@/components/explorers/FoodExplorer";
+import { fetchAllDishes } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 

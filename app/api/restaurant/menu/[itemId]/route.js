@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { mapDish } from "@/lib/serverData";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapDish } from "@/lib/server/catalog";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const patchSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),

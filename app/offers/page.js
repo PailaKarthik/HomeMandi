@@ -1,7 +1,7 @@
-import OfferCard from "@/components/OfferCard";
-import Reveal from "@/components/Reveal";
-import { fetchCoupons } from "@/lib/serverData";
-import { IconCheck } from "@/components/icons";
+import OfferCard from "@/components/cards/OfferCard";
+import Reveal from "@/components/ui/Reveal";
+import { fetchCoupons } from "@/lib/server/catalog";
+import { IconCheck } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
 

@@ -1,5 +1,5 @@
-import { query } from "@/lib/db";
-import { route, ok, requireRole } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { route, ok, requireRole } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
 

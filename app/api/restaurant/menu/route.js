@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { mapDish } from "@/lib/serverData";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapDish } from "@/lib/server/catalog";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 async function myRestaurant(userId) {
   const { rows } = await query(

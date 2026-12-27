@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { hashPassword, signToken, publicUser } from "@/lib/auth";
-import { route, ok, readJson, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { hashPassword, signToken, publicUser } from "@/lib/server/auth";
+import { route, ok, readJson, ApiError } from "@/lib/server/http";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name needs at least 2 characters").max(80),

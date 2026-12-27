@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconArrow } from "@/components/icons";
+import { IconArrow } from "@/components/ui/icons";
 
 export default function NotFound() {
   return (

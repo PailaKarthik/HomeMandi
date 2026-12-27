@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { verifyPassword, signToken, publicUser } from "@/lib/auth";
-import { route, ok, readJson, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { verifyPassword, signToken, publicUser } from "@/lib/server/auth";
+import { route, ok, readJson, ApiError } from "@/lib/server/http";
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),

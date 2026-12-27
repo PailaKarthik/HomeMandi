@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import HomeSearch from "@/components/HomeSearch";
-import HomeFoodSection from "@/components/HomeFoodSection";
-import RestaurantCard from "@/components/RestaurantCard";
-import DishCard from "@/components/DishCard";
-import OfferCard from "@/components/OfferCard";
-import { IconArrow, IconPin } from "@/components/icons";
-import { fetchRestaurants, fetchAllDishes, fetchCoupons } from "@/lib/serverData";
+import HomeSearch from "@/components/home/HomeSearch";
+import HomeFoodSection from "@/components/home/HomeFoodSection";
+import RestaurantCard from "@/components/cards/RestaurantCard";
+import DishCard from "@/components/cards/DishCard";
+import OfferCard from "@/components/cards/OfferCard";
+import { IconArrow, IconPin } from "@/components/ui/icons";
+import { fetchRestaurants, fetchAllDishes, fetchCoupons } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 

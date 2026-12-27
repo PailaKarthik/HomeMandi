@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { mapRestaurant } from "@/lib/serverData";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapRestaurant } from "@/lib/server/catalog";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),

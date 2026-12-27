@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
-import { route, ok, readJson, requireRole, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({ isActive: z.boolean() });
 

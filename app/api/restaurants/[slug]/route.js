@@ -1,6 +1,6 @@
-import { query } from "@/lib/db";
-import { mapRestaurant, fetchMenuGrouped } from "@/lib/serverData";
-import { route, ok, ApiError } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapRestaurant, fetchMenuGrouped } from "@/lib/server/catalog";
+import { route, ok, ApiError } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
 

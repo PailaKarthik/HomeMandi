@@ -7,10 +7,10 @@ import bcrypt from "bcryptjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// lib/data.js is ESM for Next.js; adapt it for plain Node by evaluating a
+// lib/data/catalog.js is ESM for Next.js; adapt it for plain Node by evaluating a
 // transformed copy (export const -> const) — seed data stays single-sourced.
 function loadData() {
-  const src = readFileSync(join(root, "lib", "data.js"), "utf8")
+  const src = readFileSync(join(root, "lib", "data", "catalog.js"), "utf8")
     .replace(/export const /g, "const ")
     .replace(/export function /g, "function ");
   const factory = new Function(`${src}\nreturn { RESTAURANTS, DISHES, MENU_POOL, OFFERS, getMenuFor };`);

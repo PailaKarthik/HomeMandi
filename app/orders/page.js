@@ -3,33 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useAuth } from "@/components/AuthProvider";
-import { useCart } from "@/components/CartProvider";
-import { apiFetch } from "@/lib/apiClient";
-import PlateLoader from "@/components/PlateLoader";
-import { IconArrow, IconCheck, IconShield } from "@/components/icons";
+import { useAuth } from "@/providers/AuthProvider";
+import { useCart } from "@/providers/CartProvider";
+import { apiFetch } from "@/lib/client/api-client";
+import { formatINR, formatDateTime } from "@/lib/domain/format";
+import { STATUS_LABEL } from "@/lib/domain/order-status";
+import PlateLoader from "@/components/ui/PlateLoader";
+import { IconArrow, IconCheck, IconShield } from "@/components/ui/icons";
 
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const STEPS = ["Placed", "Preparing", "On the way", "Delivered"];
 const STEP_INDEX = { placed: 0, confirmed: 0, preparing: 1, ready: 1, picked_up: 2, delivered: 3, cancelled: -1 };
-const STATUS_LABEL = {
-  placed: "Placed",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
-  ready: "Ready for pickup",
-  picked_up: "On the way",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
 const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
-
-function fmtDate(iso) {
-  try {
-    return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  } catch {
-    return "";
-  }
-}
 
 export default function OrdersPage() {
   const { user, ready } = useAuth();
@@ -149,7 +133,7 @@ export default function OrdersPage() {
                   <div className="min-w-0">
                     <p className="font-display text-xl font-semibold tracking-tight">{order.publicId}</p>
                     <p className="mt-0.5 text-xs font-semibold text-soft">
-                      {fmtDate(order.createdAt)} · {PAYMENT_LABEL[order.paymentMethod] || order.paymentMethod} · {order.restaurantName} · {order.city}
+                      {formatDateTime(order.createdAt)} · {PAYMENT_LABEL[order.paymentMethod] || order.paymentMethod} · {order.restaurantName} · {order.city}
                       {order.riderName && <span className="ml-2">Rider: {order.riderName}</span>}
                     </p>
                   </div>
@@ -179,7 +163,7 @@ export default function OrdersPage() {
                   {order.items.map((item) => (
                     <li key={item.id} className="flex items-baseline justify-between gap-4">
                       <span className="min-w-0 truncate font-semibold"><span className="text-soft">{item.qty} ×</span> {item.name}</span>
-                      <span className="shrink-0 font-bold">{inr(item.price * item.qty)}</span>
+                      <span className="shrink-0 font-bold">{formatINR(item.price * item.qty)}</span>
                     </li>
                   ))}
                 </ul>
@@ -187,14 +171,14 @@ export default function OrdersPage() {
                 {expanded && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
                     <dl className="mt-5 space-y-1.5 border-t border-dashed border-ink/15 pt-4 text-sm font-semibold text-soft">
-                      <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{inr(order.subtotal)}</dd></div>
+                      <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{formatINR(order.subtotal)}</dd></div>
                       {order.discount > 0 && (
-                        <div className="flex justify-between text-accent"><dt>Coupon {order.couponCode}</dt><dd>−{inr(order.discount)}</dd></div>
+                        <div className="flex justify-between text-accent"><dt>Coupon {order.couponCode}</dt><dd>−{formatINR(order.discount)}</dd></div>
                       )}
-                      <div className="flex justify-between"><dt>Delivery</dt><dd className="text-ink">{order.delivery === 0 ? "Free" : inr(order.delivery)}</dd></div>
-                      <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{inr(order.gst)}</dd></div>
-                      <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Thali deposit (refundable)</dt><dd className="text-ink">{inr(order.deposit)}</dd></div>
-                      <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-extrabold text-ink"><dt>Total</dt><dd>{inr(order.total)}</dd></div>
+                      <div className="flex justify-between"><dt>Delivery</dt><dd className="text-ink">{order.delivery === 0 ? "Free" : formatINR(order.delivery)}</dd></div>
+                      <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{formatINR(order.gst)}</dd></div>
+                      <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Thali deposit (refundable)</dt><dd className="text-ink">{formatINR(order.deposit)}</dd></div>
+                      <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-extrabold text-ink"><dt>Total</dt><dd>{formatINR(order.total)}</dd></div>
                       <div className="flex justify-between"><dt>Payment status</dt><dd className="capitalize text-ink">{order.paymentStatus}</dd></div>
                     </dl>
                     <p className="mt-3 text-sm text-soft">

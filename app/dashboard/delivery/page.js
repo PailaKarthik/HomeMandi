@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/AuthProvider";
-import { apiFetch } from "@/lib/apiClient";
-import PlateLoader from "@/components/PlateLoader";
+import { useAuth } from "@/providers/AuthProvider";
+import { apiFetch } from "@/lib/client/api-client";
+import { formatINR } from "@/lib/domain/format";
+import PlateLoader from "@/components/ui/PlateLoader";
 
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const primaryBtnCls =
   "rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
 
@@ -18,7 +18,7 @@ function OrderCard({ order, actions }) {
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
           {order.restaurantName} · {order.city}
         </span>
-        <span className="text-sm font-bold">{inr(order.total)}</span>
+        <span className="text-sm font-bold">{formatINR(order.total)}</span>
         <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{order.status}</span>
       </div>
       <p className="pretty mt-2 text-sm font-medium text-soft">

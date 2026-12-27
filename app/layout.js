@@ -1,13 +1,13 @@
 import { Outfit, Fraunces } from "next/font/google";
 import "./globals.css";
-import { CartProvider } from "@/components/CartProvider";
-import { AuthProvider } from "@/components/AuthProvider";
-import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import MobileBottomNav from "@/components/MobileBottomNav";
-import CartDrawer from "@/components/CartDrawer";
+import { CartProvider } from "@/providers/CartProvider";
+import { AuthProvider } from "@/providers/AuthProvider";
+import SmoothScroll from "@/providers/SmoothScroll";
+import Preloader from "@/components/layout/Preloader";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import CartDrawer from "@/components/cart/CartDrawer";
 
 /** Outfit — the single default voice of the whole site. */
 const outfit = Outfit({

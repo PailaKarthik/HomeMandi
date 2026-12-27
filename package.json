@@ -2,7 +2,7 @@
   "name": "home-mandi",
   "version": "1.0.0",
   "private": true,
-  "description": "Home Mandi — Royal mandi dining, reimagined as a modern Next.js demo experience.",
+  "description": "Home Mandi - full-stack food ordering (Next.js + Neon Postgres) with Admin, Customer, Restaurant and Delivery dashboards.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

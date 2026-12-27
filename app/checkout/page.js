@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useCart } from "@/components/CartProvider";
-import { useAuth } from "@/components/AuthProvider";
-import PlateLoader from "@/components/PlateLoader";
-import { apiFetch } from "@/lib/apiClient";
-import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield, IconX } from "@/components/icons";
+import { useCart } from "@/providers/CartProvider";
+import { useAuth } from "@/providers/AuthProvider";
+import PlateLoader from "@/components/ui/PlateLoader";
+import { apiFetch } from "@/lib/client/api-client";
+import { formatINR } from "@/lib/domain/format";
+import { priceOrder, FREE_DELIVERY_FROM } from "@/lib/domain/pricing";
+import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield, IconX } from "@/components/ui/icons";
 
-const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
@@ -50,9 +51,8 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
-  // Preview mirrors the server exactly: one priced order per kitchen,
-  // coupon discount allocated to the largest order, GST 5% on the
-  // discounted subtotal, delivery free from ₹299 per order, ₹99 deposit each.
+  // Preview uses the same priceOrder() as the server: one priced order
+  // per kitchen, coupon discount allocated to the largest order.
   const totals = useMemo(() => {
     if (items.length === 0) return { discount: 0, delivery: 0, gst: 0, deposit: 0, total: 0 };
     const groups = new Map();
@@ -66,18 +66,20 @@ export default function CheckoutPage() {
     let gst = 0;
     let delivery = 0;
     let deposit = 0;
+    let total = 0;
     let allocated = false;
     for (const gs of groupSubtotals) {
       const d = coupon && !allocated && gs === largest ? Math.min(coupon.discount, gs) : 0;
       if (d) allocated = true;
-      const discounted = gs - d;
-      discount += d;
-      gst += Math.round(discounted * 0.05);
-      delivery += discounted >= 299 ? 0 : 30;
-      deposit += 99;
+      const priced = priceOrder(gs, d);
+      discount += priced.discount;
+      gst += priced.gst;
+      delivery += priced.delivery;
+      deposit += priced.deposit;
+      total += priced.total;
     }
-    return { discount, delivery, gst, deposit, total: subtotal - discount + gst + delivery + deposit };
-  }, [items, subtotal, coupon]);
+    return { discount, delivery, gst, deposit, total };
+  }, [items, coupon]);
 
   const applyCoupon = async () => {
     const code = couponCode.trim().toUpperCase();
@@ -86,7 +88,7 @@ export default function CheckoutPage() {
     try {
       const data = await apiFetch("/api/coupons/validate", { method: "POST", body: { code, subtotal } });
       setCoupon(data);
-      setCouponMsg(`Applied — you save ${inr(data.discount)}.`);
+      setCouponMsg(`Applied — you save ${formatINR(data.discount)}.`);
     } catch (err) {
       setCoupon(null);
       setCouponMsg(err.message);
@@ -162,8 +164,8 @@ export default function CheckoutPage() {
           <div className="mx-auto mt-8 max-w-sm space-y-2 rounded-[20px] border border-ink/10 bg-card p-6 text-left text-sm">
             <div className="flex justify-between"><span className="font-semibold text-soft">Payment</span><span className="font-bold">{placed.paymentMethod} (demo)</span></div>
             <div className="flex justify-between"><span className="font-semibold text-soft">Items</span><span className="font-bold">{placed.items.reduce((s, i) => s + i.qty, 0)}</span></div>
-            <div className="flex justify-between"><span className="font-semibold text-soft">Steel thali deposit</span><span className="font-bold">{inr(placed.deposit)} refundable</span></div>
-            <div className="flex justify-between border-t border-ink/10 pt-2.5 text-base"><span className="font-bold">Total (dummy)</span><span className="font-extrabold">{inr(placed.total)}</span></div>
+            <div className="flex justify-between"><span className="font-semibold text-soft">Steel thali deposit</span><span className="font-bold">{formatINR(placed.deposit)} refundable</span></div>
+            <div className="flex justify-between border-t border-ink/10 pt-2.5 text-base"><span className="font-bold">Total (dummy)</span><span className="font-extrabold">{formatINR(placed.total)}</span></div>
           </div>
           <div className="mt-9 flex flex-wrap justify-center gap-3.5">
             <Link href="/orders" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
@@ -303,14 +305,14 @@ export default function CheckoutPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{item.name}</p>
-                    <p className="text-xs font-semibold text-soft">{inr(item.price)} each</p>
+                    <p className="text-xs font-semibold text-soft">{formatINR(item.price)} each</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button type="button" onClick={() => setQty(item.id, item.qty - 1)} aria-label={`Decrease ${item.name}`} className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 transition-colors hover:border-accent hover:text-accent"><IconMinus width={13} height={13} /></button>
                     <span className="w-6 text-center text-sm font-bold tabular-nums">{item.qty}</span>
                     <button type="button" onClick={() => setQty(item.id, item.qty + 1)} aria-label={`Increase ${item.name}`} className="grid h-7 w-7 place-items-center rounded-full border border-ink/15 transition-colors hover:border-accent hover:text-accent"><IconPlus width={13} height={13} /></button>
                   </div>
-                  <p className="w-16 shrink-0 text-right text-sm font-bold">{inr(item.price * item.qty)}</p>
+                  <p className="w-16 shrink-0 text-right text-sm font-bold">{formatINR(item.price * item.qty)}</p>
                 </li>
               ))}
             </ul>
@@ -320,7 +322,7 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-accent/50 bg-accent/10 px-3.5 py-2.5">
                   <span className="truncate text-sm font-bold tracking-wide">{coupon.code} applied</span>
                   <span className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-accent">
-                    −{inr(coupon.discount)}
+                    −{formatINR(coupon.discount)}
                     <button type="button" onClick={() => { setCoupon(null); setCouponCode(""); setCouponMsg(""); }} aria-label="Remove coupon" className="grid h-6 w-6 place-items-center rounded-full border border-accent/40 transition-colors hover:bg-accent hover:text-onaccent">
                       <IconX width={12} height={12} />
                     </button>
@@ -344,14 +346,14 @@ export default function CheckoutPage() {
             </div>
 
             <dl className="mt-2 space-y-2 border-t border-ink/10 pt-4 text-sm font-semibold text-soft">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{inr(subtotal)}</dd></div>
+              <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{formatINR(subtotal)}</dd></div>
               {coupon && (
-                <div className="flex justify-between text-accent"><dt>Coupon ({coupon.code})</dt><dd>−{inr(coupon.discount)}</dd></div>
+                <div className="flex justify-between text-accent"><dt>Coupon ({coupon.code})</dt><dd>−{formatINR(coupon.discount)}</dd></div>
               )}
-              <div className="flex justify-between"><dt>Delivery {subtotal >= 299 ? "(free above ₹299)" : ""}</dt><dd className="text-ink">{totals.delivery === 0 ? "Free" : inr(totals.delivery)}</dd></div>
-              <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{inr(totals.gst)}</dd></div>
-              <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Steel thali deposit</dt><dd className="text-ink">{inr(totals.deposit)} <span className="text-xs">(refundable)</span></dd></div>
-              <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-extrabold text-ink"><dt>To pay (dummy)</dt><dd>{inr(totals.total)}</dd></div>
+              <div className="flex justify-between"><dt>Delivery {subtotal >= FREE_DELIVERY_FROM ? `(free above ₹${FREE_DELIVERY_FROM})` : ""}</dt><dd className="text-ink">{totals.delivery === 0 ? "Free" : formatINR(totals.delivery)}</dd></div>
+              <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{formatINR(totals.gst)}</dd></div>
+              <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Steel thali deposit</dt><dd className="text-ink">{formatINR(totals.deposit)} <span className="text-xs">(refundable)</span></dd></div>
+              <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-extrabold text-ink"><dt>To pay (dummy)</dt><dd>{formatINR(totals.total)}</dd></div>
             </dl>
 
             {error && (
@@ -365,7 +367,7 @@ export default function CheckoutPage() {
               disabled={processing}
               className="mt-5 w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-60"
             >
-              {method === "cod" ? "Place order" : `Pay ${inr(totals.total)} (demo)`}
+              {method === "cod" ? "Place order" : `Pay ${formatINR(totals.total)} (demo)`}
             </motion.button>
             <p className="mt-3 text-center text-[11px] font-semibold text-soft">No real payment is processed in this demo.</p>
           </aside>

@@ -1,4 +1,4 @@
-import PlateLoader from "@/components/PlateLoader";
+import PlateLoader from "@/components/ui/PlateLoader";
 
 /** Route-transition loader — blurred backdrop, just the orbiting icons. */
 export default function Loading() {

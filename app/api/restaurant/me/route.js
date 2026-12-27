@@ -1,6 +1,6 @@
-import { query } from "@/lib/db";
-import { mapRestaurant } from "@/lib/serverData";
-import { route, ok, requireRole } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapRestaurant } from "@/lib/server/catalog";
+import { route, ok, requireRole } from "@/lib/server/http";
 
 export const GET = route(async (req) => {
   const user = await requireRole(req, ["restaurant"]);

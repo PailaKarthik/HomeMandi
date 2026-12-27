@@ -1,6 +1,6 @@
-import { query } from "@/lib/db";
-import { mapDish } from "@/lib/serverData";
-import { route, ok } from "@/lib/serverApi";
+import { query } from "@/lib/server/db";
+import { mapDish } from "@/lib/server/catalog";
+import { route, ok } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
 
