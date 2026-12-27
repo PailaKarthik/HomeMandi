@@ -25,13 +25,13 @@ npm run dev                  # http://localhost:3000
 ```
 
 The database is Neon Postgres only — set `DATABASE_URL` to your Neon's
-**pooled** connection string (`?sslmode=require`).
+**pooled** connection string (`?sslmode=verify-full`).
 
 ## Environment variables
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | yes | Neon **pooled** connection string (`?sslmode=require`) |
+| `DATABASE_URL` | yes | Neon **pooled** connection string (`?sslmode=verify-full`) |
 | `JWT_SECRET` | yes (production) | Long random string, e.g. `openssl rand -hex 32` |
 
 ## First admin account
