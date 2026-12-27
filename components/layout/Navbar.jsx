@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import HelpButton from "./HelpButton";
 import NotificationBell from "./NotificationBell";
+import NavbarSearch from "./NavbarSearch";
 import { IconBag, IconSearch, LogoMark } from "@/components/ui/icons";
 
 const LINKS = [
@@ -22,17 +23,8 @@ export default function Navbar() {
   const { count } = useCart();
   const { user } = useAuth();
   const pathname = usePathname() || "/";
-  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [query, setQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-
-  const submitSearch = (e) => {
-    e.preventDefault();
-    const term = query.trim();
-    setMobileSearchOpen(false);
-    router.push(term ? `/mandis?q=${encodeURIComponent(term)}` : "/mandis");
-  };
 
   // Instant logo behaviour: already home -> jump straight to top (no slow
   // animated scroll); elsewhere -> fast client navigation home.
@@ -92,22 +84,8 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* search — inline pill on md+ screens */}
-          <form
-            role="search"
-            onSubmit={submitSearch}
-            className="mx-2 hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-ink/15 bg-card/70 px-3.5 transition-colors focus-within:border-accent/60 md:flex lg:max-w-md"
-          >
-            <IconSearch width={17} height={17} className="shrink-0 text-soft" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search mandi, biryani, shawarma…"
-              aria-label="Search dishes"
-              className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-soft"
-            />
-          </form>
+          {/* search — inline pill with live suggestions on md+ screens */}
+          <NavbarSearch className="mx-2 hidden min-w-0 flex-1 md:block lg:max-w-md" />
 
           <div className="flex shrink-0 items-center gap-2">
             {/* search toggle — mobile/tablet */}
@@ -169,32 +147,15 @@ export default function Navbar() {
         {/* search row — mobile/tablet, expands under the pill */}
         <AnimatePresence>
           {mobileSearchOpen && (
-            <motion.form
-              role="search"
-              onSubmit={submitSearch}
+            <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2 flex items-center gap-2 rounded-full border border-ink/15 bg-surface p-1.5 pl-4 shadow-soft md:hidden"
+              className="mt-2 md:hidden"
             >
-              <IconSearch width={17} height={17} className="shrink-0 text-soft" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search mandi, biryani, shawarma…"
-                aria-label="Search dishes"
-                autoFocus
-                className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-soft"
-              />
-              <button
-                type="submit"
-                className="shrink-0 rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-onaccent transition-transform hover:scale-[1.03] active:scale-95"
-              >
-                Search
-              </button>
-            </motion.form>
+              <NavbarSearch autoFocus onSubmitted={() => setMobileSearchOpen(false)} />
+            </motion.div>
           )}
         </AnimatePresence>
       </div>

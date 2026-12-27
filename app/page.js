@@ -60,7 +60,7 @@ export default async function HomePage() {
   const isEmpty = restaurants.length === 0 && dishes.length === 0;
 
   return (
-    <div className="pb-10 pt-24 sm:pb-16 sm:pt-28">
+    <div className="pb-10 pt-[84px] sm:pb-16 sm:pt-[100px]">
       {isEmpty && (
         <section className="shell mt-14 text-center">
           <p className="text-lg font-extrabold tracking-tight">The ovens are warming up</p>
