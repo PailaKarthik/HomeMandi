@@ -4,7 +4,8 @@
 // allow next/image to load them from that host.
 const publicMediaHost = (() => {
   try {
-    return process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL).hostname : null;
+    const base = process.env.NEON_STORAGE_PUBLIC_URL || process.env.S3_PUBLIC_URL;
+    return base ? new URL(base).hostname : null;
   } catch {
     return null;
   }
