@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { query, withTransaction } from "@/lib/server/db";
 import { ORDER_SELECT, shapeOrder } from "@/lib/server/orders";
-import { canTransition } from "@/lib/domain/order-status";
+import { canTransition, STATUS_LABEL } from "@/lib/domain/order-status";
+import { notifyUsers, notifyRole } from "@/lib/server/notify";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({ status: z.enum(["confirmed", "preparing", "ready", "cancelled"]) });
@@ -32,8 +33,33 @@ export const PATCH = route(async (req, { params }) => {
     if (body.status === "cancelled") {
       await client.query("UPDATE delivery_assignments SET status='cancelled' WHERE order_id=$1 AND status='assigned'", [id]);
     }
-    return updatedRows[0];
+    return {
+      ...updatedRows[0],
+      customerId: order.customer_id,
+      publicId: order.public_id,
+      status: body.status,
+    };
   });
+
+  await notifyUsers([updated.customerId], {
+    type: `order_${updated.status}`,
+    title: `Order ${updated.publicId}: ${STATUS_LABEL[updated.status]}`,
+    body:
+      updated.status === "ready"
+        ? "Your food is ready — a rider is being assigned."
+        : updated.status === "cancelled"
+          ? "The kitchen cancelled this order."
+          : "The kitchen is on it.",
+    orderId: id,
+  });
+  if (updated.status === "ready") {
+    await notifyRole("delivery", {
+      type: "order_ready",
+      title: `Pickup ready: ${updated.publicId}`,
+      body: "A fresh order is waiting at the kitchen counter.",
+      orderId: id,
+    });
+  }
 
   const { rows } = await query(`${ORDER_SELECT} WHERE o.id = $1`, [updated.id]);
   return ok({ order: shapeOrder(rows[0]) });

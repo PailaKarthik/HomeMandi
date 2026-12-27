@@ -1,5 +1,6 @@
 import { query, withTransaction } from "@/lib/server/db";
 import { canTransition } from "@/lib/domain/order-status";
+import { notifyUsers } from "@/lib/server/notify";
 import { route, ok, requireRole, ApiError } from "@/lib/server/http";
 
 export const POST = route(async (req, { params }) => {
@@ -27,6 +28,16 @@ export const POST = route(async (req, { params }) => {
     );
     return updatedRows[0];
   });
+
+  // Notify the other side(s) after commit (best-effort).
+  const { rows: ownerRows } = await query("SELECT owner_id FROM restaurants WHERE id = $1", [updated.restaurant_id]);
+  const ownerId = ownerRows[0]?.owner_id;
+  const base = { type: "order_cancelled", orderId: id };
+  if (user.role === "customer") {
+    await notifyUsers([ownerId], { ...base, title: `Order ${updated.public_id} cancelled`, body: "The customer cancelled this order." });
+  } else {
+    await notifyUsers([updated.customer_id, ownerId], { ...base, title: `Order ${updated.public_id} cancelled`, body: "This order was cancelled by Home Mandi support." });
+  }
 
   return ok({ order: { id: updated.id, publicId: updated.public_id, status: updated.status, paymentStatus: updated.payment_status } });
 });

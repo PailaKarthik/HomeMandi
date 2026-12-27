@@ -100,12 +100,13 @@ export default function CheckoutPage() {
     if (name.trim().length < 2) return setError("Please enter your name for delivery.");
     if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits.");
     if (address.trim().length < 8) return setError("Please enter a full delivery address.");
-    if (method === "upi" && !/^[^\s@]+@[^\s@]+$/.test(upiId.trim()))
-      return setError("Enter a UPI id like name@okbank (demo — any such id works).");
+    // Dummy payment: any non-empty detail succeeds — nothing is charged.
+    if (method === "upi" && upiId.trim().length === 0)
+      return setError("Enter any UPI id (demo — nothing is charged).");
     if (method === "card") {
-      if (cardNumber.replace(/\D/g, "").length < 12) return setError("Enter a card number with at least 12 digits (demo only — never a real card).");
-      if (expiry.trim().length < 4) return setError("Enter card expiry (demo — anything works).");
-      if (cvv.trim().length < 3) return setError("Enter the 3-digit CVV (demo — anything works).");
+      if (cardNumber.trim().length === 0) return setError("Enter any card number (demo only — never a real card).");
+      if (expiry.trim().length === 0) return setError("Enter any expiry (demo — anything works).");
+      if (cvv.trim().length === 0) return setError("Enter any CVV (demo — anything works).");
     }
     setError("");
     setProcessing(true);

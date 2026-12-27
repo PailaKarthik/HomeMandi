@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import DishCard from "@/components/cards/DishCard";
+import ReviewSection from "@/components/reviews/ReviewSection";
 import Reveal from "@/components/ui/Reveal";
 import { fetchRestaurantBySlug } from "@/lib/server/catalog";
 import { IconArrow, IconClock, IconPin, IconShield, IconStar } from "@/components/ui/icons";
@@ -145,6 +146,10 @@ export default async function RestaurantPage({ params }) {
             <IconArrow width={20} height={20} className="shrink-0 text-accent" />
           </Link>
         </aside>
+      </div>
+
+      <div className="shell pb-20">
+        <ReviewSection slug={slug} />
       </div>
     </article>
   );

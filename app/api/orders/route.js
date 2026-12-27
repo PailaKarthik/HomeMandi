@@ -4,6 +4,7 @@ import { query, withTransaction } from "@/lib/server/db";
 import { priceOrder, assertCouponUsable } from "@/lib/domain/pricing";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 import { ORDER_SELECT, shapeOrder } from "@/lib/server/orders";
+import { notifyUsers } from "@/lib/server/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -139,6 +140,28 @@ export const POST = route(async (req) => {
     }
     return orders;
   });
+
+  // Notifications after commit (best-effort): kitchen owner + customer.
+  const restaurantIds = [...new Set(created.map((o) => o.restaurantId))];
+  const { rows: ownerRows } = await query(
+    "SELECT id, owner_id FROM restaurants WHERE id = ANY($1::uuid[])",
+    [restaurantIds]
+  );
+  const ownerByRestaurant = new Map(ownerRows.map((r) => [r.id, r.owner_id]));
+  for (const o of created) {
+    await notifyUsers([ownerByRestaurant.get(o.restaurantId)], {
+      type: "order_placed",
+      title: `New order ${o.publicId}`,
+      body: "A customer just ordered — please confirm it in your dashboard.",
+      orderId: o.id,
+    });
+    await notifyUsers([user.id], {
+      type: "order_placed",
+      title: `Order ${o.publicId} placed`,
+      body: "The kitchen has received your order — we'll keep you posted.",
+      orderId: o.id,
+    });
+  }
 
   return ok({ orders: created }, 201);
 });

@@ -8,6 +8,7 @@ import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import HelpButton from "./HelpButton";
+import NotificationBell from "./NotificationBell";
 import { IconBag, LogoMark } from "@/components/ui/icons";
 
 const LINKS = [
@@ -83,6 +84,7 @@ export default function Navbar() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+            <NotificationBell />
 
             <Link
               href="/cart"

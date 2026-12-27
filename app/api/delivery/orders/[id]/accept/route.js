@@ -1,5 +1,6 @@
 import { withTransaction } from "@/lib/server/db";
 import { route, ok, requireRole, ApiError } from "@/lib/server/http";
+import { notifyUsers } from "@/lib/server/notify";
 
 /**
  * Atomically claim a ready order. The UNIQUE(order_id) constraint plus
@@ -25,8 +26,15 @@ export const POST = route(async (req, { params }) => {
       [id, user.id]
     );
     if (!inserted[0]) throw new ApiError(409, "Another rider already took this order.");
-    return inserted[0];
+    return { assignment: inserted[0], customerId: order.customer_id, publicId: order.public_id };
   });
 
-  return ok({ assignment: result }, 201);
+  await notifyUsers([result.customerId], {
+    type: "order_assigned",
+    title: `Rider assigned to ${result.publicId}`,
+    body: `${user.name} will pick up your food shortly.`,
+    orderId: id,
+  });
+
+  return ok({ assignment: result.assignment }, 201);
 });

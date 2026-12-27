@@ -60,7 +60,7 @@ fall back to the bundled static catalog (`lib/data/catalog.js`).
 | `customer` | `/orders`, `/account` | Browse, cart, coupons, checkout, track & cancel orders, reorder |
 | `restaurant` | `/dashboard/restaurant` | Apply to list, manage own menu (add/price/activate), move orders `placed → confirmed → preparing → ready` |
 | `delivery` | `/dashboard/delivery` | See ready-order pool, accept (atomic — one rider wins), mark picked up / delivered (COD marked paid on delivery) |
-| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, manage users (edit roles, block/unblock, remove), create/toggle coupons, all orders |
+| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, manage users (edit roles, block/unblock, remove), create/edit/delete coupons, moderate reviews, all orders with cancel |
 
 `/dashboard` redirects each role to its home. Order status is one shared
 state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,
@@ -79,7 +79,7 @@ dashboard, and unknown URLs render the 404 page.
 |---|---|
 | `/` | App home — search, categories, offers, top restaurants, filtered mandis, fresh additions |
 | `/mandis` | All dishes with search + Recommended / Mostly ordered / Top rated / Veg / Budget filters |
-| `/restaurants`, `/restaurants/[slug]` | Kitchens with city filter + live search; detail with grouped menu |
+| `/restaurants`, `/restaurants/[slug]` | Kitchens with city filter + live search; detail with grouped menu and text reviews (verified buyers only, rating summary drives the displayed rating) |
 | `/offers` | Coupons with copy-to-clipboard |
 | `/login`, `/register` | Real auth (JWT session) |
 | `/cart` | Your basket — quantities, subtotal, clear; "Place order" goes to checkout (cart buttons navigate here directly) |
@@ -96,6 +96,8 @@ Authenticated flows require the database (clear 503 if unconfigured).
 
 - Auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 - Public: `GET /api/restaurants`, `GET /api/restaurants/[slug]`, `GET /api/mandis`
+- Reviews: `GET/POST /api/restaurants/[slug]/reviews` (POST needs a delivered order; one per customer per kitchen, editable), `DELETE /api/reviews/[id]` (author or admin)
+- Notifications: `GET /api/notifications`, `POST /api/notifications/read` — generated on order placed/status changes/pickup-ready/delivered/cancelled
 - Orders: `POST /api/orders`, `GET /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`
 - Coupons: `POST /api/coupons/validate`
 - Restaurant: `POST /api/restaurant/apply`, `GET /api/restaurant/me`, menu CRUD under `/api/restaurant/menu`, order flow under `/api/restaurant/orders`
