@@ -5,8 +5,10 @@ import { AuthProvider } from "@/providers/AuthProvider";
 import SmoothScroll from "@/providers/SmoothScroll";
 import Preloader from "@/components/layout/Preloader";
 import Navbar from "@/components/layout/Navbar";
+import TopOfferStrip from "@/components/layout/TopOfferStrip";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import { fetchCoupons } from "@/lib/server/catalog";
 
 /** Outfit — the single default voice of the whole site. */
 const outfit = Outfit({
@@ -33,7 +35,9 @@ export const metadata = {
 /** Runs before first paint: restores the saved theme (default: dark). */
 const themeScript = `(function(){try{var t=localStorage.getItem('hm-theme');document.documentElement.classList.toggle('dark', t!=='light');}catch(e){}})();`;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const offers = await fetchCoupons().catch(() => []);
+  const hasStrip = offers.length > 0;
   return (
     <html lang="en" className={`dark ${outfit.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body>
@@ -42,8 +46,9 @@ export default function RootLayout({ children }) {
           <CartProvider>
             <SmoothScroll>
               <Preloader />
-              <Navbar />
-              <main>{children}</main>
+              <TopOfferStrip offers={offers} />
+              <Navbar stripOffset={hasStrip} />
+              <main className={hasStrip ? "pt-12 sm:pt-[52px]" : undefined}>{children}</main>
               {/* clearance so the fixed mobile dock never covers page endings */}
               <div aria-hidden className="h-24 md:hidden" />
               <Footer />

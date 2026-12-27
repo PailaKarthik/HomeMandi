@@ -19,7 +19,7 @@ const LINKS = [
   { href: "/partner", label: "Partner", match: (p) => p.startsWith("/partner") },
 ];
 
-export default function Navbar() {
+export default function Navbar({ stripOffset = false }) {
   const { count } = useCart();
   const { user } = useAuth();
   const pathname = usePathname() || "/";
@@ -48,7 +48,7 @@ export default function Navbar() {
     pathname.startsWith("/account") || pathname.startsWith("/login") || pathname.startsWith("/register");
 
   return (
-    <header className="fixed inset-x-0 top-3 z-50 sm:top-4">
+    <header className={`fixed inset-x-0 z-50 ${stripOffset ? "top-[48px] sm:top-[52px]" : "top-3 sm:top-4"}`}>
       <div className="shell">
         <motion.div
           initial={{ y: -70, opacity: 0 }}

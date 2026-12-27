@@ -76,6 +76,22 @@ export function IconSearch(props) {
   );
 }
 
+export function IconChevronLeft(props) {
+  return (
+    <svg {...base(props)}>
+      <path d="m14 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function IconChevronRight(props) {
+  return (
+    <svg {...base(props)}>
+      <path d="m10 6 6 6-6 6" />
+    </svg>
+  );
+}
+
 export function IconBag(props) {
   return (
     <svg {...base(props)}>
