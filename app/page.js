@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import HomeFoodSection from "@/components/home/HomeFoodSection";
 import BannerCarousel from "@/components/home/BannerCarousel";
 import RecommendationsRail from "@/components/home/RecommendationsRail";
 import RestaurantCard from "@/components/cards/RestaurantCard";
 import DishCard from "@/components/cards/DishCard";
 import { IconArrow } from "@/components/ui/icons";
-import { fetchRestaurants, fetchAllDishes, fetchNewDishes, fetchBanners } from "@/lib/server/catalog";
+import { fetchRestaurants, fetchAllDishes, fetchBanners } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -42,21 +41,28 @@ function SectionRow({ title, href, label = "View all" }) {
 }
 
 /**
- * App-style home, in order (search lives in the navbar):
- * admin banners → circular restaurant icons → most popular dishes
- * (filterable) → recommendations for repeat buyers → newly arrived →
- * popular restaurants. Coupons live on /offers, not here.
+ * Home — exactly these sections, in this order (search lives in the navbar):
+ *   1. banners
+ *   2. circular restaurants
+ *   3. recommendations (from the customer's own order history, backend-scored;
+ *      hidden for guests / first-time buyers)
+ *   4. popular choices (most-ordered dishes)
+ *   5. most rated (highest-rated dishes)
+ *   6. popular restaurants
+ * No filter chips on home — filtering lives on /mandis and /restaurants.
  * Every rail is horizontally scrollable; empty sections hide themselves.
  */
 export default async function HomePage() {
-  const [restaurants, dishes, banners, newDishes] = await Promise.all([
+  const [restaurants, dishes, banners] = await Promise.all([
     fetchRestaurants(),
     fetchAllDishes(),
     fetchBanners(),
-    fetchNewDishes(8),
   ]);
   const topRestaurants = restaurants.slice(0, 8);
   const circleRestaurants = restaurants.slice(0, 12);
+  // fetchAllDishes is already ordered by real order count, then rating.
+  const popularChoices = dishes.slice(0, 10);
+  const mostRated = [...dishes].sort((a, b) => b.rating - a.rating || Number(b.orderCount || 0) - Number(a.orderCount || 0)).slice(0, 10);
   const isEmpty = restaurants.length === 0 && dishes.length === 0;
 
   return (
@@ -94,22 +100,30 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 3. Most popular dishes (filterable) */}
-      {dishes.length > 0 && (
-        <section aria-label="Most popular" className="shell mt-7 sm:mt-12">
-          <HomeFoodSection dishes={dishes} />
+      {/* 3. Recommendations from the customer's order history (backend-scored;
+             hidden for guests and first-time buyers) */}
+      <RecommendationsRail />
+
+      {/* 4. Popular choices — most-ordered dishes */}
+      {popularChoices.length > 0 && (
+        <section aria-label="Popular choices" className="shell mt-7 sm:mt-12">
+          <SectionRow title="Popular choices" href="/mandis" />
+          <div className={railCls} data-lenis-prevent>
+            {popularChoices.map((dish) => (
+              <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
+                <DishCard dish={dish} compact />
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
-      {/* 4. Recommendations for repeat buyers (hidden until they qualify) */}
-      <RecommendationsRail />
-
-      {/* 5. Newly arrived */}
-      {newDishes.length > 0 && (
-        <section aria-label="Newly arrived" className="shell mt-7 sm:mt-12">
-          <SectionRow title="Newly arrived" href="/mandis" />
+      {/* 5. Most rated dishes */}
+      {mostRated.length > 0 && (
+        <section aria-label="Most rated" className="shell mt-7 sm:mt-12">
+          <SectionRow title="Most rated" href="/mandis" />
           <div className={railCls} data-lenis-prevent>
-            {newDishes.map((dish) => (
+            {mostRated.map((dish) => (
               <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
                 <DishCard dish={dish} compact />
               </div>

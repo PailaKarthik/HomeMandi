@@ -8,8 +8,9 @@ import DishCard from "@/components/cards/DishCard";
 import { IconArrow } from "@/components/ui/icons";
 
 /**
- * "Picked for you" — recommendations from the customer's recent delivered
- * orders. Renders nothing for guests, staff, or first-time buyers.
+ * "Recommendations" — dishes picked from the customer's own order
+ * history by the backend scoring in /api/recommendations.
+ * Renders nothing for guests, staff, or first-time buyers.
  */
 export default function RecommendationsRail() {
   const { user } = useAuth();
@@ -32,9 +33,9 @@ export default function RecommendationsRail() {
   if (user?.role !== "customer" || dishes.length === 0) return null;
 
   return (
-    <section aria-label="Recommended for you" className="shell mt-7 sm:mt-12">
+    <section aria-label="Recommendations" className="shell mt-7 sm:mt-12">
       <div className="mb-3 flex items-end justify-between gap-4">
-        <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Picked for you</h2>
+        <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">Recommendations</h2>
         <Link href="/mandis" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-accent hover:underline">
           View all <IconArrow width={14} height={14} />
         </Link>
