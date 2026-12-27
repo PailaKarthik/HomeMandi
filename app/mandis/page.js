@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import FoodExplorer from "@/components/FoodExplorer";
-import { ALL_DISHES } from "@/lib/data";
+import { fetchAllDishes } from "@/lib/serverData";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Mandis — Home Mandi",
   description: "Every demo dish across all Home Mandi kitchens — filter by most ordered, top rated, veg or budget.",
 };
 
-export default function MandisPage() {
+export default async function MandisPage() {
+  const dishes = await fetchAllDishes();
+
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="max-w-2xl">
@@ -25,7 +29,7 @@ export default function MandisPage() {
 
       <div className="mt-10">
         <Suspense fallback={null}>
-          <FoodExplorer dishes={ALL_DISHES} />
+          <FoodExplorer dishes={dishes} />
         </Suspense>
       </div>
     </section>

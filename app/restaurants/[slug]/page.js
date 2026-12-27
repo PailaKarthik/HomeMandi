@@ -1,22 +1,20 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { RESTAURANTS, getRestaurant, getMenuFor } from "@/lib/data";
 import DishCard from "@/components/DishCard";
 import Reveal from "@/components/Reveal";
+import { fetchRestaurantBySlug } from "@/lib/serverData";
 import { IconArrow, IconClock, IconPin, IconShield, IconStar } from "@/components/icons";
 
-export function generateStaticParams() {
-  return RESTAURANTS.map((r) => ({ slug: r.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const restaurant = getRestaurant(slug);
-  if (!restaurant) return { title: "Kitchen not found — Home Mandi" };
+  const data = await fetchRestaurantBySlug(slug);
+  if (!data) return { title: "Kitchen not found — Home Mandi" };
   return {
-    title: `${restaurant.name} — Home Mandi`,
-    description: restaurant.tagline,
+    title: `${data.restaurant.name} — Home Mandi`,
+    description: data.restaurant.tagline,
   };
 }
 
@@ -41,10 +39,9 @@ function MenuGroup({ eyebrow, title, dishes }) {
 
 export default async function RestaurantPage({ params }) {
   const { slug } = await params;
-  const restaurant = getRestaurant(slug);
-  if (!restaurant) notFound();
-
-  const menu = getMenuFor(restaurant);
+  const data = await fetchRestaurantBySlug(slug);
+  if (!data) notFound();
+  const { restaurant, menu } = data;
 
   return (
     <article>
@@ -80,7 +77,7 @@ export default async function RestaurantPage({ params }) {
               <span className="text-accent">
                 <IconStar />
               </span>
-              {restaurant.rating.toFixed(1)} · {restaurant.reviews.toLocaleString("en-IN")} reviews
+              {Number(restaurant.rating).toFixed(1)} · {restaurant.reviews.toLocaleString("en-IN")} reviews
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur-md">
               <IconClock width={15} height={15} className="text-accent" /> {restaurant.time}

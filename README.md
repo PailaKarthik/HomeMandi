@@ -1,67 +1,112 @@
-# Home Mandi — Next.js Demo
+# Home Mandi
 
-A completely clean, front-end-only reimagining of the original Home Mandi
-restaurant-ordering demo as a modern **Next.js** project — built to deploy
-on **Vercel** with no backend server (so nothing ever sleeps or times out).
+A full-stack food-ordering demo — **Next.js 15** frontend + **Next.js API routes** backend
+on **Neon Postgres**, with four role-based dashboards (Admin, Customer, Restaurant, Delivery).
 
-> This is a design/demo experience only. Restaurants, dishes, offers and
-> prices are mock content carried over from the original project. There are
-> **no API calls, no database, and no real payments** — the cart, search,
-> filters and theme toggle all work locally in the browser.
+> Payments are dummy (UPI/card/COD recorded as paid/pending — no charge is processed),
+> but accounts, menus, orders, coupons and deliveries are **fully real** against the database.
 
 ## Stack
 
-- **Next.js 15** (App Router) + **React 19**
-- **Tailwind CSS 3** with a CSS-variable theme system (light/dark toggle)
-- **GSAP + ScrollTrigger** — parallax, giant-word drift, preloader exit
-- **Lenis** — smooth scrolling, synced to GSAP's ticker (one clock)
-- **Framer Motion** — entrances, reveals, accordion, drawers, micro-interactions
-- **Outfit** (default UI font) + **Fraunces italic** (sparing royal accents)
-- Next.js `<Image>` with the original local food photography in `public/images/`
+- **Next.js 15** (App Router) + **React 19**, deployed on **Vercel**
+- **Neon Postgres** via `pg` (pooled connection string), SQL migrations in `migrations/`
+- **Auth:** bcrypt password hashing + JWT bearer tokens, role guards on every protected route
+- **Validation:** zod schemas on all API inputs; server-side price recomputation (client prices never trusted)
+- **Tailwind CSS 3** theme system (light/dark), **GSAP + Lenis** smooth scroll, **Framer Motion** micro-interactions
+- Outfit (UI font) + Fraunces italic accents; local food photography in `public/images/`
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local   # fill DATABASE_URL (Neon) + JWT_SECRET
+npm run db:migrate           # create tables on your Neon database
+npm run db:seed              # demo accounts, 11 kitchens, menus, coupons
+npm run dev                  # http://localhost:3000
+```
+
+Local dev without Neon: any Postgres works, e.g.
+`docker run -d --name hm-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=homemandi -p 5433:5432 postgres:16-alpine`
+with `DATABASE_URL="postgresql://postgres:postgres@localhost:5433/homemandi"`.
+
+## Environment variables
+
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | yes | Neon **pooled** connection string (`?sslmode=require`) |
+| `JWT_SECRET` | yes (production) | Long random string, e.g. `openssl rand -hex 32` |
+
+## Demo accounts (from `npm run db:seed`)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@homemandi.demo` | `Admin@123` |
+| Customer | `customer@homemandi.demo` | `Customer@123` |
+| Restaurant owner | `owner@homemandi.demo` … `owner11@homemandi.demo` | `Owner@123` |
+| Delivery rider | `rider@homemandi.demo`, `rider2@homemandi.demo` | `Rider@123` |
+
+New owners/riders can also self-register (role cannot be `admin`). Restaurant
+owners then apply from their dashboard; admins approve before a kitchen goes public.
+
+## Roles & dashboards
+
+| Role | Dashboard | Can do |
+|---|---|---|
+| `customer` | `/orders`, `/account` | Browse, cart, coupons, checkout, track & cancel orders, reorder |
+| `restaurant` | `/dashboard/restaurant` | Apply to list, manage own menu (add/price/activate), move orders `placed → confirmed → preparing → ready` |
+| `delivery` | `/dashboard/delivery` | See ready-order pool, accept (atomic — one rider wins), mark picked up / delivered (COD marked paid on delivery) |
+| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, block/unblock users, create/toggle coupons, all orders |
+
+`/dashboard` redirects each role to its home. Order status is one shared
+state machine (`lib/orderStatus.js`); every transition is role-checked server-side,
+and mixed-restaurant baskets split into one order per kitchen at checkout.
 
 ## Pages
 
 | Route | Description |
 |---|---|
-| `/` | App-style home — search, categories, offers, top restaurants, recommended and fresh dishes |
-| `/mandis` | All demo dishes with search + Recommended / Mostly ordered / Top rated / Veg / Budget filters |
-| `/restaurants` | All demo kitchens with city filter + live search |
-| `/restaurants/[slug]` | Kitchen detail with demo menu (Add-to-basket works) |
-| `/offers` | Demo offer codes with copy-to-clipboard |
-| `/partner` | Partner journey + admin-side preview from the original concept |
-| `/login`, `/register` | Fake auth — any details log you in (localStorage demo session) |
-| `/checkout` | Delivery form + dummy payment (UPI / card / COD), processing overlay, success screen |
-| `/orders` | Demo order history with status timeline, bill breakdown, reorder |
-| `/account` | Demo profile, saved addresses, quick links, logout |
+| `/` | App home — search, categories, offers, top restaurants, filtered mandis, fresh additions |
+| `/mandis` | All dishes with search + Recommended / Mostly ordered / Top rated / Veg / Budget filters |
+| `/restaurants`, `/restaurants/[slug]` | Kitchens with city filter + live search; detail with grouped menu |
+| `/offers` | Coupons with copy-to-clipboard |
+| `/login`, `/register` | Real auth (JWT session) |
+| `/checkout` | Delivery form, coupon apply, dummy payment (UPI/card/COD), server-priced orders |
+| `/orders` | Your orders with live status timeline, bill, cancel & reorder |
+| `/account` | Profile, role-aware menu (incl. Dashboard), logout |
+| `/partner` | Partner story + application entry point |
 
-Features: simple orbiting mandi-plate loader, route loading screen, slide-in
-basket drawer, light/dark themes (persisted), active-header highlighting,
-mobile bottom dock with raised basket button, compact food-app-style cards,
-fully responsive.
+Public pages read from Postgres first and fall back to the bundled demo
+dataset if the database is unreachable, so the site never hard-fails on a DB hiccup.
+Authenticated flows require the database (clear 503 if unconfigured).
 
-## Run locally
+## API (selected)
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
+- Auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- Public: `GET /api/restaurants`, `GET /api/restaurants/[slug]`, `GET /api/mandis`
+- Orders: `POST /api/orders`, `GET /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`
+- Coupons: `POST /api/coupons/validate`
+- Restaurant: `POST /api/restaurant/apply`, `GET /api/restaurant/me`, menu CRUD under `/api/restaurant/menu`, order flow under `/api/restaurant/orders`
+- Delivery: `GET /api/delivery/available`, `GET /api/delivery/mine`, `POST /api/delivery/orders/[id]/accept`, `PATCH /api/delivery/orders/[id]`
+- Admin: `/api/admin/stats`, `/api/admin/restaurants`, `/api/admin/users`, `/api/admin/coupons`, `/api/admin/orders`
 
 ## Build / deploy
 
 ```bash
-npm run build      # production build
-npm run start      # run the production build
+npm run build
+npm run start
 ```
 
-**Vercel:** import this repo, framework preset **Next.js**, no environment
-variables or settings needed — deploy as-is.
+**Vercel:** import this repo, set `DATABASE_URL` + `JWT_SECRET`, deploy.
+After the first deploy, run `npm run db:migrate && npm run db:seed` once from
+your machine against the Neon database to create tables and demo data.
 
 ## Project structure
 
 ```
-app/                  routes, layout, loading, 404, globals.css (theme tokens)
-components/           Navbar, Hero, cards, cart, preloader, smooth-scroll…
-lib/data.js           all mock demo content (kitchens, dishes, offers…)
-public/images/        local food photography (menu + restaurant covers)
-tailwind.config.js    theme colours/fonts wired to CSS variables
+app/                  pages, dashboards, API routes (app/api/**)
+components/           navbar, cards, cart drawer, dashboards' building blocks…
+lib/                  db pool, auth, server helpers, pricing, orderStatus, data
+migrations/           SQL schema (applied in order by scripts/migrate.mjs)
+scripts/              db:migrate / db:seed entry points
+public/images/        local food photography
 ```

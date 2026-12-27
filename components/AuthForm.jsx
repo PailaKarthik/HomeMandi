@@ -11,11 +11,6 @@ const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
 
-function prettyNameFromEmail(email) {
-  const base = email.split("@")[0].replace(/[._-]+/g, " ").trim();
-  return base ? base.replace(/\b\w/g, (c) => c.toUpperCase()) : "Demo Customer";
-}
-
 /**
  * Dummy login/register form. Any details work — the session is stored
  * locally only. `mode` is "login" or "register".
@@ -23,13 +18,14 @@ function prettyNameFromEmail(email) {
 export default function AuthForm({ mode }) {
   const isRegister = mode === "register";
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, register } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [next, setNext] = useState("/account");
 
   useEffect(() => {
@@ -37,27 +33,39 @@ export default function AuthForm({ mode }) {
     if (target && target.startsWith("/")) setNext(target);
   }, []);
 
-  const finish = (details) => {
-    login(details);
-    router.push(next);
-  };
-
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    if (isRegister && name.trim().length < 2) return setError("Please enter your name (demo — anything works).");
+    if (isRegister && name.trim().length < 2) return setError("Please enter your full name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return setError("Please enter a valid email address (demo — anything works).");
-    if (password.length < 4) return setError("Password needs at least 4 characters (demo — anything works).");
+      return setError("Please enter a valid email address.");
+    if (password.length < 8) return setError("Password needs at least 8 characters.");
     setError("");
-    finish({
-      name: name.trim() || prettyNameFromEmail(email),
-      email,
-      phone: isRegister ? phone : phone,
-    });
+    setBusy(true);
+    try {
+      if (isRegister) {
+        await register({ name: name.trim(), email: email.trim(), password, phone: phone.trim() });
+      } else {
+        await login({ email: email.trim(), password });
+      }
+      router.push(next);
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const demoLogin = () => {
-    finish({ name: "Demo Customer", email: "customer@homemandi.demo", phone: "9876543210" });
+  const demoLogin = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      await login({ email: "customer@homemandi.demo", password: "Customer@123" });
+      router.push(next);
+    } catch {
+      setError("Demo account unavailable — seed the database first (npm run db:seed), then try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const otherHref = isRegister
@@ -113,7 +121,7 @@ export default function AuthForm({ mode }) {
           )}
           <div>
             <label htmlFor="hm-password" className={labelCls}>Password</label>
-            <input id="hm-password" type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Anything with 4+ characters" autoComplete={isRegister ? "new-password" : "current-password"} />
+            <input id="hm-password" type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" autoComplete={isRegister ? "new-password" : "current-password"} />
           </div>
 
           <motion.button
@@ -121,7 +129,7 @@ export default function AuthForm({ mode }) {
             whileTap={{ scale: 0.98 }}
             className="w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent"
           >
-            {isRegister ? "Create account" : "Log in"}
+            {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </motion.button>
         </form>
 
@@ -131,6 +139,7 @@ export default function AuthForm({ mode }) {
 
         <button
           type="button"
+          disabled={busy}
           onClick={demoLogin}
           className="w-full rounded-full border border-ink/20 py-3.5 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
         >
@@ -146,7 +155,7 @@ export default function AuthForm({ mode }) {
 
         <p className="mt-6 flex items-center justify-center gap-1.5 border-t border-ink/10 pt-5 text-[11px] font-semibold text-soft">
           <IconShield width={13} height={13} className="text-accent" />
-          Demo session — stored only in your browser, nothing is sent anywhere.
+          Secured session — passwords are hashed and never stored in plain text.
         </p>
       </motion.div>
     </section>

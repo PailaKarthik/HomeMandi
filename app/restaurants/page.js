@@ -1,13 +1,17 @@
-import { Suspense } from "react";
 import RestaurantsExplorer from "@/components/RestaurantsExplorer";
-import { RESTAURANTS, CITIES } from "@/lib/data";
+import { fetchRestaurants } from "@/lib/serverData";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Mandis — Home Mandi",
   description: "Browse the demo mandi kitchens across Hyderabad, Secunderabad, Visakhapatnam, Srikakulam, Rajahmundry and Kakinada.",
 };
 
-export default function RestaurantsPage() {
+export default async function RestaurantsPage() {
+  const restaurants = await fetchRestaurants();
+  const cities = [...new Set(restaurants.map((r) => r.city))];
+
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="max-w-3xl">
@@ -25,9 +29,7 @@ export default function RestaurantsPage() {
       </div>
 
       <div className="mt-12">
-        <Suspense fallback={null}>
-          <RestaurantsExplorer restaurants={RESTAURANTS} cities={CITIES} />
-        </Suspense>
+        <RestaurantsExplorer restaurants={restaurants} cities={cities} />
       </div>
     </section>
   );

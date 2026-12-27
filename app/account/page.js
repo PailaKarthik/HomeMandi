@@ -33,6 +33,10 @@ export default function AccountPage() {
   }
 
   const initial = (user.name || "D").trim().charAt(0).toUpperCase();
+  const menuLinks =
+    user.role && user.role !== "customer"
+      ? [{ href: `/dashboard/${user.role}`, label: "Dashboard", Icon: IconStore }, ...LINKS]
+      : LINKS;
 
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
@@ -55,7 +59,7 @@ export default function AccountPage() {
 
         {/* simple menu — orders, offers, partner, browse */}
         <nav aria-label="Profile" className="mt-8 overflow-hidden rounded-[20px] border border-ink/10 bg-card">
-          {LINKS.map((link, i) => (
+          {menuLinks.map((link, i) => (
             <Link
               key={link.href + link.label}
               href={link.href}
@@ -79,6 +83,7 @@ export default function AccountPage() {
               ["Name", user.name],
               ["Email", user.email],
               ["Phone", user.phone || "Not added"],
+              ["Role", user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : "Customer"],
             ].map(([term, value]) => (
               <div key={term} className="flex items-baseline justify-between gap-4">
                 <dt className="shrink-0 font-medium text-soft">{term}</dt>

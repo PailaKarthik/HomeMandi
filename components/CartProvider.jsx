@@ -28,7 +28,15 @@ export function CartProvider({ children }) {
       }
       return [
         ...prev,
-        { id: dish.id, name: dish.name, price: dish.price, image: dish.image, qty: 1 },
+        {
+          id: dish.id,
+          name: dish.name,
+          price: dish.price,
+          image: dish.image,
+          qty: 1,
+          restaurantId: dish.restaurantId || null,
+          restaurantName: dish.restaurantName || "",
+        },
       ];
     });
     setLastAddedId(dish.id);

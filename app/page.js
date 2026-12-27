@@ -6,7 +6,9 @@ import RestaurantCard from "@/components/RestaurantCard";
 import DishCard from "@/components/DishCard";
 import OfferCard from "@/components/OfferCard";
 import { IconArrow, IconPin } from "@/components/icons";
-import { RESTAURANTS, ALL_DISHES, MENU_POOL, OFFERS } from "@/lib/data";
+import { fetchRestaurants, fetchAllDishes, fetchCoupons } from "@/lib/serverData";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Home Mandi — Royal Mandi, Smart Return",
@@ -25,9 +27,12 @@ const CATEGORIES = [
   { label: "Old City", img: "/images/menu/haleem.webp", q: "old" },
 ];
 
-const topRestaurants = [...RESTAURANTS]
-  .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
-  .slice(0, 8);
+function freshFrom(dishes) {
+  const seen = new Set();
+  const deduped = dishes.filter((d) => (seen.has(d.name) ? false : (seen.add(d.name), true)));
+  const starters = deduped.filter((d) => d.tag === "Starter");
+  return (starters.length >= 4 ? starters : deduped).slice(0, 4);
+}
 
 /**
  * Swipeable snap rail at every size — bleed to screen edges on mobile.
@@ -60,7 +65,15 @@ function SectionRow({ title, href, label = "View all" }) {
  * Partner lives in the navbar (laptop) and profile menu (mobile).
  * Every rail is horizontally scrollable; "View all" goes to the full list.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const restaurants = await fetchRestaurants();
+  const topRestaurants = [...restaurants]
+    .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
+    .slice(0, 8);
+  const dishes = await fetchAllDishes();
+  const offersList = await fetchCoupons();
+  const freshAdditions = freshFrom(dishes);
+
   return (
     <div className="pb-10 sm:pb-16">
       {/* search header — centered */}
@@ -106,7 +119,7 @@ export default function HomePage() {
       <section aria-label="Today's offers" className="shell mt-10 hidden md:block">
         <SectionRow title="Today's offers" href="/offers" />
         <div className={railCls} data-lenis-prevent>
-          {OFFERS.map((offer) => (
+          {offersList.map((offer) => (
             <div key={offer.code} className="w-[248px] shrink-0 snap-center sm:w-[272px]">
               <OfferCard offer={offer} compact />
             </div>
@@ -128,14 +141,14 @@ export default function HomePage() {
 
       {/* food — separate from restaurants, with filters */}
       <section aria-label="Mandis" className="shell mt-7 sm:mt-12">
-        <HomeFoodSection dishes={ALL_DISHES} />
+        <HomeFoodSection dishes={dishes} />
       </section>
 
       {/* fresh additions */}
       <section aria-label="Fresh additions" className="shell mt-7 sm:mt-12">
         <SectionRow title="Fresh additions" href="/mandis" />
         <div className={railCls} data-lenis-prevent>
-          {MENU_POOL.slice(0, 4).map((dish) => (
+          {freshAdditions.map((dish) => (
             <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
               <DishCard dish={dish} compact />
             </div>

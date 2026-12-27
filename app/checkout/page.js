@@ -7,8 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/components/CartProvider";
 import { useAuth } from "@/components/AuthProvider";
 import PlateLoader from "@/components/PlateLoader";
-import { makeOrderId, saveOrder } from "@/lib/demoStore";
-import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield } from "@/components/icons";
+import { apiFetch } from "@/lib/apiClient";
+import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield, IconX } from "@/components/icons";
 
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 const inputCls =
@@ -37,6 +37,9 @@ export default function CheckoutPage() {
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
   const [error, setError] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [coupon, setCoupon] = useState(null); // { code, discount }
+  const [couponMsg, setCouponMsg] = useState("");
   const [processing, setProcessing] = useState(false);
   const [placed, setPlaced] = useState(null);
 
@@ -47,17 +50,53 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
+  // Preview mirrors the server exactly: one priced order per kitchen,
+  // coupon discount allocated to the largest order, GST 5% on the
+  // discounted subtotal, delivery free from ₹299 per order, ₹99 deposit each.
   const totals = useMemo(() => {
-    const delivery = items.length === 0 || subtotal >= 299 ? 0 : 30;
-    const gst = Math.round(subtotal * 0.05);
-    const deposit = items.length > 0 ? 99 : 0;
-    return { delivery, gst, deposit, total: subtotal + delivery + gst + deposit };
-  }, [items.length, subtotal]);
+    if (items.length === 0) return { discount: 0, delivery: 0, gst: 0, deposit: 0, total: 0 };
+    const groups = new Map();
+    for (const item of items) {
+      const key = item.restaurantId || "__single";
+      groups.set(key, (groups.get(key) || 0) + item.price * item.qty);
+    }
+    const groupSubtotals = [...groups.values()];
+    const largest = Math.max(...groupSubtotals);
+    let discount = 0;
+    let gst = 0;
+    let delivery = 0;
+    let deposit = 0;
+    let allocated = false;
+    for (const gs of groupSubtotals) {
+      const d = coupon && !allocated && gs === largest ? Math.min(coupon.discount, gs) : 0;
+      if (d) allocated = true;
+      const discounted = gs - d;
+      discount += d;
+      gst += Math.round(discounted * 0.05);
+      delivery += discounted >= 299 ? 0 : 30;
+      deposit += 99;
+    }
+    return { discount, delivery, gst, deposit, total: subtotal - discount + gst + delivery + deposit };
+  }, [items, subtotal, coupon]);
 
-  const placeOrder = () => {
+  const applyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return setCouponMsg("Enter a coupon code first.");
+    setCouponMsg("Checking…");
+    try {
+      const data = await apiFetch("/api/coupons/validate", { method: "POST", body: { code, subtotal } });
+      setCoupon(data);
+      setCouponMsg(`Applied — you save ${inr(data.discount)}.`);
+    } catch (err) {
+      setCoupon(null);
+      setCouponMsg(err.message);
+    }
+  };
+
+  const placeOrder = async () => {
     if (name.trim().length < 2) return setError("Please enter your name for delivery.");
-    if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits (demo).");
-    if (address.trim().length < 8) return setError("Please enter a full delivery address (demo — anything works).");
+    if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits.");
+    if (address.trim().length < 8) return setError("Please enter a full delivery address.");
     if (method === "upi" && !/^[^\s@]+@[^\s@]+$/.test(upiId.trim()))
       return setError("Enter a UPI id like name@okbank (demo — any such id works).");
     if (method === "card") {
@@ -67,27 +106,35 @@ export default function CheckoutPage() {
     }
     setError("");
     setProcessing(true);
-
-    window.setTimeout(() => {
+    const snapshotItems = items.map((i) => ({ ...i }));
+    try {
+      const data = await apiFetch("/api/orders", {
+        method: "POST",
+        body: {
+          items: items.map((i) => ({ id: i.id, qty: i.qty })),
+          address: { name: name.trim(), phone: phone.trim(), address: address.trim(), city },
+          paymentMethod: method,
+          couponCode: coupon?.code || undefined,
+        },
+      });
+      const orders = data.orders || [];
       const order = {
-        id: makeOrderId(),
-        createdAt: new Date().toISOString(),
-        items: items.map((i) => ({ ...i })),
-        subtotal,
-        delivery: totals.delivery,
-        gst: totals.gst,
-        deposit: totals.deposit,
-        total: totals.total,
+        id: orders.length > 1 ? `${orders[0].publicId} +${orders.length - 1} more` : orders[0]?.publicId,
+        orders,
+        items: snapshotItems,
+        deposit: orders.reduce((s, o) => s + o.deposit, 0),
+        total: orders.reduce((s, o) => s + o.total, 0),
         paymentMethod: METHOD_LABEL[method],
         address: { name: name.trim(), phone: phone.trim(), address: address.trim(), city },
-        status: "Preparing",
       };
-      saveOrder(order);
       clear();
       setPlaced(order);
-      setProcessing(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 1900);
+    } catch (err) {
+      setError(err.message || "Could not place your order. Please try again.");
+    } finally {
+      setProcessing(false);
+    }
   };
 
   if (!ready) {
@@ -268,8 +315,39 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
+            <div className="mt-5">
+              {coupon ? (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-accent/50 bg-accent/10 px-3.5 py-2.5">
+                  <span className="truncate text-sm font-bold tracking-wide">{coupon.code} applied</span>
+                  <span className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-accent">
+                    −{inr(coupon.discount)}
+                    <button type="button" onClick={() => { setCoupon(null); setCouponCode(""); setCouponMsg(""); }} aria-label="Remove coupon" className="grid h-6 w-6 place-items-center rounded-full border border-accent/40 transition-colors hover:bg-accent hover:text-onaccent">
+                      <IconX width={12} height={12} />
+                    </button>
+                  </span>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    className={inputCls}
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    placeholder="Coupon code (try ROYAL20)"
+                    aria-label="Coupon code"
+                  />
+                  <button type="button" onClick={applyCoupon} className="shrink-0 rounded-xl bg-ink px-4 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
+                    Apply
+                  </button>
+                </div>
+              )}
+              {couponMsg && <p className="mt-2 text-xs font-semibold text-soft">{couponMsg}</p>}
+            </div>
+
             <dl className="mt-2 space-y-2 border-t border-ink/10 pt-4 text-sm font-semibold text-soft">
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="text-ink">{inr(subtotal)}</dd></div>
+              {coupon && (
+                <div className="flex justify-between text-accent"><dt>Coupon ({coupon.code})</dt><dd>−{inr(coupon.discount)}</dd></div>
+              )}
               <div className="flex justify-between"><dt>Delivery {subtotal >= 299 ? "(free above ₹299)" : ""}</dt><dd className="text-ink">{totals.delivery === 0 ? "Free" : inr(totals.delivery)}</dd></div>
               <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{inr(totals.gst)}</dd></div>
               <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Steel thali deposit</dt><dd className="text-ink">{inr(totals.deposit)} <span className="text-xs">(refundable)</span></dd></div>

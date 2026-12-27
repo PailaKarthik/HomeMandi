@@ -1,7 +1,9 @@
 import OfferCard from "@/components/OfferCard";
 import Reveal from "@/components/Reveal";
-import { OFFERS } from "@/lib/data";
+import { fetchCoupons } from "@/lib/serverData";
 import { IconCheck } from "@/components/icons";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Offers — Home Mandi",
@@ -14,7 +16,8 @@ const RULES = [
   "In this demo, codes are for exploring the design — nothing is redeemed or sent anywhere.",
 ];
 
-export default function OffersPage() {
+export default async function OffersPage() {
+  const OFFERS = await fetchCoupons();
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-3xl text-center">
