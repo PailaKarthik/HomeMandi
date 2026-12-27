@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
+import { uploadImageFile } from "@/lib/client/media-upload";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
@@ -34,7 +35,48 @@ export default function RestaurantDashboard() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [applyForm, setApplyForm] = useState({ name: "", city: "Hyderabad", area: "", cuisine: "", tagline: "", minOrder: "199" });
+  const [applyImage, setApplyImage] = useState(""); // uploaded restaurant photo URL
   const [itemForm, setItemForm] = useState({ name: "", description: "", price: "", tag: "Main", veg: false, serves: "Serves 1" });
+  const [itemImage, setItemImage] = useState(""); // uploaded dish photo URL
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  // Upload a photo to object storage (server-side) and keep its URL.
+  const pickImage = async (file, apply) => {
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      apply(await uploadImageFile(file));
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const imagePicker = (value, apply, label) => (
+    <label className="block cursor-pointer overflow-hidden rounded-xl border border-dashed border-ink/25 bg-surface transition-colors hover:border-accent">
+      {value ? (
+        <span className="relative block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={value} alt={label} className="h-28 w-full object-cover" />
+          <span className="absolute right-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold text-onaccent">
+            Photo uploaded — tap to change
+          </span>
+        </span>
+      ) : (
+        <span className="flex flex-col items-center gap-1 px-4 py-6 text-center">
+          <span className="text-sm font-extrabold">{uploadingImage ? "Uploading…" : label}</span>
+          <span className="text-xs font-semibold text-soft">JPG, PNG, WebP, GIF or AVIF</span>
+        </span>
+      )}
+      <input
+        type="file" accept="image/*" className="sr-only" disabled={uploadingImage}
+        onChange={(e) => { pickImage(e.target.files?.[0], apply); e.target.value = ""; }}
+        aria-label={label}
+      />
+    </label>
+  );
 
   useEffect(() => {
     if (!ready) return;
@@ -81,8 +123,8 @@ export default function RestaurantDashboard() {
     act("apply", () =>
       apiFetch("/api/restaurant/apply", {
         method: "POST",
-        body: { ...applyForm, minOrder: Number(applyForm.minOrder || 0) },
-      })
+        body: { ...applyForm, minOrder: Number(applyForm.minOrder || 0), image: applyImage || undefined },
+      }).then(() => setApplyImage(""))
     );
   };
 
@@ -91,8 +133,11 @@ export default function RestaurantDashboard() {
     act("item-new", () =>
       apiFetch("/api/restaurant/menu", {
         method: "POST",
-        body: { ...itemForm, price: Number(itemForm.price) },
-      }).then(() => setItemForm({ name: "", description: "", price: "", tag: "Main", veg: false, serves: "Serves 1" }))
+        body: { ...itemForm, price: Number(itemForm.price), image: itemImage || undefined },
+      }).then(() => {
+        setItemForm({ name: "", description: "", price: "", tag: "Main", veg: false, serves: "Serves 1" });
+        setItemImage("");
+      })
     );
   };
 
@@ -140,7 +185,10 @@ export default function RestaurantDashboard() {
           <form onSubmit={apply} className="mt-8 rounded-[20px] border border-ink/10 bg-card p-6">
             <h2 className="text-lg font-extrabold tracking-tight">Apply to list your restaurant</h2>
             <p className="mt-1 text-sm font-medium text-soft">Our admin team reviews every application before it goes live.</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5">
+              {imagePicker(applyImage, setApplyImage, "Upload restaurant photo")}
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <input required className={inputCls} placeholder="Restaurant name" value={applyForm.name} onChange={(e) => setApplyForm({ ...applyForm, name: e.target.value })} aria-label="Restaurant name" />
               <input required className={inputCls} placeholder="City" value={applyForm.city} onChange={(e) => setApplyForm({ ...applyForm, city: e.target.value })} aria-label="City" />
               <input className={inputCls} placeholder="Area (e.g. Banjara Hills)" value={applyForm.area} onChange={(e) => setApplyForm({ ...applyForm, area: e.target.value })} aria-label="Area" />
@@ -184,12 +232,19 @@ export default function RestaurantDashboard() {
                 <input type="checkbox" checked={itemForm.veg} onChange={(e) => setItemForm({ ...itemForm, veg: e.target.checked })} className="h-4 w-4 accent-amber-600" />
                 Vegetarian
               </label>
+              <div className="sm:col-span-4">
+                {imagePicker(itemImage, setItemImage, "Upload dish photo (optional)")}
+              </div>
             </form>
 
             <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
               {menu.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No dishes yet — add your first one above.</p>}
               {menu.map((item, i) => (
                 <div key={item.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""} ${!item.isActive ? "opacity-60" : ""}`}>
+                  {item.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.image} alt="" className="h-10 w-14 shrink-0 rounded-lg border border-ink/10 object-cover" />
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{item.name}</p>
                     <p className="truncate text-xs font-semibold text-soft">{item.tag} · {item.veg ? "Veg" : "Non-veg"}</p>

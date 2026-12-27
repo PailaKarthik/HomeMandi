@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { apiFetch } from "@/lib/client/api-client";
+import { uploadImageFile } from "@/lib/client/media-upload";
 import PlateLoader from "@/components/ui/PlateLoader";
 import { AdminError, btnCls, inputCls, primaryBtnCls, submitBtnCls, useAdminList } from "./ui";
 
@@ -10,6 +11,20 @@ const emptyForm = { name: "", city: "Hyderabad", area: "", cuisine: "", tagline:
 export default function AdminRestaurants() {
   const { items: restaurants, error, busyId, act, upsertItem, mergeItem } = useAdminList("/api/admin/restaurants", "restaurants");
   const [form, setForm] = useState(emptyForm);
+  const [imageUrl, setImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  const pickImage = async (file) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      setImageUrl(await uploadImageFile(file));
+    } catch {
+      setImageUrl("");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   if (restaurants === null) {
     return <div className="flex min-h-[40vh] items-center justify-center"><PlateLoader className="h-24 w-24" /></div>;
@@ -31,9 +46,10 @@ export default function AdminRestaurants() {
             minOrder: Number(form.minOrder || 0),
             ownerEmail: form.ownerEmail.trim() || undefined,
             status: form.status,
+            image: imageUrl || undefined,
           },
         }),
-      (res) => { upsertItem(res.restaurant); setForm(emptyForm); }
+      (res) => { upsertItem(res.restaurant); setForm(emptyForm); setImageUrl(""); }
     );
   };
 
@@ -43,6 +59,21 @@ export default function AdminRestaurants() {
       <AdminError error={error} />
 
       <form onSubmit={create} className="mt-5 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+        <label className="block cursor-pointer overflow-hidden rounded-xl border border-dashed border-ink/25 bg-surface transition-colors hover:border-accent sm:col-span-2 lg:col-span-4">
+          {imageUrl ? (
+            <span className="relative block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={imageUrl} alt="Restaurant preview" className="h-28 w-full object-cover" />
+              <span className="absolute right-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold text-onaccent">Photo uploaded — tap to change</span>
+            </span>
+          ) : (
+            <span className="flex flex-col items-center gap-1 px-4 py-5 text-center">
+              <span className="text-sm font-extrabold">{uploading ? "Uploading…" : "Upload restaurant photo"}</span>
+              <span className="text-xs font-semibold text-soft">JPG, PNG, WebP, GIF or AVIF</span>
+            </span>
+          )}
+          <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} aria-label="Upload restaurant photo" />
+        </label>
         <input required className={inputCls} placeholder="Restaurant name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="Restaurant name" />
         <input required className={inputCls} placeholder="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} aria-label="City" />
         <input className={inputCls} placeholder="Area (e.g. Banjara Hills)" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} aria-label="Area" />

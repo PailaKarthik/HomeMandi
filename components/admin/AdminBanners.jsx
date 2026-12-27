@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch, getToken } from "@/lib/client/api-client";
+import { apiFetch } from "@/lib/client/api-client";
+import { uploadImageFile } from "@/lib/client/media-upload";
 import PlateLoader from "@/components/ui/PlateLoader";
 import { IconCheck } from "@/components/ui/icons";
 import { AdminError, btnCls, dangerBtnCls, inputCls, submitBtnCls, useAdminList } from "./ui";
 
 /**
- * Home banners — simple by design: pick an image (uploaded to Postgres
- * media storage via /api/admin/media) and a title. Everything else
- * (position, link) is handled by the server/defaults.
+ * Home banners — simple by design: pick an image (uploaded to object
+ * storage via /api/media) and a title. Everything else (position, link)
+ * is handled by the server/defaults.
  */
 export default function AdminBanners() {
   const { items: banners, error, setError, busyId, act, upsertItem, removeItem } = useAdminList("/api/admin/banners", "banners");
@@ -23,24 +24,13 @@ export default function AdminBanners() {
     return <div className="flex min-h-[40vh] items-center justify-center"><PlateLoader className="h-24 w-24" /></div>;
   }
 
-  // Upload the image file straight to Postgres media storage; the
-  // returned /api/media/<id> URL is what gets saved on the banner.
+  // Upload the image to object storage (Postgres fallback server-side);
+  // the returned URL is what gets saved on the banner.
   const uploadImage = async (file, apply) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return setError("Please choose an image file.");
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const token = getToken();
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Upload failed. Please try again.");
-      apply(data.media.url);
+      apply(await uploadImageFile(file));
       setError("");
     } catch (err) {
       setError(err.message);
@@ -84,7 +74,7 @@ export default function AdminBanners() {
       ) : (
         <span className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
           <span className="text-sm font-extrabold text-ink">{uploading ? "Uploading…" : label}</span>
-          <span className="text-xs font-semibold text-soft">JPG, PNG, WebP or GIF · stored in Postgres</span>
+          <span className="text-xs font-semibold text-soft">JPG, PNG, WebP, GIF or AVIF</span>
         </span>
       )}
       <input
