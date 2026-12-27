@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import HomeSearch from "@/components/home/HomeSearch";
 import HomeFoodSection from "@/components/home/HomeFoodSection";
 import BannerCarousel from "@/components/home/BannerCarousel";
 import RecommendationsRail from "@/components/home/RecommendationsRail";
 import RestaurantCard from "@/components/cards/RestaurantCard";
 import DishCard from "@/components/cards/DishCard";
-import { IconArrow, IconPin } from "@/components/ui/icons";
+import { IconArrow } from "@/components/ui/icons";
 import { fetchRestaurants, fetchAllDishes, fetchNewDishes, fetchBanners } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
@@ -43,8 +42,8 @@ function SectionRow({ title, href, label = "View all" }) {
 }
 
 /**
- * App-style home, in order:
- * search → admin banners → circular restaurant icons → most popular dishes
+ * App-style home, in order (search lives in the navbar):
+ * admin banners → circular restaurant icons → most popular dishes
  * (filterable) → recommendations for repeat buyers → newly arrived →
  * popular restaurants. Coupons live on /offers, not here.
  * Every rail is horizontally scrollable; empty sections hide themselves.
@@ -58,35 +57,10 @@ export default async function HomePage() {
   ]);
   const topRestaurants = restaurants.slice(0, 8);
   const circleRestaurants = restaurants.slice(0, 12);
-  const homeBase = restaurants[0] ? `${restaurants[0].city} · ${restaurants[0].area}` : null;
   const isEmpty = restaurants.length === 0 && dishes.length === 0;
 
   return (
-    <div className="pb-10 sm:pb-16">
-      {/* search header — centered */}
-      <section className="shell relative overflow-hidden pt-20 sm:pt-28">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-0 mx-auto h-56 max-w-2xl">
-          <div className="glow-drift absolute -left-8 top-2 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
-          <div className="glow-drift-slow absolute -right-8 top-10 h-40 w-40 rounded-full bg-flame/15 blur-3xl" />
-        </div>
-        <div className="relative flex flex-col items-center text-center">
-          {homeBase && (
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-soft">
-              <span className="text-accent">
-                <IconPin width={14} height={14} />
-              </span>
-              {homeBase}
-            </p>
-          )}
-          <h1 className="balance mt-2.5 max-w-xl text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
-            What are you <em className="font-display font-medium italic text-accent">craving?</em>
-          </h1>
-          <div className="mt-4 w-full max-w-xl">
-            <HomeSearch />
-          </div>
-        </div>
-      </section>
-
+    <div className="pb-10 pt-24 sm:pb-16 sm:pt-28">
       {isEmpty && (
         <section className="shell mt-14 text-center">
           <p className="text-lg font-extrabold tracking-tight">The ovens are warming up</p>

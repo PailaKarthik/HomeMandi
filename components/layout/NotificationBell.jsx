@@ -63,7 +63,7 @@ export default function NotificationBell() {
         onClick={toggle}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface/70 text-ink backdrop-blur transition-all hover:border-accent/60 hover:text-accent active:scale-90"
+        className="relative grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition-all hover:border-accent/60 hover:text-accent active:scale-90"
       >
         <IconBell width={18} height={18} />
         {unread > 0 && (

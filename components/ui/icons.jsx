@@ -67,6 +67,15 @@ export function IconBell(props) {
   );
 }
 
+export function IconSearch(props) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.8-3.8" />
+    </svg>
+  );
+}
+
 export function IconBag(props) {
   return (
     <svg {...base(props)}>

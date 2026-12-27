@@ -13,7 +13,14 @@ const AUTO_MS = 5000;
 export default function BannerCarousel({ banners }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
   const touchX = useRef(null);
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   const go = useCallback(
     (next) => setIndex(((next % banners.length) + banners.length) % banners.length),
@@ -21,15 +28,15 @@ export default function BannerCarousel({ banners }) {
   );
 
   useEffect(() => {
-    if (paused || banners.length < 2) return;
+    if (paused || tabHidden || banners.length < 2) return;
     const t = setInterval(() => go(index + 1), AUTO_MS);
     return () => clearInterval(t);
-  }, [index, paused, banners.length, go]);
+  }, [index, paused, tabHidden, banners.length, go]);
 
   if (!banners?.length) return null;
 
   return (
-    <section aria-label="Offers and highlights" className="shell mt-6 sm:mt-8">
+    <section aria-label="Offers and highlights" className="shell mt-2 sm:mt-4">
       <div
         className="relative overflow-hidden rounded-[22px] border border-ink/10 shadow-lift"
         onMouseEnter={() => setPaused(true)}

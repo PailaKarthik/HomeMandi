@@ -15,12 +15,11 @@ export default function Preloader() {
   const doneRef = useRef(false);
 
   useEffect(() => {
-    document.body.style.overflow = "hidden";
-
+    // No body-overflow lock: the overlay is pointer-events-none, so the
+    // page stays scrollable immediately (a lock made scrolling feel hung).
     const finish = () => {
       if (doneRef.current) return;
       doneRef.current = true;
-      document.body.style.overflow = "";
       window.dispatchEvent(new CustomEvent("hm:loaded"));
       const el = rootRef.current;
       if (el) {
@@ -41,7 +40,6 @@ export default function Preloader() {
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(failsafe);
-      document.body.style.overflow = "";
     };
   }, []);
 

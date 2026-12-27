@@ -20,16 +20,18 @@ export default function SmoothScroll({ children }) {
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.9,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.2,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
 
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    // NOTE: do not disable GSAP lag smoothing — it absorbs frame drops
+    // and prevents the visible jump/hang after any stutter.
 
     // Smooth in-page anchor navigation with a fixed-header offset.
     const onAnchorClick = (event) => {
