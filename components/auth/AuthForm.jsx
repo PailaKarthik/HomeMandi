@@ -71,7 +71,7 @@ export default function AuthForm({ mode }) {
       const demoUser = await login({ email: "customer@homemandi.demo", password: "Customer@123" });
       router.push(next ?? roleHome(demoUser.role));
     } catch {
-      setError("Demo account unavailable — seed the database first (npm run db:seed), then try again.");
+      setError("Demo account is not available in this database. Register a new account instead.");
     } finally {
       setBusy(false);
     }

@@ -21,7 +21,6 @@ on **Neon Postgres**, with four role-based dashboards (Admin, Customer, Restaura
 npm install
 cp .env.example .env.local   # fill DATABASE_URL (Neon) + JWT_SECRET
 npm run db:migrate           # create tables on your Neon database
-npm run db:seed              # demo accounts, 11 kitchens, menus, coupons
 npm run dev                  # http://localhost:3000
 ```
 
@@ -36,17 +35,24 @@ with `DATABASE_URL="postgresql://postgres:postgres@localhost:5433/homemandi"`.
 | `DATABASE_URL` | yes | Neon **pooled** connection string (`?sslmode=require`) |
 | `JWT_SECRET` | yes (production) | Long random string, e.g. `openssl rand -hex 32` |
 
-## Demo accounts (from `npm run db:seed`)
+## First admin account
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@homemandi.demo` | `Admin@123` |
-| Customer | `customer@homemandi.demo` | `Customer@123` |
-| Restaurant owner | `owner@homemandi.demo` … `owner11@homemandi.demo` | `Owner@123` |
-| Delivery rider | `rider@homemandi.demo`, `rider2@homemandi.demo` | `Rider@123` |
+There is no seed data and no built-in admin — accounts are managed in
+Postgres. Create the first admin directly in the database (the migration
+enables `pgcrypto`, so `crypt(..., gen_salt('bf'))` produces a bcrypt hash
+compatible with the app's login):
 
-New owners/riders can also self-register (role cannot be `admin`). Restaurant
-owners then apply from their dashboard; admins approve before a kitchen goes public.
+```sql
+INSERT INTO users (name, email, password_hash, role)
+VALUES ('Admin', 'admin@your-domain.com', crypt('YourStrongPassword', gen_salt('bf')), 'admin');
+```
+
+From then on, admins manage everything from `/dashboard/admin` — including
+changing any user's role or removing accounts. Customers, restaurant owners
+and riders self-register normally (registration can never create an admin).
+Restaurant owners then apply from their dashboard; admins approve before a
+kitchen goes public. Until real kitchens exist in Postgres, public pages
+fall back to the bundled static catalog (`lib/data/catalog.js`).
 
 ## Roles & dashboards
 
@@ -55,7 +61,7 @@ owners then apply from their dashboard; admins approve before a kitchen goes pub
 | `customer` | `/orders`, `/account` | Browse, cart, coupons, checkout, track & cancel orders, reorder |
 | `restaurant` | `/dashboard/restaurant` | Apply to list, manage own menu (add/price/activate), move orders `placed → confirmed → preparing → ready` |
 | `delivery` | `/dashboard/delivery` | See ready-order pool, accept (atomic — one rider wins), mark picked up / delivered (COD marked paid on delivery) |
-| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, block/unblock users, create/toggle coupons, all orders |
+| `admin` | `/dashboard/admin` | Platform stats & revenue, approve/reject/suspend kitchens, manage users (edit roles, block/unblock, remove), create/toggle coupons, all orders |
 
 `/dashboard` redirects each role to its home. Order status is one shared
 state machine (`lib/domain/order-status.js`); every transition is role-checked server-side,
@@ -105,8 +111,9 @@ npm run start
 ```
 
 **Vercel:** import this repo, set `DATABASE_URL` + `JWT_SECRET`, deploy.
-After the first deploy, run `npm run db:migrate && npm run db:seed` once from
-your machine against the Neon database to create tables and demo data.
+After the first deploy, run `npm run db:migrate` once from your machine
+against the Neon database to create the tables, then create the first admin
+(see "First admin account" above).
 
 **Region:** `vercel.json` pins functions to Singapore (`sin1`) — create the
 Neon project in **AWS Asia Pacific (Singapore)** (`aws-ap-southeast-1`) so
@@ -128,8 +135,8 @@ lib/
   client/                       browser API client (JWT fetch)
   server/                       db pool, auth/JWT, http helpers, catalog + order queries
   domain/                       pure rules: pricing, order-status, roles (RBAC), formatting
-  data/                         static catalog (seed source + DB-down fallback)
+  data/                         static catalog (DB-empty/down fallback for public pages)
 migrations/                     SQL schema (applied in order by scripts/migrate.mjs)
-scripts/                        db:migrate / db:seed entry points
+scripts/                        db:migrate entry point (+ tiny env loader)
 public/images/                  local food photography (only images referenced in code)
 ```
