@@ -127,7 +127,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .steam-line,
-  .animate-loadbar {
+  .animate-loadbar,
+  .animate-navslide {
     animation: none;
   }
 }

@@ -53,12 +53,17 @@ module.exports = {
           "0%": { transform: "translateX(-2.5rem)" },
           "100%": { transform: "translateX(6rem)" },
         },
+        navslide: {
+          "0%": { transform: "translateX(-120%)" },
+          "100%": { transform: "translateX(280%)" },
+        },
       },
       animation: {
         marquee: "marquee 28s linear infinite",
         floaty: "floaty 5s ease-in-out infinite",
         spinSlow: "spinSlow 18s linear infinite",
         loadbar: "loadbar 1.1s ease-in-out infinite",
+        navslide: "navslide 1s ease-in-out infinite",
       },
     },
   },

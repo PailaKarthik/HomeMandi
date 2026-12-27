@@ -4,6 +4,7 @@ import { CartProvider } from "@/providers/CartProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
 import SmoothScroll from "@/providers/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
+import NavProgress from "@/components/layout/NavProgress";
 import TopOfferStrip from "@/components/layout/TopOfferStrip";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }) {
         <AuthProvider>
           <CartProvider>
             <SmoothScroll>
+              <NavProgress />
               <TopOfferStrip offers={offers} />
               <Navbar stripOffset={hasStrip} />
               <main>{children}</main>
