@@ -2,19 +2,19 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * One shared clock for the whole page: Lenis smooth-scroll is driven by
- * GSAP's ticker and every ScrollTrigger is synced to it, so parallax and
- * pinned/animated sections can never drift out of sync with scrolling.
- * Respects prefers-reduced-motion by not initialising Lenis at all.
+ * Lenis smooth scroll with its built-in rAF driver (autoRaf).
+ *
+ * Deliberately NOT coupled to GSAP/ScrollTrigger: nothing on the site
+ * uses ScrollTrigger animations, and syncing a second engine into every
+ * scroll tick made scrolling judder ("everything shakes while
+ * scrolling"). One driver, native scroll position, no competing
+ * transforms. Respects prefers-reduced-motion by not initialising
+ * Lenis at all.
  */
 export default function SmoothScroll({ children }) {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
@@ -24,14 +24,8 @@ export default function SmoothScroll({ children }) {
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 1.2,
+      autoRaf: true,
     });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const raf = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    // NOTE: do not disable GSAP lag smoothing — it absorbs frame drops
-    // and prevents the visible jump/hang after any stutter.
 
     // Smooth in-page anchor navigation with a fixed-header offset.
     const onAnchorClick = (event) => {
@@ -49,7 +43,6 @@ export default function SmoothScroll({ children }) {
 
     return () => {
       document.removeEventListener("click", onAnchorClick);
-      gsap.ticker.remove(raf);
       lenis.destroy();
     };
   }, []);

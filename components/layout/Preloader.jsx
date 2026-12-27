@@ -50,7 +50,7 @@ export default function Preloader() {
       ref={rootRef}
       role="status"
       aria-label="Loading Home Mandi"
-      className="pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-canvas/40 backdrop-blur-md"
+      className="pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-canvas/40"
     >
       <PlateLoader className="h-36 w-36 sm:h-40 sm:w-40" />
     </div>

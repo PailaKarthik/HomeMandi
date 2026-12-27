@@ -12,7 +12,7 @@ on **Neon Postgres**, with four role-based dashboards (Admin, Customer, Restaura
 - **Neon Postgres** via `pg` (pooled connection string), SQL migrations in `migrations/`
 - **Auth:** bcrypt password hashing + JWT bearer tokens, role guards on every protected route
 - **Validation:** zod schemas on all API inputs; server-side price recomputation (client prices never trusted)
-- **Tailwind CSS 3** theme system (light/dark), **GSAP + Lenis** smooth scroll, **Framer Motion** micro-interactions
+- **Tailwind CSS 3** theme system (light/dark), **Lenis** smooth scroll (single rAF driver, no scroll-engine coupling), **GSAP + Framer Motion** micro-interactions
 - Outfit (UI font) + Fraunces italic accents; local food photography in `public/images/`
 
 ## Setup

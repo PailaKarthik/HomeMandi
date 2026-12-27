@@ -39,23 +39,55 @@ export default function Navbar({ stripOffset = false }) {
   };
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      setPastStrip(window.scrollY >= 32);
-      const el = progressRef.current;
-      if (el) {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        el.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-      }
+    // Scroll work is kept off the hot path so scrolling never re-renders
+    // or forces layout per frame (that read as the whole UI shaking):
+    // - booleans only setState when they actually flip (tracked in refs)
+    // - the handler is rAF-throttled (at most once per frame)
+    // - the progress bar uses a cached page height, recomputed only on
+    //   resize/load — never a scrollHeight read per scroll frame
+    const flags = { scrolled: false, pastStrip: false };
+    let maxScroll = 0;
+    let measureTries = 0;
+    let raf = 0;
+
+    const measure = () => {
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     };
-    onScroll();
+
+    const apply = () => {
+      raf = 0;
+      // The first measure can run before the page reaches full height
+      // (and `load` may already have fired): retry for a bounded number
+      // of frames until a real height is known, then never read again
+      // except on resize/load.
+      if (maxScroll <= 0 && measureTries < 120) { measure(); measureTries++; }
+      const y = window.scrollY;
+      const nextScrolled = y > 24;
+      const nextPastStrip = y >= 32;
+      if (nextScrolled !== flags.scrolled) { flags.scrolled = nextScrolled; setScrolled(nextScrolled); }
+      if (nextPastStrip !== flags.pastStrip) { flags.pastStrip = nextPastStrip; setPastStrip(nextPastStrip); }
+      const el = progressRef.current;
+      if (el) el.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll) : 0})`;
+    };
+
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
+
+    measure();
+    apply();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
+    };
   }, []);
 
   // Shared cool-glassy icon button: gentle lift + accent glow on hover.
   const iconBtn =
-    "relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 bg-card/60 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent hover:shadow-glow active:translate-y-0 active:scale-90";
+    "relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 bg-card/60 text-ink transition-[border-color,color,box-shadow,transform] duration-200 hover:border-accent/60 hover:text-accent hover:shadow-glow active:scale-90";
 
   const isActive = (link) => link.match(pathname);
   const accountActive =
@@ -63,9 +95,11 @@ export default function Navbar({ stripOffset = false }) {
 
   return (
     <header
-      className={`fixed inset-x-0 z-50 transition-[top] duration-300 ${
-        stripOffset && !pastStrip ? "top-[40px] sm:top-[44px]" : "top-2 sm:top-3"
-      }`}
+      // Glide via transform (compositor-only) instead of animating the
+      // `top` layout property mid-scroll. Settled position is top-2/3;
+      // the 32px strip offset is added as a translate while it's visible.
+      style={{ transform: stripOffset && !pastStrip ? "translateY(32px)" : "translateY(0px)" }}
+      className="fixed inset-x-0 top-2 z-50 transition-transform duration-300 [will-change:transform] sm:top-3"
     >
       <div className="shell">
         <motion.div
@@ -93,7 +127,7 @@ export default function Navbar({ stripOffset = false }) {
             />
           </span>
           <Link href="/" prefetch onClick={onLogoClick} className="group flex min-w-0 items-center gap-2.5" aria-label="Home Mandi — home">
-            <span className="shrink-0 drop-shadow-[0_4px_12px_rgb(var(--accent)/0.45)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+            <span className="shrink-0 drop-shadow-[0_4px_12px_rgb(var(--accent)/0.45)]">
               <LogoMark size={38} />
             </span>
             <span className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-extrabold tracking-tight">
@@ -175,11 +209,11 @@ export default function Navbar({ stripOffset = false }) {
               <Link
                 href="/account"
                 aria-current={accountActive ? "page" : undefined}
-                className={`group hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow sm:border sm:pr-3 md:flex ${
+                className={`group hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 transition-[border-color,background-color,box-shadow] duration-200 hover:shadow-glow sm:border sm:pr-3 md:flex ${
                   accountActive ? "sm:border-accent/60 sm:bg-accent/10" : "sm:border-ink/15 sm:bg-card/60 sm:hover:border-accent/60"
                 }`}
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-accent to-flame text-xs font-extrabold text-onaccent shadow-glow transition-transform duration-200 group-hover:scale-110" aria-hidden>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-accent to-flame text-xs font-extrabold text-onaccent shadow-glow" aria-hidden>
                   {(user.name || "D").charAt(0).toUpperCase()}
                 </span>
                 <span className="hidden max-w-[110px] truncate text-sm font-bold xl:block">{user.name}</span>

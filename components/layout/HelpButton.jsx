@@ -45,7 +45,7 @@ export default function HelpButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Help and policies"
-        className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-card/60 text-sm font-extrabold text-accent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-glow active:translate-y-0 active:scale-90 md:hidden"
+        className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-card/60 text-sm font-extrabold text-accent transition-[border-color,color,box-shadow,transform] duration-200 hover:border-accent/60 hover:shadow-glow active:scale-90 md:hidden"
       >
         ?
       </button>
