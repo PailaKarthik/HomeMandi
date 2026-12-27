@@ -41,7 +41,6 @@ export default function PartnerApplications() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Partner requests</h2>
-      <p className="mt-1 text-sm font-medium text-soft">Restaurants apply from the Partner page. Approve to create their restaurant and give them the restaurant role.</p>
       <AdminError error={error} />
 
       <div className="mt-4 flex flex-wrap gap-1.5" role="tablist" aria-label="Filter applications">

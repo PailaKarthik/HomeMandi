@@ -22,7 +22,7 @@ const ITEMS = [
  * icon+label tab with an active pill.
  */
 const ADMIN_ITEMS = [
-  { href: "/", label: "Overview", Icon: IconHome, match: (p) => p === "/" },
+  { href: "/overview", label: "Overview", Icon: IconHome, match: (p) => p === "/overview" },
   { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/restaurants") },
   null, // partner requests sit in the middle, raised
   { href: "/admin/orders", label: "Orders", Icon: IconBag, match: (p) => p.startsWith("/admin/orders") },

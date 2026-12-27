@@ -5,11 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
-import BackButton from "@/components/ui/BackButton";
 import { LogoMark, IconBag, IconHome, IconStore, IconTag, IconUser, IconUtensils } from "@/components/ui/icons";
 
 const NAV = [
-  { href: "/", label: "Overview", Icon: IconHome },
+  { href: "/overview", label: "Overview", Icon: IconHome },
   { href: "/admin/applications", label: "Partner requests", Icon: IconUtensils, badgeKey: "applications" },
   { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore, badgeKey: "restaurants" },
   { href: "/admin/users", label: "Users & roles", Icon: IconUser },
@@ -48,7 +47,7 @@ export default function AdminShell({ children }) {
     return () => { cancelled = true; };
   }, [user, pathname]);
 
-  const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href) => (href === "/overview" ? pathname === "/overview" : pathname.startsWith(href));
 
   const badge = (key) =>
     key && badges[key] > 0 ? (
@@ -75,15 +74,7 @@ export default function AdminShell({ children }) {
   );
 
   return (
-    <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-      <div className="flex items-center gap-3">
-        <BackButton fallback="/account" />
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Admin dashboard</h1>
-        <span className="hidden rounded-full bg-accent/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-accent sm:inline-flex">
-          Admin only
-        </span>
-      </div>
-
+    <section className="shell pb-10 pt-[84px] sm:pt-[88px]">
       {/* mobile section tabs */}
       <nav aria-label="Admin sections" className="no-scrollbar -mx-5 mt-5 flex gap-1 overflow-x-auto border-y border-ink/10 bg-card px-4 py-2.5 sm:mx-0 sm:rounded-2xl sm:border lg:hidden">
         {NAV.map((item) => (
@@ -104,12 +95,10 @@ export default function AdminShell({ children }) {
 
       <div className="mt-6 flex items-start gap-6">
         <aside className="sticky top-28 hidden w-64 shrink-0 overflow-hidden rounded-[24px] border border-ink/10 bg-card text-ink shadow-soft lg:block">
-          <div className="flex items-center gap-3 border-b border-ink/10 px-5 py-5">
-            <LogoMark size={38} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold">Home Mandi</p>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Admin console</p>
-            </div>
+          <div className="flex items-center gap-3 border-b border-ink/10 px-5 py-4">
+            <LogoMark size={34} />
+            <p className="truncate text-sm font-extrabold">Home Mandi</p>
+            <span className="ml-auto rounded-full bg-accent/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">Admin</span>
           </div>
           <nav aria-label="Admin sections" className="space-y-1 p-3">
             {NAV.map(sidebarLink)}

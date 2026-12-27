@@ -30,7 +30,6 @@ export default function AdminOrders() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">All orders</h2>
-      <p className="mt-1 text-sm font-medium text-soft">Every order on the platform. Tap an order number for full details.</p>
       <AdminError error={error} />
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -38,7 +38,6 @@ export default function AdminRestaurants() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Restaurants</h2>
-      <p className="mt-1 text-sm font-medium text-soft">Add a restaurant yourself, or approve partner applications. Suspended restaurants disappear from the customer side instantly.</p>
       <AdminError error={error} />
 
       <form onSubmit={create} className="mt-5 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">

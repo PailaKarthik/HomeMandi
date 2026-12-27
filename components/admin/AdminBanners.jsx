@@ -8,7 +8,7 @@ import { AdminError, btnCls, dangerBtnCls, inputCls, submitBtnCls, useAdminList 
 const emptyForm = { title: "", subtitle: "", imageUrl: "", linkUrl: "", sortOrder: "0" };
 
 export default function AdminBanners() {
-  const { items: banners, error, setError, busyId, act, setItems } = useAdminList("/api/admin/banners", "banners");
+  const { items: banners, error, setError, busyId, act } = useAdminList("/api/admin/banners", "banners");
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -55,7 +55,6 @@ export default function AdminBanners() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Home banners</h2>
-      <p className="mt-1 text-sm font-medium text-soft">These rotate at the top of the home page, lowest sort order first.</p>
       <AdminError error={error} />
 
       <form onSubmit={create} className="mt-5 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
@@ -127,8 +126,6 @@ export default function AdminBanners() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs font-medium text-soft">Kept in sync with the home page list ({banners.length} banner{banners.length === 1 ? "" : "s"}).</p>
-      <span className="hidden">{typeof setItems === "function" ? "" : ""}</span>
     </div>
   );
 }

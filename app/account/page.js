@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
-import AddressSection from "@/components/checkout/AddressSection";
 import BackButton from "@/components/ui/BackButton";
 import { HelpDialog } from "@/components/layout/HelpButton";
 import { IconArrow, IconBag, IconPin, IconStore } from "@/components/ui/icons";
@@ -44,7 +43,6 @@ function MenuRow({ href, Icon, label, sub, onClick }) {
 export default function AccountPage() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
-  const [selectedAddress, setSelectedAddress] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
@@ -107,35 +105,13 @@ export default function AccountPage() {
         {/* menu: orders, addresses, partner, help */}
         <nav aria-label="Account" className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-[20px] border border-ink/10 bg-card">
           {!isCustomer && (
-            <MenuRow href={roleHome(user.role)} Icon={IconStore} label="Dashboard" sub="Your work desk" />
+            <MenuRow href={roleHome(user.role)} Icon={IconStore} label="Dashboard" />
           )}
-          {isCustomer && <MenuRow href="/orders" Icon={IconBag} label="My orders" sub="Track and reorder" />}
-          {isCustomer && (
-            <MenuRow
-              Icon={IconPin}
-              label="Saved addresses"
-              sub="Add, edit or delete addresses"
-              onClick={() => document.getElementById("saved-addresses")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            />
-          )}
-          <MenuRow href="/partner" Icon={IconStore} label="Partner" sub="Sell your food on Home Mandi" />
-          <MenuRow Icon={HelpIcon} label="Help" sub="Questions & answers" onClick={() => setHelpOpen(true)} />
+          {isCustomer && <MenuRow href="/orders" Icon={IconBag} label="My orders" />}
+          {isCustomer && <MenuRow href="/account/addresses" Icon={IconPin} label="Saved addresses" />}
+          <MenuRow href="/partner" Icon={IconStore} label="Partner" />
+          <MenuRow Icon={HelpIcon} label="Help" onClick={() => setHelpOpen(true)} />
         </nav>
-
-        {/* saved addresses */}
-        {isCustomer && (
-          <div id="saved-addresses" className="mt-5 scroll-mt-28 rounded-[20px] border border-ink/10 bg-card p-5">
-            <h2 className="text-base font-extrabold tracking-tight">Saved addresses</h2>
-            <p className="mt-1 text-sm font-medium text-soft">These are used at checkout. Tap an address to choose it.</p>
-            <div className="mt-4">
-              <AddressSection
-                user={user}
-                selectedId={selectedAddress?.id}
-                onSelect={setSelectedAddress}
-              />
-            </div>
-          </div>
-        )}
 
         <button
           type="button"

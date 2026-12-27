@@ -13,7 +13,7 @@ export default function AdminLayout({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (ready && !user) router.replace("/login?next=/admin");
+    if (ready && !user) router.replace("/login?next=/overview");
   }, [ready, user, router]);
 
   if (!ready || !user) {

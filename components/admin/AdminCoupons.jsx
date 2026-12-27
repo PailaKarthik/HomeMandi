@@ -76,7 +76,6 @@ export default function AdminCoupons() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Coupons</h2>
-      <p className="mt-1 text-sm font-medium text-soft">Codes customers can pick from the dropdown at checkout and the Offers page.</p>
       <AdminError error={error} />
 
       <form onSubmit={create} className="mt-5 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-[120px_repeat(7,1fr)_auto] sm:p-5">

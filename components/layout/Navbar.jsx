@@ -105,10 +105,10 @@ export default function Navbar({ stripOffset = false }) {
           {user?.role === "admin" ? (
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
               <Link
-                href="/"
-                aria-current={pathname === "/" || pathname.startsWith("/admin") ? "page" : undefined}
+                href="/overview"
+                aria-current={pathname === "/overview" || pathname.startsWith("/admin") ? "page" : undefined}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  pathname === "/" || pathname.startsWith("/admin") ? "bg-accent/10 font-bold text-accent" : "text-ink/70 hover:bg-accent/5 hover:text-ink"
+                  pathname === "/overview" || pathname.startsWith("/admin") ? "bg-accent/10 font-bold text-accent" : "text-ink/70 hover:bg-accent/5 hover:text-ink"
                 }`}
               >
                 Admin dashboard

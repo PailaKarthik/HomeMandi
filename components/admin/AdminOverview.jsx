@@ -34,12 +34,12 @@ function KpiCard({ label, value, sub, Icon, href }) {
 }
 
 const QUICK_ACTIONS = [
-  { href: "/admin/applications", label: "Review partner requests", desc: "Approve new restaurants" },
-  { href: "/admin/restaurants", label: "Manage restaurants", desc: "Approve, suspend, reject" },
-  { href: "/admin/users", label: "Users & roles", desc: "Assign roles, block accounts" },
-  { href: "/admin/coupons", label: "Create a coupon", desc: "New offer code" },
-  { href: "/admin/banners", label: "Home banners", desc: "What shows on the home page" },
-  { href: "/admin/orders", label: "All orders", desc: "Track every order" },
+  { href: "/admin/applications", label: "Review partner requests" },
+  { href: "/admin/restaurants", label: "Manage restaurants" },
+  { href: "/admin/users", label: "Users & roles" },
+  { href: "/admin/coupons", label: "Create a coupon" },
+  { href: "/admin/banners", label: "Home banners" },
+  { href: "/admin/orders", label: "All orders" },
 ];
 
 export default function AdminOverview() {
@@ -72,8 +72,6 @@ export default function AdminOverview() {
 
   const rev = stats?.revenue || {};
   const pendingRestaurants = stats?.restaurantsByStatus?.pending || 0;
-  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
   const orderBars = Object.keys(STATUS_LABEL)
     .map((s) => ({ label: STATUS_LABEL[s], value: stats?.ordersByStatus?.[s] || 0 }))
     .sort((a, b) => b.value - a.value);
@@ -81,10 +79,7 @@ export default function AdminOverview() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-2xl font-extrabold tracking-tight">Overview</h2>
-        <p className="text-xs font-bold uppercase tracking-wide text-soft">{today}</p>
-      </div>
+      <h2 className="text-2xl font-extrabold tracking-tight">Overview</h2>
       <AdminError error={error} />
 
       {(pendingApps > 0 || pendingRestaurants > 0) && (
@@ -121,10 +116,7 @@ export default function AdminOverview() {
             href={a.href}
             className="group flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-card px-4 py-3.5 transition-colors hover:border-accent/50"
           >
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-extrabold">{a.label}</span>
-              <span className="block truncate text-xs font-medium text-soft">{a.desc}</span>
-            </span>
+            <span className="min-w-0 truncate text-sm font-extrabold">{a.label}</span>
             <span className="shrink-0 text-soft transition-all group-hover:translate-x-0.5 group-hover:text-accent">
               <IconArrow width={16} height={16} />
             </span>

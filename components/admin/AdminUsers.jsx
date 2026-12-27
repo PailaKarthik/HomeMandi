@@ -42,7 +42,6 @@ export default function AdminUsers() {
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Users &amp; roles</h2>
-      <p className="mt-1 text-sm font-medium text-soft">Assign roles, block accounts, or remove users. Role changes apply on the user&apos;s next login.</p>
       <AdminError error={error} />
 
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -118,9 +117,6 @@ export default function AdminUsers() {
         ))}
         {visible.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No users match your search.</p>}
       </div>
-      <p className="mt-2 text-xs font-medium text-soft">
-        Users with orders or a restaurant can&apos;t be permanently removed — block them instead.
-      </p>
     </div>
   );
 }
