@@ -22,7 +22,7 @@ const ITEMS = [
  */
 export default function MobileBottomNav() {
   const pathname = usePathname() || "/";
-  const { count, openCart } = useCart();
+  const { count } = useCart();
 
   return (
     <div
@@ -37,12 +37,11 @@ export default function MobileBottomNav() {
           if (!item) {
             return (
               <div key="basket" className="flex justify-center">
-                <motion.button
-                  type="button"
-                  onClick={openCart}
-                  whileTap={{ scale: 0.9 }}
-                  aria-label={`Open basket, ${count} item${count === 1 ? "" : "s"}`}
-                  className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow"
+                <Link
+                  href="/cart"
+                  aria-label={`View basket, ${count} item${count === 1 ? "" : "s"}`}
+                  aria-current={pathname.startsWith("/cart") ? "page" : undefined}
+                  className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
                 >
                   <IconBag width={22} height={22} />
                   {count > 0 && (
@@ -55,7 +54,7 @@ export default function MobileBottomNav() {
                       {count}
                     </motion.span>
                   )}
-                </motion.button>
+                </Link>
               </div>
             );
           }

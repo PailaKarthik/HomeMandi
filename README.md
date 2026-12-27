@@ -77,7 +77,8 @@ dashboard, and unknown URLs render the 404 page.
 | `/restaurants`, `/restaurants/[slug]` | Kitchens with city filter + live search; detail with grouped menu |
 | `/offers` | Coupons with copy-to-clipboard |
 | `/login`, `/register` | Real auth (JWT session) |
-| `/checkout` | Delivery form, coupon apply, dummy payment (UPI/card/COD), server-priced orders |
+| `/cart` | Your basket — quantities, subtotal, clear; "Place order" goes to checkout (cart buttons navigate here directly) |
+| `/checkout` | Delivery form, coupon apply, dummy payment (UPI/card/COD), server-priced orders — customer login required |
 | `/orders` | Your orders with live status timeline, bill, cancel & reorder |
 | `/account` | Profile, role-aware menu (incl. Dashboard), logout |
 | `/partner` | Partner story + application entry point |

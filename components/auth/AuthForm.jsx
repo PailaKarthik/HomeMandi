@@ -6,14 +6,26 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import { IconShield, LogoMark } from "@/components/ui/icons";
+import { roleHome } from "@/lib/domain/roles";
+
+/**
+ * Only internal paths are honored as post-login targets — external
+ * (`//evil.com`), backslash, and login/register loops are rejected.
+ */
+function safeNextPath(target) {
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return null;
+  if (target.startsWith("/login") || target.startsWith("/register")) return null;
+  return target;
+}
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
 
 /**
- * Dummy login/register form. Any details work — the session is stored
- * locally only. `mode` is "login" or "register".
+ * Login/register form against the real API (JWT session).
+ * `mode` is "login" or "register". After success the user goes to the
+ * validated `next` path, or to their role home when none was given.
  */
 export default function AuthForm({ mode }) {
   const isRegister = mode === "register";
@@ -26,11 +38,10 @@ export default function AuthForm({ mode }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [next, setNext] = useState("/account");
+  const [next, setNext] = useState(null);
 
   useEffect(() => {
-    const target = new URLSearchParams(window.location.search).get("next");
-    if (target && target.startsWith("/")) setNext(target);
+    setNext(safeNextPath(new URLSearchParams(window.location.search).get("next")));
   }, []);
 
   const onSubmit = async (e) => {
@@ -42,12 +53,10 @@ export default function AuthForm({ mode }) {
     setError("");
     setBusy(true);
     try {
-      if (isRegister) {
-        await register({ name: name.trim(), email: email.trim(), password, phone: phone.trim() });
-      } else {
-        await login({ email: email.trim(), password });
-      }
-      router.push(next);
+      const signedInUser = isRegister
+        ? await register({ name: name.trim(), email: email.trim(), password, phone: phone.trim() })
+        : await login({ email: email.trim(), password });
+      router.push(next ?? roleHome(signedInUser.role));
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -59,8 +68,8 @@ export default function AuthForm({ mode }) {
     setError("");
     setBusy(true);
     try {
-      await login({ email: "customer@homemandi.demo", password: "Customer@123" });
-      router.push(next);
+      const demoUser = await login({ email: "customer@homemandi.demo", password: "Customer@123" });
+      router.push(next ?? roleHome(demoUser.role));
     } catch {
       setError("Demo account unavailable — seed the database first (npm run db:seed), then try again.");
     } finally {
@@ -69,8 +78,8 @@ export default function AuthForm({ mode }) {
   };
 
   const otherHref = isRegister
-    ? `/login?next=${encodeURIComponent(next)}`
-    : `/register?next=${encodeURIComponent(next)}`;
+    ? `/login?next=${encodeURIComponent(next ?? "/account")}`
+    : `/register?next=${encodeURIComponent(next ?? "/account")}`;
 
   return (
     <section className="shell pb-20 pt-28 sm:pt-32">

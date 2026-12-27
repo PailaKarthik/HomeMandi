@@ -18,7 +18,7 @@ const LINKS = [
 ];
 
 export default function Navbar() {
-  const { count, openCart } = useCart();
+  const { count } = useCart();
   const { user } = useAuth();
   const pathname = usePathname() || "/";
   const [scrolled, setScrolled] = useState(false);
@@ -84,12 +84,10 @@ export default function Navbar() {
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
 
-            <motion.button
-              type="button"
-              onClick={openCart}
-              whileTap={{ scale: 0.9 }}
-              aria-label={`Open basket, ${count} item${count === 1 ? "" : "s"}`}
-              className="relative hidden h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface/70 text-ink backdrop-blur transition-colors hover:border-accent/60 hover:text-accent md:grid"
+            <Link
+              href="/cart"
+              aria-label={`View basket, ${count} item${count === 1 ? "" : "s"}`}
+              className="relative hidden h-10 w-10 place-items-center rounded-full border border-ink/15 bg-surface/70 text-ink backdrop-blur transition-all hover:border-accent/60 hover:text-accent active:scale-90 md:grid"
             >
               <IconBag width={18} height={18} />
               <AnimatePresence>
@@ -106,7 +104,7 @@ export default function Navbar() {
                   </motion.span>
                 )}
               </AnimatePresence>
-            </motion.button>
+            </Link>
 
             <HelpButton />
 

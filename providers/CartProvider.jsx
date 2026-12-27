@@ -3,9 +3,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 /**
- * Demo cart — pure client state, no backend. Items snapshot the dish
- * (name/price/image) at add-time, mirroring the original project's
- * "price at moment of purchase" idea.
+ * Basket state — pure client state, no backend. Items snapshot the dish
+ * (name/price/image) at add-time; the server re-prices everything from
+ * the database at checkout, so these values are display-only.
+ * The basket lives at /cart — there is no drawer.
  */
 const CartContext = createContext(null);
 
@@ -16,8 +17,7 @@ export function useCart() {
 }
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]); // [{ id, name, price, image, qty }]
-  const [isOpen, setIsOpen] = useState(false);
+  const [items, setItems] = useState([]); // [{ id, name, price, image, qty, restaurantId, restaurantName }]
   const [lastAddedId, setLastAddedId] = useState(null);
 
   const addDish = useCallback((dish) => {
@@ -52,14 +52,12 @@ export function CartProvider({ children }) {
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
-  const openCart = useCallback(() => setIsOpen(true), []);
-  const closeCart = useCallback(() => setIsOpen(false), []);
 
   const value = useMemo(() => {
     const count = items.reduce((s, i) => s + i.qty, 0);
     const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-    return { items, count, subtotal, addDish, setQty, clear, isOpen, openCart, closeCart, lastAddedId };
-  }, [items, isOpen, addDish, setQty, clear, openCart, closeCart, lastAddedId]);
+    return { items, count, subtotal, addDish, setQty, clear, lastAddedId };
+  }, [items, addDish, setQty, clear, lastAddedId]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

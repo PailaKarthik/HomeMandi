@@ -7,7 +7,6 @@ import Preloader from "@/components/layout/Preloader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
-import CartDrawer from "@/components/cart/CartDrawer";
 
 /** Outfit — the single default voice of the whole site. */
 const outfit = Outfit({
@@ -48,7 +47,6 @@ export default function RootLayout({ children }) {
               {/* clearance so the fixed mobile dock never covers page endings */}
               <div aria-hidden className="h-24 md:hidden" />
               <Footer />
-              <CartDrawer />
             </SmoothScroll>
             {/* outside SmoothScroll so page/ScrollTrigger animations can never move it */}
             <MobileBottomNav />

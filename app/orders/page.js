@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCart } from "@/providers/CartProvider";
@@ -18,7 +19,8 @@ const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
 export default function OrdersPage() {
   const { user, ready } = useAuth();
-  const { addDish, openCart } = useCart();
+  const { addDish } = useCart();
+  const router = useRouter();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -52,7 +54,7 @@ export default function OrdersPage() {
           addDish({ id: item.menuItemId, name: item.name, price: item.price, image: item.image, restaurantId: order.restaurantId, restaurantName: order.restaurantName });
         }
       });
-    openCart();
+    router.push("/cart");
   };
 
   const cancel = async (order) => {
