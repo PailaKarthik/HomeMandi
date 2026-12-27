@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Mandis — Home Mandi",
-  description: "Every demo dish across all Home Mandi kitchens — filter by most ordered, top rated, veg or budget.",
+  description: "Every dish across all live Home Mandi kitchens — filter by most ordered, top rated, veg or budget.",
 };
 
 export default async function MandisPage() {

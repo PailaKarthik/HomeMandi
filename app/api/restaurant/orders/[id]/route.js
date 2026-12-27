@@ -8,7 +8,9 @@ import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 const schema = z.object({ status: z.enum(["confirmed", "preparing", "ready", "cancelled"]) });
 
 export const PATCH = route(async (req, { params }) => {
-  const user = await requireRole(req, ["restaurant"]);
+  // Kitchen pipeline: the owning restaurant, or an admin acting on its behalf
+  // (covers ownerless kitchens and owners who are unavailable/blocked).
+  const user = await requireRole(req, ["restaurant", "admin"]);
   const { id } = await params;
   const body = schema.parse(await readJson(req));
 
@@ -20,8 +22,10 @@ export const PATCH = route(async (req, { params }) => {
       [id]
     );
     const order = rows[0];
-    if (!order || order.restaurant_owner !== user.id) throw new ApiError(404, "Order not found.");
-    if (!canTransition("restaurant", order.status, body.status)) {
+    if (!order || (user.role === "restaurant" && order.restaurant_owner !== user.id)) {
+      throw new ApiError(404, "Order not found.");
+    }
+    if (!canTransition(user.role, order.status, body.status)) {
       throw new ApiError(409, `Order cannot move from ${order.status} to ${body.status}.`);
     }
     const refunded =

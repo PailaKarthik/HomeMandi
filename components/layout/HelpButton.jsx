@@ -8,31 +8,31 @@ import { IconX } from "@/components/ui/icons";
 const SECTIONS = [
   {
     title: "Cancellation & refunds",
-    body: "You can cancel a demo order any time before it is confirmed by the kitchen. Amounts paid with demo UPI/card methods are notionally refunded to the source within 2–4 demo days. Cash-on-delivery orders simply get cancelled — nothing is charged.",
+    body: "Until the kitchen confirms your order (placed → confirmed), you can cancel any time from Your Orders; the kitchen can cancel while preparing, and support can cancel until pickup. UPI/card orders marked paid show as refunded on cancellation. Cash-on-delivery is only charged when your food reaches you.",
   },
   {
     title: "Delivery & timings",
-    body: "Kitchens prepare and dispatch in the time shown on the menu (usually 30–45 minutes). Timings are indicative in this demo and no real delivery partner is connected.",
+    body: "Each kitchen prepares within the window shown on its menu. Your order status — confirmed, preparing, ready, picked up, delivered — updates live on the Orders page, and every change also lands in your notifications bell.",
   },
   {
     title: "Steel thali returns",
-    body: "Every order carries a refundable steel-thali deposit. Hand the thali back to the delivery partner on your next order or at pickup — good-condition returns earn the full deposit back, damaged or missing thalis are charged accordingly.",
+    body: "Every order carries a refundable steel-thali deposit, charged per kitchen at checkout. Hand the thali back to the delivery partner on your next order or at pickup — good-condition returns earn the full deposit back, damaged or missing thalis are charged accordingly.",
   },
   {
     title: "Offers & coupons",
-    body: "Copy a code from the Offers page and paste it at checkout. One code per order, demo codes only — no real money moves anywhere in this demo.",
+    body: "Copy a code from the Offers page and paste it at checkout. One code per order; percent codes respect their maximum discount and minimum-order rules shown on each offer.",
   },
   {
-    title: "Demo accounts & data",
-    body: "Logins, baskets and orders in this demo live only in your own browser (local storage). Nothing is sent to a server, and clearing browser data resets everything.",
+    title: "Accounts & your data",
+    body: "Accounts, menus and orders are stored securely on the server. Your basket lives in this browser until checkout, where prices are always re-checked against the live menu before your order is placed.",
   },
   {
-    title: "Need help?",
-    body: "This is a front-end demo, so support is illustrative: reach the (fictional) Home Mandi care team at care@homemandi.demo, 10am–10pm, every day.",
+    title: "Reviews",
+    body: "After a delivery completes, you can leave a text review with a star rating on that kitchen's page. One review per customer per kitchen — you can edit or delete your own any time.",
   },
 ];
 
-/** Mobile-only Help button in the header — opens a dummy policies panel. */
+/** Mobile-only Help button in the header — opens the policies panel. */
 export default function HelpButton() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -76,7 +76,7 @@ export default function HelpButton() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-extrabold tracking-tight">Help &amp; policies</h2>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-soft">Demo information</p>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-soft">Policies &amp; help</p>
                 </div>
                 <button
                   type="button"

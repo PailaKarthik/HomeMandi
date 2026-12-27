@@ -4,8 +4,8 @@ import { fetchRestaurants } from "@/lib/server/catalog";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Mandis — Home Mandi",
-  description: "Browse the demo mandi kitchens across Hyderabad, Secunderabad, Visakhapatnam, Srikakulam, Rajahmundry and Kakinada.",
+  title: "Restaurants — Home Mandi",
+  description: "Browse live Home Mandi kitchens — filter by city or search a craving.",
 };
 
 export default async function RestaurantsPage() {
@@ -23,8 +23,9 @@ export default async function RestaurantsPage() {
           <em className="font-display font-medium italic text-accent">clay oven</em>
         </h1>
         <p className="pretty mt-5 max-w-xl text-lg leading-relaxed text-soft">
-          Eleven demo kitchens, one standard: slow fire, saffron rice, and a steel
-          thali worth returning. Filter by city or search a craving.
+          {restaurants.length > 0
+            ? `${restaurants.length} live kitchen${restaurants.length === 1 ? "" : "s"}, one standard: slow fire, saffron rice, and a steel thali worth returning. Filter by city or search a craving.`
+            : "Kitchens appear here as soon as they're approved. Filter by city or search a craving."}
         </p>
       </div>
 

@@ -64,19 +64,6 @@ export default function AuthForm({ mode }) {
     }
   };
 
-  const demoLogin = async () => {
-    setError("");
-    setBusy(true);
-    try {
-      const demoUser = await login({ email: "customer@homemandi.demo", password: "Customer@123" });
-      router.push(next ?? roleHome(demoUser.role));
-    } catch {
-      setError("Demo account is not available in this database. Register a new account instead.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const otherHref = isRegister
     ? `/login?next=${encodeURIComponent(next ?? "/account")}`
     : `/register?next=${encodeURIComponent(next ?? "/account")}`;
@@ -100,8 +87,8 @@ export default function AuthForm({ mode }) {
           </h1>
           <p className="pretty mt-2.5 text-sm leading-relaxed text-soft">
             {isRegister
-              ? "One step to your steel thali. Demo only — no verification, no emails."
-              : "Log in to check out faster and track your demo orders."}
+              ? "One step to your steel thali. No verification emails — just cook, order, track."
+              : "Log in to check out faster and track your live orders."}
           </p>
         </div>
 
@@ -141,19 +128,6 @@ export default function AuthForm({ mode }) {
             {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </motion.button>
         </form>
-
-        <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-soft">
-          <span className="h-px flex-1 bg-ink/10" /> or <span className="h-px flex-1 bg-ink/10" />
-        </div>
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={demoLogin}
-          className="w-full rounded-full border border-ink/20 py-3.5 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
-        >
-          One-click demo login
-        </button>
 
         <p className="mt-6 text-center text-sm font-medium text-soft">
           {isRegister ? "Already have an account? " : "New to Home Mandi? "}

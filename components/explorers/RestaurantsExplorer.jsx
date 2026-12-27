@@ -70,7 +70,7 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
       </div>
 
       <p aria-live="polite" className="mt-6 text-sm font-bold text-soft">
-        Showing <span className="text-ink">{filtered.length}</span> of {restaurants.length} demo kitchens
+        Showing <span className="text-ink">{filtered.length}</span> of {restaurants.length} kitchens
         {city !== "All" && <> in <span className="text-accent">{city}</span></>}
       </p>
 

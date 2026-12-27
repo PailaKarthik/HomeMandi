@@ -22,6 +22,12 @@ const submitBtnCls =
   "rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
 
 const ADMIN_CANCELLABLE = ["placed", "confirmed", "preparing", "ready"];
+// Admins can move the kitchen pipeline forward (e.g. ownerless kitchens).
+const ADMIN_NEXT = {
+  placed: { status: "confirmed", label: "Confirm" },
+  confirmed: { status: "preparing", label: "Start preparing" },
+  preparing: { status: "ready", label: "Mark ready" },
+};
 const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
 function Stat({ label, value }) {
@@ -209,6 +215,9 @@ export default function AdminDashboard() {
   // ---- Orders ----
   const cancelOrder = (o) =>
     act(`ocancel-${o.id}`, () => apiFetch(`/api/orders/${o.id}/cancel`, { method: "POST" }));
+
+  const advanceOrder = (o, status) =>
+    act(`ofwd-${o.id}`, () => apiFetch(`/api/restaurant/orders/${o.id}`, { method: "PATCH", body: { status } }));
 
   if (!ready || !user) {
     return (
@@ -510,6 +519,11 @@ export default function AdminDashboard() {
                   </span>
                   <span className="text-sm font-bold">{formatINR(o.total)}</span>
                   <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{STATUS_LABEL[o.status] || o.status}</span>
+                  {ADMIN_NEXT[o.status] && (
+                    <button type="button" disabled={busyId === `ofwd-${o.id}`} onClick={() => advanceOrder(o, ADMIN_NEXT[o.status].status)} className={primaryBtnCls}>
+                      {ADMIN_NEXT[o.status].label}
+                    </button>
+                  )}
                   {ADMIN_CANCELLABLE.includes(o.status) && (
                     <button type="button" disabled={busyId === `ocancel-${o.id}`} onClick={() => cancelOrder(o)} className={dangerBtnCls}>
                       Cancel order

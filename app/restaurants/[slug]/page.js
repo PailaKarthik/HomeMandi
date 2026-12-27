@@ -4,7 +4,7 @@ import Link from "next/link";
 import DishCard from "@/components/cards/DishCard";
 import ReviewSection from "@/components/reviews/ReviewSection";
 import Reveal from "@/components/ui/Reveal";
-import { fetchRestaurantBySlug } from "@/lib/server/catalog";
+import { fetchRestaurantBySlug, fetchCoupons } from "@/lib/server/catalog";
 import { IconArrow, IconClock, IconPin, IconShield, IconStar } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +43,8 @@ export default async function RestaurantPage({ params }) {
   const data = await fetchRestaurantBySlug(slug);
   if (!data) notFound();
   const { restaurant, menu } = data;
+  const coupons = await fetchCoupons();
+  const promo = coupons[0];
 
   return (
     <article>
@@ -135,16 +137,18 @@ export default async function RestaurantPage({ params }) {
             </div>
           </div>
 
-          <Link
-            href="/offers"
-            className="flex items-center justify-between gap-4 rounded-[20px] border border-accent/40 bg-accent/10 p-6 transition-colors hover:bg-accent/15"
-          >
-            <span>
-              <span className="block font-extrabold text-accent">First mandi, 20% off</span>
-              <span className="mt-1 block text-sm font-semibold text-soft">Code ROYAL20 · demo offer</span>
-            </span>
-            <IconArrow width={20} height={20} className="shrink-0 text-accent" />
-          </Link>
+          {promo && (
+            <Link
+              href="/offers"
+              className="flex items-center justify-between gap-4 rounded-[20px] border border-accent/40 bg-accent/10 p-6 transition-colors hover:bg-accent/15"
+            >
+              <span>
+                <span className="block font-extrabold text-accent">{promo.title || promo.value}</span>
+                <span className="mt-1 block text-sm font-semibold text-soft">Code {promo.code} · {promo.value}</span>
+              </span>
+              <IconArrow width={20} height={20} className="shrink-0 text-accent" />
+            </Link>
+          )}
         </aside>
       </div>
 

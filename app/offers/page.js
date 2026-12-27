@@ -7,13 +7,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Offers — Home Mandi",
-  description: "Demo offers from the Home Mandi kitchens — copy a code and imagine the savings.",
+  description: "Live Home Mandi coupon codes — copy a code and apply it at checkout.",
 };
 
 const RULES = [
-  "Restaurant offers always beat platform coupons when both could apply — the better deal for you wins automatically.",
+  "One coupon code per order; the discount is calculated on your subtotal at checkout.",
+  "Percent coupons respect their maximum discount cap; flat coupons respect their minimum order.",
   "Steel thali deposits are refundable money, never part of the discount math.",
-  "In this demo, codes are for exploring the design — nothing is redeemed or sent anywhere.",
 ];
 
 export default async function OffersPage() {
@@ -22,7 +22,7 @@ export default async function OffersPage() {
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-3xl text-center">
         <p className="eyebrow justify-center">
-          <span aria-hidden className="h-px w-8 bg-accent" /> Demo offers
+          <span aria-hidden className="h-px w-8 bg-accent" /> Live offers
           <span aria-hidden className="h-px w-8 bg-accent" />
         </p>
         <h1 className="balance mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
@@ -30,11 +30,17 @@ export default async function OffersPage() {
           <em className="font-display font-medium italic text-accent">second helping</em>
         </h1>
         <p className="pretty mx-auto mt-5 max-w-xl text-lg leading-relaxed text-soft">
-          Four little treats from the demo kitchens. Copy a code, feel the savings —
-          this is a front-end demo, so no real redemption happens.
+          {OFFERS.length > 0
+            ? `${OFFERS.length} active coupon${OFFERS.length === 1 ? "" : "s"} right now. Copy a code and apply it at checkout.`
+            : "New coupons land here as soon as they're live."}
         </p>
       </div>
 
+      {OFFERS.length === 0 ? (
+        <p className="mx-auto mt-14 max-w-md rounded-[20px] border border-dashed border-ink/20 bg-card p-8 text-center text-sm font-semibold text-soft">
+          No active offers at the moment — check back soon, or browse the mandis meanwhile.
+        </p>
+      ) : (
       <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {OFFERS.map((offer, i) => (
           <Reveal key={offer.code} delay={i * 0.07} className="h-full">
@@ -42,10 +48,11 @@ export default async function OffersPage() {
           </Reveal>
         ))}
       </div>
+      )}
 
       <Reveal className="mx-auto mt-14 max-w-3xl">
         <div className="rounded-[20px] border border-ink/10 bg-card p-7 sm:p-8">
-          <h2 className="text-lg font-extrabold tracking-tight">How offers worked in the original</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">How offers work</h2>
           <ul className="mt-4 space-y-3">
             {RULES.map((rule) => (
               <li key={rule} className="flex items-start gap-3 text-[15px] font-semibold leading-relaxed text-soft">

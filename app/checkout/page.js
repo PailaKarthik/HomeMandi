@@ -16,7 +16,7 @@ import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield, IconX } from "@/
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
-const CITIES = ["Hyderabad", "Secunderabad", "Visakhapatnam", "Srikakulam", "Rajahmundry", "Kakinada"];
+
 
 const PAYMENT_METHODS = [
   { id: "upi", title: "UPI", desc: "Any UPI id works in this demo — nothing is charged." },
@@ -32,7 +32,8 @@ export default function CheckoutPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState(CITIES[0]);
+  const [city, setCity] = useState("");
+  const [cityOptions, setCityOptions] = useState([]); // live kitchen cities (datalist suggestions)
   const [method, setMethod] = useState("upi");
   const [upiId, setUpiId] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -51,6 +52,24 @@ export default function CheckoutPage() {
       setPhone(user.phone || "");
     }
   }, [user]);
+
+  // City suggestions come from live kitchens — free text still allowed.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await apiFetch("/api/restaurants");
+        if (!cancelled) {
+          const cities = [...new Set((data.restaurants || []).map((r) => r.city).filter(Boolean))];
+          setCityOptions(cities);
+          setCity((prev) => prev || cities[0] || "");
+        }
+      } catch {
+        /* suggestions are optional — the field stays editable */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   // Preview uses the same priceOrder() as the server: one priced order
   // per kitchen, coupon discount allocated to the largest order.
@@ -100,6 +119,7 @@ export default function CheckoutPage() {
     if (name.trim().length < 2) return setError("Please enter your name for delivery.");
     if (phone.replace(/\D/g, "").length < 10) return setError("Please enter a phone number with at least 10 digits.");
     if (address.trim().length < 8) return setError("Please enter a full delivery address.");
+    if (city.trim().length < 2) return setError("Please enter your city.");
     // Dummy payment: any non-empty detail succeeds — nothing is charged.
     if (method === "upi" && upiId.trim().length === 0)
       return setError("Enter any UPI id (demo — nothing is charged).");
@@ -192,7 +212,7 @@ export default function CheckoutPage() {
             Log in to <em className="font-display font-medium italic text-accent">check out</em>
           </h1>
           <p className="pretty mt-3 text-sm leading-relaxed text-soft">
-            One quick demo login (any details work) and your basket is ready for the dummy payment step.
+            Log in with your account and your basket is ready for the dummy payment step.
           </p>
           <Link href="/login?next=/checkout" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
             Log in to continue <IconArrow width={16} height={16} />
@@ -226,7 +246,7 @@ export default function CheckoutPage() {
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-6xl">
-        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout · Demo</p>
+        <p className="eyebrow"><span aria-hidden className="h-px w-8 bg-accent" /> Checkout</p>
         <h1 className="balance mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
           Almost <em className="font-display font-medium italic text-accent">feasting</em>
         </h1>
@@ -252,9 +272,10 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <label htmlFor="co-city" className={labelCls}>City</label>
-                  <select id="co-city" className={inputCls} value={city} onChange={(e) => setCity(e.target.value)}>
-                    {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <input id="co-city" className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Your city" list="hm-cities" autoComplete="address-level2" />
+                  <datalist id="hm-cities">
+                    {cityOptions.map((c) => <option key={c} value={c} />)}
+                  </datalist>
                 </div>
               </div>
             </div>
@@ -338,7 +359,7 @@ export default function CheckoutPage() {
                     className={inputCls}
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                    placeholder="Coupon code (try ROYAL20)"
+                    placeholder="Coupon code (optional)"
                     aria-label="Coupon code"
                   />
                   <button type="button" onClick={applyCoupon} className="shrink-0 rounded-xl bg-ink px-4 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">

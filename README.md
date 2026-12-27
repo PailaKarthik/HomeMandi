@@ -50,8 +50,8 @@ From then on, admins manage everything from `/dashboard/admin` — including
 changing any user's role or removing accounts. Customers, restaurant owners
 and riders self-register normally (registration can never create an admin).
 Restaurant owners then apply from their dashboard; admins approve before a
-kitchen goes public. Until real kitchens exist in Postgres, public pages
-fall back to the bundled static catalog (`lib/data/catalog.js`).
+kitchen goes public. There is no static/demo dataset — every page renders
+live Postgres content (empty tables show proper empty states).
 
 ## Roles & dashboards
 
@@ -88,8 +88,8 @@ dashboard, and unknown URLs render the 404 page.
 | `/account` | Profile, role-aware menu (incl. Dashboard), logout |
 | `/partner` | Partner story + application entry point |
 
-Public pages read from Postgres first and fall back to the bundled demo
-dataset if the database is unreachable, so the site never hard-fails on a DB hiccup.
+All content is dynamic from Postgres — restaurants, menus, coupons, cities,
+categories and reviews are queried live; there is no bundled demo dataset.
 Authenticated flows require the database (clear 503 if unconfigured).
 
 ## API (selected)
@@ -130,13 +130,12 @@ components/
   layout/                       app shell: Navbar, Footer, MobileBottomNav, Preloader
   ui/                           primitives: icons, PlateLoader, Reveal, ThemeToggle
   cards/                        DishCard, RestaurantCard, OfferCard
-  cart/  auth/  home/  explorers/   feature-specific components
+  auth/  home/  explorers/  reviews/   feature-specific components
 providers/                      AuthProvider, CartProvider, SmoothScroll (Lenis)
 lib/
   client/                       browser API client (JWT fetch)
-  server/                       db pool, auth/JWT, http helpers, catalog + order queries
+  server/                       db pool, auth/JWT, http helpers, catalog + order queries, notifications
   domain/                       pure rules: pricing, order-status, roles (RBAC), formatting
-  data/                         static catalog (DB-empty/down fallback for public pages)
 migrations/                     SQL schema (applied in order by scripts/migrate.mjs)
 scripts/                        db:migrate entry point (+ tiny env loader)
 public/images/                  local food photography (only images referenced in code)

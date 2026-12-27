@@ -13,19 +13,22 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Home Mandi — Royal Mandi, Smart Return",
   description:
-    "Slow-cooked royal mandi, saffron-layered rice and a steel-thali return system — a smooth, modern demo experience.",
+    "Slow-cooked royal mandi, saffron-layered rice and a steel-thali return system, delivered by your favourite local kitchens.",
 };
 
-const CATEGORIES = [
-  { label: "Mandi", img: "/images/menu/chicken-mandi.webp", q: "mandi" },
-  { label: "Arabic", img: "/images/menu/mixed-grill.webp", q: "arabic" },
-  { label: "Yemeni", img: "/images/menu/roasted-chicken-mandi.webp", q: "yemeni" },
-  { label: "Shawarma", img: "/images/menu/shawarma-wrap.webp", q: "shawarma" },
-  { label: "Hyderabadi", img: "/images/menu/hyderabadi-biryani.webp", q: "hyderabadi" },
-  { label: "Coastal", img: "/images/menu/seafood-platter.webp", q: "coastal" },
-  { label: "Royal", img: "/images/menu/royal-platter.webp", q: "royal" },
-  { label: "Old City", img: "/images/menu/haleem.webp", q: "old" },
-];
+/** Category tiles derived live from kitchen cuisines (first word, deduped). */
+function categoriesFrom(restaurants) {
+  const seen = new Set();
+  const tiles = [];
+  for (const r of restaurants) {
+    const label = (r.cuisine || "").trim().split(/\s+/)[0];
+    if (!label || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    tiles.push({ label, img: r.image, q: label.toLowerCase() });
+    if (tiles.length >= 12) break;
+  }
+  return tiles;
+}
 
 function freshFrom(dishes) {
   const seen = new Set();
@@ -73,18 +76,22 @@ export default async function HomePage() {
   const dishes = await fetchAllDishes();
   const offersList = await fetchCoupons();
   const freshAdditions = freshFrom(dishes);
+  const categories = categoriesFrom(restaurants);
+  const homeBase = topRestaurants[0] ? `${topRestaurants[0].city} · ${topRestaurants[0].area}` : null;
 
   return (
     <div className="pb-10 sm:pb-16">
       {/* search header — centered */}
       <section className="shell pt-20 sm:pt-28">
         <div className="flex flex-col items-center text-center">
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-soft">
-            <span className="text-accent">
-              <IconPin width={14} height={14} />
-            </span>
-            Hyderabad · Banjara Hills
-          </p>
+          {homeBase && (
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-soft">
+              <span className="text-accent">
+                <IconPin width={14} height={14} />
+              </span>
+              {homeBase}
+            </p>
+          )}
           <h1 className="balance mt-2.5 max-w-xl text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
             What are you <em className="font-display font-medium italic text-accent">craving?</em>
           </h1>
@@ -93,13 +100,14 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* category tiles */}
+        {/* category tiles — derived from live kitchen cuisines */}
+        {categories.length > 0 && (
         <ul
           aria-label="Categories"
           data-lenis-prevent
           className="no-scrollbar -mx-5 mt-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:justify-center lg:px-0"
         >
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <li key={cat.label} className="shrink-0 snap-start">
               <Link
                 href={`/restaurants?q=${encodeURIComponent(cat.q)}`}
@@ -113,9 +121,20 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+        )}
       </section>
 
+      {restaurants.length === 0 && dishes.length === 0 && (
+        <section className="shell mt-14 text-center">
+          <p className="text-lg font-extrabold tracking-tight">The ovens are warming up</p>
+          <p className="pretty mx-auto mt-2 max-w-md text-sm font-medium text-soft">
+            No kitchens are live yet. Once a restaurant is approved, it will appear here automatically.
+          </p>
+        </section>
+      )}
+
       {/* offers — laptop only, small compact cards */}
+      {offersList.length > 0 && (
       <section aria-label="Today's offers" className="shell mt-10 hidden md:block">
         <SectionRow title="Today's offers" href="/offers" />
         <div className={railCls} data-lenis-prevent>
@@ -126,8 +145,10 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* top restaurants — compact low cards in a swipe rail */}
+      {topRestaurants.length > 0 && (
       <section aria-label="Top restaurants" className="shell mt-7 sm:mt-12">
         <SectionRow title="Top restaurants" href="/restaurants" />
         <div className={railCls} data-lenis-prevent>
@@ -138,13 +159,17 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* food — separate from restaurants, with filters */}
+      {dishes.length > 0 && (
       <section aria-label="Mandis" className="shell mt-7 sm:mt-12">
         <HomeFoodSection dishes={dishes} />
       </section>
+      )}
 
       {/* fresh additions */}
+      {freshAdditions.length > 0 && (
       <section aria-label="Fresh additions" className="shell mt-7 sm:mt-12">
         <SectionRow title="Fresh additions" href="/mandis" />
         <div className={railCls} data-lenis-prevent>
@@ -155,6 +180,7 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
     </div>
   );
 }

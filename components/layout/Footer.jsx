@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/ui/icons";
+import { fetchRestaurants } from "@/lib/server/catalog";
 
 const COLUMNS = [
   {
@@ -21,7 +22,9 @@ const COLUMNS = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const restaurants = await fetchRestaurants().catch(() => []);
+  const cities = [...new Set(restaurants.map((r) => r.city).filter(Boolean))].slice(0, 4);
   return (
     <footer className="relative hidden overflow-hidden border-t border-ink/10 bg-surface md:block">
       <div className="shell pb-10 pt-16">
@@ -35,8 +38,8 @@ export default function Footer() {
               </span>
             </Link>
             <p className="pretty mt-4 max-w-sm text-sm leading-relaxed text-soft">
-              Royal mandi dining with a smart steel-thali return. A front-end demo —
-              no real orders, no real payments, just the experience.
+              Royal mandi dining with a smart steel-thali return. Real accounts,
+              menus and orders — payments are demo-only.
             </p>
           </div>
 
@@ -55,19 +58,18 @@ export default function Footer() {
             </nav>
           ))}
 
-          <div className="min-w-0">
-            <h3 className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent">Demo kitchens</h3>
-            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-soft">
-              <li>Hyderabad · Secunderabad</li>
-              <li>Visakhapatnam</li>
-              <li>Srikakulam · Rajahmundry</li>
-              <li>Kakinada</li>
-            </ul>
-          </div>
+          {cities.length > 0 && (
+            <div className="min-w-0">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-accent">Now serving</h3>
+              <ul className="mt-4 space-y-2.5 text-sm font-semibold text-soft">
+                {cities.map((c) => <li key={c}>{c}</li>)}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-6 text-xs font-semibold text-soft sm:flex-row">
-          <p>© 2026 Home Mandi · Demo experience built with Next.js</p>
+          <p>© 2026 Home Mandi · Built with Next.js</p>
           <p>Royal Dining · Smart Return</p>
         </div>
       </div>

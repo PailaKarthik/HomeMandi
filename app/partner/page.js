@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Reveal from "@/components/ui/Reveal";
 import { IconArrow } from "@/components/ui/icons";
+import { fetchRestaurants } from "@/lib/server/catalog";
 
 export const metadata = {
   title: "Partner — Home Mandi",
@@ -21,7 +22,8 @@ const PERKS = [
   { title: "Your own offers", desc: "Run kitchen offers alongside platform coupons." },
 ];
 
-export default function PartnerPage() {
+export default async function PartnerPage() {
+  const kitchenCount = (await fetchRestaurants().catch(() => [])).length;
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
       <div className="mx-auto max-w-2xl text-center">
@@ -34,9 +36,7 @@ export default function PartnerPage() {
         <p className="pretty mx-auto mt-4 max-w-xl text-base leading-relaxed text-soft sm:text-lg">
           Join as a kitchen partner — apply, get approved, and start selling.
         </p>
-        <p className="mt-5 inline-flex rounded-full bg-accent/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent">
-          Demo preview
-        </p>
+
       </div>
 
       {/* how it works */}
@@ -69,20 +69,22 @@ export default function PartnerPage() {
         <div className="rounded-[24px] bg-ink p-6 text-center text-canvas sm:p-8">
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Ready when you are.</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-canvas/70">
-            11 demo kitchens already on board. Yours could be next.
+            {kitchenCount > 0
+              ? `${kitchenCount} kitchen${kitchenCount === 1 ? "" : "s"} already on board. Yours could be next.`
+              : "Be the first kitchen on board."}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               href="/restaurants"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-onaccent transition-transform hover:scale-[1.03] active:scale-95"
             >
-              Browse demo kitchens <IconArrow width={15} height={15} />
+              Browse kitchens <IconArrow width={15} height={15} />
             </Link>
             <Link
               href="/offers"
               className="inline-flex items-center rounded-full border border-canvas/30 px-5 py-3 text-sm font-bold transition-colors hover:border-accent hover:text-accent"
             >
-              See demo offers
+              See offers
             </Link>
           </div>
         </div>
