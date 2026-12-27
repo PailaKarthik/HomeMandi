@@ -34,7 +34,7 @@
 
 @layer base {
   html {
-    /* Lenis drives scrolling — avoid the CSS smooth conflict. */
+    /* Native scrolling only (no JS scroll engine): instant, cannot judder. */
     scroll-behavior: auto;
   }
 

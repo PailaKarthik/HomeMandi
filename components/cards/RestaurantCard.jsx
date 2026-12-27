@@ -66,7 +66,7 @@ export default function RestaurantCard({ restaurant, compact = false }) {
           </span>
         </span>
         {restaurant.delivery === "Free delivery" && (
-          <span className="absolute bottom-4 right-4 hidden rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm sm:inline-flex">
+          <span className="absolute bottom-4 right-4 hidden rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white sm:inline-flex">
             Free delivery
           </span>
         )}

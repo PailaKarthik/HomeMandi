@@ -401,7 +401,7 @@ export default function CheckoutPage() {
 
       <AnimatePresence>
         {processing && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] grid place-items-center bg-canvas/60 backdrop-blur-md" role="status" aria-label="Processing dummy payment">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] grid place-items-center bg-canvas/60" role="status" aria-label="Processing dummy payment">
             <div className="flex flex-col items-center px-6 text-center">
               <PlateLoader className="h-32 w-32" />
               <p className="mt-7 text-lg font-bold tracking-tight">Processing {METHOD_LABEL[method]} payment…</p>

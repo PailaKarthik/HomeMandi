@@ -62,7 +62,7 @@ export default async function RestaurantPage({ params }) {
         <div className="shell absolute inset-x-0 bottom-0 pb-8 text-white sm:pb-10">
           <Link
             href="/restaurants"
-            className="inline-flex items-center gap-2 rounded-full bg-black/40 px-4 py-2 text-sm font-bold backdrop-blur-md transition-colors hover:bg-black/60"
+            className="inline-flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-sm font-bold transition-colors hover:bg-black/70"
           >
             <span className="rotate-180">
               <IconArrow width={15} height={15} />
@@ -76,16 +76,16 @@ export default async function RestaurantPage({ params }) {
             {restaurant.tagline}
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-4 py-2 text-sm font-bold">
               <span className="text-accent">
                 <IconStar />
               </span>
               {Number(restaurant.rating).toFixed(1)} · {restaurant.reviews.toLocaleString("en-IN")} reviews
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-4 py-2 text-sm font-bold">
               <IconClock width={15} height={15} className="text-accent" /> {restaurant.time}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-4 py-2 text-sm font-bold">
               <IconPin width={15} height={15} className="text-accent" /> {restaurant.area}, {restaurant.city}
             </span>
           </div>

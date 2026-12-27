@@ -53,7 +53,7 @@ export default async function RootLayout({ children }) {
               <div aria-hidden className="h-24 md:hidden" />
               <Footer />
             </SmoothScroll>
-            {/* outside SmoothScroll so page/ScrollTrigger animations can never move it */}
+            {/* outside the scroll container so nothing can ever move it */}
             <MobileBottomNav />
           </CartProvider>
         </AuthProvider>
