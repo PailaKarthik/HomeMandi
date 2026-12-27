@@ -6,14 +6,25 @@ import pg from "pg";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const isLocal = /@(localhost|127\.0\.0\.1)(:|\/)/.test(process.env.DATABASE_URL || "");
+// Strip sslmode params (pg deprecates the alias); SSL is set explicitly below.
+const connectionString = (() => {
+  try {
+    const u = new URL(process.env.DATABASE_URL);
+    u.searchParams.delete("sslmode");
+    u.searchParams.delete("uselibpqcompat");
+    return u.toString();
+  } catch {
+    return process.env.DATABASE_URL;
+  }
+})();
 const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
   ssl: isLocal ? false : { rejectUnauthorized: false },
 });
 
 async function main() {
   if (!process.env.DATABASE_URL) {
-    console.error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
+    console.error("DATABASE_URL is not set. Copy .env.example to .env and fill it in.");
     process.exit(1);
   }
   await pool.query(`

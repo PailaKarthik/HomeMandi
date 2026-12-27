@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { query } from "@/lib/server/db";
-import { mapRestaurant } from "@/lib/server/catalog";
+import { mapRestaurant, uniqueRestaurantSlug } from "@/lib/server/catalog";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
 const schema = z.object({
@@ -14,22 +14,11 @@ const schema = z.object({
   minOrder: z.number().int().min(0).max(100000).default(199),
 });
 
-function slugify(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "kitchen";
-}
-
 export const POST = route(async (req) => {
   const user = await requireRole(req, ["restaurant"]);
   const body = schema.parse(await readJson(req));
 
-  // Unique slug: append a numeric suffix until free.
-  const base = slugify(body.name);
-  let slug = base;
-  for (let n = 2; n <= 50; n += 1) {
-    const { rows } = await query("SELECT 1 FROM restaurants WHERE slug = $1", [slug]);
-    if (!rows[0]) break;
-    slug = `${base}-${n}`;
-  }
+  const slug = await uniqueRestaurantSlug(body.name);
 
   const { rows } = await query(
     `INSERT INTO restaurants (owner_id, slug, name, city, area, cuisine, time_text, min_order, image, tagline, status)

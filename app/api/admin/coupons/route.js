@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { query } from "@/lib/server/db";
 import { route, ok, readJson, requireRole } from "@/lib/server/http";
+import { mapCoupon } from "@/lib/server/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -11,17 +12,11 @@ const createSchema = z.object({
   discountValue: z.number().int().min(1).max(100000),
   minOrder: z.number().int().min(0).default(0),
   maxDiscount: z.number().int().min(1).nullable().optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+  usageLimit: z.number().int().min(1).nullable().optional(),
 });
 
-function shape(c) {
-  return {
-    id: c.id, code: c.code, title: c.title,
-    discountType: c.discount_type, discountValue: c.discount_value,
-    minOrder: c.min_order, maxDiscount: c.max_discount,
-    isActive: c.is_active, expiresAt: c.expires_at,
-    usageLimit: c.usage_limit, usedCount: c.used_count,
-  };
-}
+const shape = mapCoupon;
 
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
@@ -36,9 +31,9 @@ export const POST = route(async (req) => {
     return ok({ error: "Percent discount cannot exceed 100." }, 400);
   }
   const { rows } = await query(
-    `INSERT INTO coupons (code, title, discount_type, discount_value, min_order, max_discount)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-    [body.code, body.title, body.discountType, body.discountValue, body.minOrder, body.maxDiscount ?? null]
+    `INSERT INTO coupons (code, title, discount_type, discount_value, min_order, max_discount, expires_at, usage_limit)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+    [body.code, body.title, body.discountType, body.discountValue, body.minOrder, body.maxDiscount ?? null, body.expiresAt ?? null, body.usageLimit ?? null]
   );
   return ok({ coupon: shape(rows[0]) }, 201);
 });

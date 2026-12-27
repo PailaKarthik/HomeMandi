@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
-import { formatINR } from "@/lib/domain/format";
+import { formatINR, formatDateTime } from "@/lib/domain/format";
+import { ROLE_LABEL, ROLES } from "@/lib/domain/roles";
+import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
-import { ROLES } from "@/lib/domain/roles";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
@@ -17,7 +18,11 @@ const primaryBtnCls =
   "rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
 const dangerBtnCls =
   "rounded-full border border-red-500/40 px-3.5 py-1.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-50 dark:text-red-400";
+const submitBtnCls =
+  "rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
 
+const ADMIN_CANCELLABLE = ["placed", "confirmed", "preparing", "ready"];
+const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
 function Stat({ label, value }) {
   return (
@@ -37,6 +42,24 @@ function Section({ title, children }) {
   );
 }
 
+function Breakdown({ title, items }) {
+  return (
+    <div className="rounded-[18px] border border-ink/10 bg-card p-4 sm:p-5">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-soft">{title}</p>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {items.map(({ label, value }) => (
+          <span key={label} className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">
+            {label}: {value}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const emptyCouponForm = { code: "", title: "", discountType: "percent", discountValue: "", minOrder: "0", maxDiscount: "", expiresAt: "", usageLimit: "" };
+const emptyRestaurantForm = { name: "", city: "Hyderabad", area: "", cuisine: "", tagline: "", minOrder: "199", ownerEmail: "", status: "approved" };
+
 export default function AdminDashboard() {
   const { user, ready } = useAuth();
   const router = useRouter();
@@ -49,7 +72,13 @@ export default function AdminDashboard() {
   const [busyId, setBusyId] = useState(null);
   const [userQuery, setUserQuery] = useState("");
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
-  const [couponForm, setCouponForm] = useState({ code: "", title: "", discountType: "percent", discountValue: "", minOrder: "0", maxDiscount: "" });
+  const [confirmDeleteCouponId, setConfirmDeleteCouponId] = useState(null);
+  const [couponForm, setCouponForm] = useState(emptyCouponForm);
+  const [editingCouponId, setEditingCouponId] = useState(null);
+  const [couponEditForm, setCouponEditForm] = useState(null);
+  const [restaurantForm, setRestaurantForm] = useState(emptyRestaurantForm);
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [expandedOrderId, setExpandedOrderId] = useState(null);
 
   useEffect(() => {
     if (!ready) return;
@@ -93,9 +122,31 @@ export default function AdminDashboard() {
     }
   };
 
+  // ---- Restaurants ----
   const setRestaurantStatus = (id, status) =>
     act(`r-${id}`, () => apiFetch(`/api/admin/restaurants/${id}`, { method: "PATCH", body: { status } }));
 
+  const createRestaurant = (e) => {
+    e.preventDefault();
+    act("restaurant-new", async () => {
+      await apiFetch("/api/admin/restaurants", {
+        method: "POST",
+        body: {
+          name: restaurantForm.name.trim(),
+          city: restaurantForm.city.trim(),
+          area: restaurantForm.area.trim(),
+          cuisine: restaurantForm.cuisine.trim(),
+          tagline: restaurantForm.tagline.trim(),
+          minOrder: Number(restaurantForm.minOrder || 0),
+          ownerEmail: restaurantForm.ownerEmail.trim() || undefined,
+          status: restaurantForm.status,
+        },
+      });
+      setRestaurantForm(emptyRestaurantForm);
+    });
+  };
+
+  // ---- Users ----
   const toggleUser = (u) =>
     act(`u-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }));
 
@@ -107,32 +158,57 @@ export default function AdminDashboard() {
     act(`del-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "DELETE" }));
   };
 
+  // ---- Coupons ----
   const toggleCoupon = (c) =>
     act(`c-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: { isActive: !c.isActive } }));
 
-  const createCoupon = async (e) => {
+  const couponPayload = (f) => ({
+    title: f.title.trim(),
+    discountType: f.discountType,
+    discountValue: Number(f.discountValue),
+    minOrder: Number(f.minOrder || 0),
+    maxDiscount: f.maxDiscount ? Number(f.maxDiscount) : null,
+    expiresAt: f.expiresAt ? new Date(f.expiresAt).toISOString() : null,
+    usageLimit: f.usageLimit ? Number(f.usageLimit) : null,
+  });
+
+  const createCoupon = (e) => {
     e.preventDefault();
-    setBusyId("coupon-new");
-    try {
+    act("coupon-new", async () => {
       await apiFetch("/api/admin/coupons", {
         method: "POST",
-        body: {
-          code: couponForm.code.trim().toUpperCase(),
-          title: couponForm.title.trim(),
-          discountType: couponForm.discountType,
-          discountValue: Number(couponForm.discountValue),
-          minOrder: Number(couponForm.minOrder || 0),
-          maxDiscount: couponForm.maxDiscount ? Number(couponForm.maxDiscount) : null,
-        },
+        body: { code: couponForm.code.trim().toUpperCase(), ...couponPayload(couponForm) },
       });
-      setCouponForm({ code: "", title: "", discountType: "percent", discountValue: "", minOrder: "0", maxDiscount: "" });
-      await load();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusyId(null);
-    }
+      setCouponForm(emptyCouponForm);
+    });
   };
+
+  const startEditCoupon = (c) =>
+    setCouponEditForm({
+      title: c.title || "",
+      discountType: c.discountType,
+      discountValue: String(c.discountValue),
+      minOrder: String(c.minOrder ?? 0),
+      maxDiscount: c.maxDiscount ? String(c.maxDiscount) : "",
+      expiresAt: c.expiresAt ? String(c.expiresAt).slice(0, 10) : "",
+      usageLimit: c.usageLimit ? String(c.usageLimit) : "",
+    });
+
+  const saveCouponEdit = (c) =>
+    act(`cedit-${c.id}`, async () => {
+      await apiFetch(`/api/admin/coupons/${c.id}`, { method: "PATCH", body: couponPayload(couponEditForm) });
+      setCouponEditForm(null);
+      setEditingCouponId(null);
+    });
+
+  const deleteCoupon = (c) => {
+    setConfirmDeleteCouponId(null);
+    act(`cdel-${c.id}`, () => apiFetch(`/api/admin/coupons/${c.id}`, { method: "DELETE" }));
+  };
+
+  // ---- Orders ----
+  const cancelOrder = (o) =>
+    act(`ocancel-${o.id}`, () => apiFetch(`/api/orders/${o.id}/cancel`, { method: "POST" }));
 
   if (!ready || !user) {
     return (
@@ -143,12 +219,12 @@ export default function AdminDashboard() {
   }
   if (user.role !== "admin") return <AccessDenied requiredRole="admin" />;
 
-  const totalUsers = stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : 0;
-  const totalOrders = stats ? Object.values(stats.ordersByStatus || {}).reduce((a, b) => a + b, 0) : 0;
   const pending = restaurants.filter((r) => r.status === "pending").length;
   const visibleUsers = users.filter((u) =>
     `${u.name} ${u.email}`.toLowerCase().includes(userQuery.trim().toLowerCase())
   );
+  const visibleOrders = orders.filter((o) => orderStatusFilter === "all" || o.status === orderStatusFilter);
+  const rev = stats?.revenue || {};
 
   return (
     <section className="shell pb-20 pt-24 sm:pt-32">
@@ -164,23 +240,81 @@ export default function AdminDashboard() {
           </p>
         )}
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-          <Stat label="Users" value={stats ? totalUsers : "—"} />
-          <Stat label="Restaurants" value={stats ? `${stats.restaurantsByStatus?.approved || 0} approved` : "—"} />
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <Stat label="Total revenue" value={stats ? formatINR(rev.gross) : "—"} />
+          <Stat label="Revenue today" value={stats ? formatINR(rev.today) : "—"} />
+          <Stat label="Avg order value" value={stats ? formatINR(rev.avgOrderValue) : "—"} />
+          <Stat label="Orders (all time)" value={stats ? rev.totalOrders ?? 0 : "—"} />
+          <Stat label="Orders today" value={stats ? rev.ordersToday ?? 0 : "—"} />
           <Stat label="Pending review" value={stats ? pending : "—"} />
-          <Stat label="Orders" value={stats ? totalOrders : "—"} />
-          <Stat label="Revenue (today)" value={stats ? formatINR(stats.revenue?.today) : "—"} />
+          <Stat label="Users" value={stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : "—"} />
+          <Stat label="Restaurants approved" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} />
+          <Stat label="Coupon redemptions" value={stats ? stats.coupons?.redemptions ?? 0 : "—"} />
         </div>
 
-        <Section title="Restaurant approvals">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <Breakdown
+            title="Users by role"
+            items={ROLES.map((r) => ({ label: ROLE_LABEL[r], value: stats?.usersByRole?.[r] || 0 }))}
+          />
+          <Breakdown
+            title="Restaurants by status"
+            items={["approved", "pending", "suspended", "rejected"].map((s) => ({
+              label: s[0].toUpperCase() + s.slice(1),
+              value: stats?.restaurantsByStatus?.[s] || 0,
+            }))}
+          />
+          <Breakdown
+            title="Orders by status"
+            items={Object.keys(STATUS_LABEL)
+              .filter((s) => s !== "cancelled")
+              .map((s) => ({ label: STATUS_LABEL[s], value: stats?.ordersByStatus?.[s] || 0 }))
+              .concat([{ label: "Cancelled", value: stats?.ordersByStatus?.cancelled || 0 }])}
+          />
+        </div>
+
+        <Section title="Top restaurants">
           <div className="overflow-hidden rounded-[18px] border border-ink/10 bg-card">
-            {restaurants.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No restaurants yet.</p>}
+            {!stats?.topRestaurants?.length && <p className="p-5 text-sm font-semibold text-soft">No restaurants yet.</p>}
+            {stats?.topRestaurants?.map((r, i) => (
+              <div key={r.slug} className={`flex items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
+                <span className="font-display text-lg font-semibold italic text-accent">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-bold">{r.name}</span>
+                <span className="text-xs font-semibold text-soft">{r.orders} order{r.orders === 1 ? "" : "s"}</span>
+                <span className="text-sm font-bold">{formatINR(r.revenue)}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Restaurants">
+          <form onSubmit={createRestaurant} className="grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <input required className={inputCls} placeholder="Restaurant name" value={restaurantForm.name} onChange={(e) => setRestaurantForm({ ...restaurantForm, name: e.target.value })} aria-label="Restaurant name" />
+            <input required className={inputCls} placeholder="City" value={restaurantForm.city} onChange={(e) => setRestaurantForm({ ...restaurantForm, city: e.target.value })} aria-label="City" />
+            <input className={inputCls} placeholder="Area (e.g. Banjara Hills)" value={restaurantForm.area} onChange={(e) => setRestaurantForm({ ...restaurantForm, area: e.target.value })} aria-label="Area" />
+            <input className={inputCls} placeholder="Cuisine (e.g. Yemeni Mandi)" value={restaurantForm.cuisine} onChange={(e) => setRestaurantForm({ ...restaurantForm, cuisine: e.target.value })} aria-label="Cuisine" />
+            <input className={inputCls} placeholder="Tagline" value={restaurantForm.tagline} onChange={(e) => setRestaurantForm({ ...restaurantForm, tagline: e.target.value })} aria-label="Tagline" />
+            <input type="number" min="0" className={inputCls} placeholder="Minimum order ₹" value={restaurantForm.minOrder} onChange={(e) => setRestaurantForm({ ...restaurantForm, minOrder: e.target.value })} aria-label="Minimum order" />
+            <input type="email" className={inputCls} placeholder="Owner email (optional)" value={restaurantForm.ownerEmail} onChange={(e) => setRestaurantForm({ ...restaurantForm, ownerEmail: e.target.value })} aria-label="Owner email" />
+            <div className="flex gap-2">
+              <select className={inputCls} value={restaurantForm.status} onChange={(e) => setRestaurantForm({ ...restaurantForm, status: e.target.value })} aria-label="Initial status">
+                <option value="approved">Live (approved)</option>
+                <option value="pending">Pending review</option>
+              </select>
+              <button type="submit" disabled={busyId === "restaurant-new"} className={submitBtnCls}>
+                Add
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
+            {restaurants.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No restaurants yet — add one above or approve an application.</p>}
             {restaurants.map((r, i) => (
               <div key={r.id} className={`flex flex-wrap items-center gap-3 px-5 py-4 ${i > 0 ? "border-t border-ink/10" : ""}`}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{r.name}</p>
                   <p className="truncate text-xs font-semibold text-soft">
-                    {r.city} · owner {r.ownerEmail}
+                    {r.city} · {r.ownerEmail ? `owner ${r.ownerEmail}` : "no owner linked"}
                   </p>
                 </div>
                 <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{r.status}</span>
@@ -210,50 +344,50 @@ export default function AdminDashboard() {
           />
           <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
             {visibleUsers.map((u, i) => (
-                <div key={u.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                      <span className="truncate">{u.name}</span>
-                      {u.id === user.id && (
-                        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-accent">You</span>
-                      )}
-                    </p>
-                    <p className="truncate text-xs font-semibold text-soft">{u.email}</p>
-                  </div>
-                  <span className={`text-xs font-bold ${u.isActive ? "text-green-600" : "text-red-500"}`}>{u.isActive ? "Active" : "Blocked"}</span>
-                  <label className="sr-only" htmlFor={`role-${u.id}`}>Role for {u.name}</label>
-                  <select
-                    id={`role-${u.id}`}
-                    value={u.role}
-                    disabled={busyId === `role-${u.id}` || u.id === user.id}
-                    onChange={(e) => changeUserRole(u, e.target.value)}
-                    className="rounded-full border border-ink/20 bg-surface px-3 py-1.5 text-xs font-bold capitalize outline-none transition-colors focus:border-accent disabled:opacity-50"
-                  >
-                    {ROLES.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                  {u.id !== user.id && (
-                    <>
-                      <button type="button" disabled={busyId === `u-${u.id}`} onClick={() => toggleUser(u)} className={btnCls}>
-                        {u.isActive ? "Block" : "Unblock"}
-                      </button>
-                      {confirmRemoveId === u.id ? (
-                        <span className="flex items-center gap-1.5">
-                          <button type="button" disabled={busyId === `del-${u.id}`} onClick={() => removeUser(u)} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
-                            Confirm remove
-                          </button>
-                          <button type="button" onClick={() => setConfirmRemoveId(null)} className={btnCls}>Keep</button>
-                        </span>
-                      ) : (
-                        <button type="button" onClick={() => setConfirmRemoveId(u.id)} className={dangerBtnCls}>
-                          Remove
-                        </button>
-                      )}
-                    </>
-                  )}
+              <div key={u.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                    <span className="truncate">{u.name}</span>
+                    {u.id === user.id && (
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-accent">You</span>
+                    )}
+                  </p>
+                  <p className="truncate text-xs font-semibold text-soft">{u.email}</p>
                 </div>
-              ))}
+                <span className={`text-xs font-bold ${u.isActive ? "text-green-600" : "text-red-500"}`}>{u.isActive ? "Active" : "Blocked"}</span>
+                <label className="sr-only" htmlFor={`role-${u.id}`}>Role for {u.name}</label>
+                <select
+                  id={`role-${u.id}`}
+                  value={u.role}
+                  disabled={busyId === `role-${u.id}` || u.id === user.id}
+                  onChange={(e) => changeUserRole(u, e.target.value)}
+                  className="rounded-full border border-ink/20 bg-surface px-3 py-1.5 text-xs font-bold capitalize outline-none transition-colors focus:border-accent disabled:opacity-50"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+                {u.id !== user.id && (
+                  <>
+                    <button type="button" disabled={busyId === `u-${u.id}`} onClick={() => toggleUser(u)} className={btnCls}>
+                      {u.isActive ? "Block" : "Unblock"}
+                    </button>
+                    {confirmRemoveId === u.id ? (
+                      <span className="flex items-center gap-1.5">
+                        <button type="button" disabled={busyId === `del-${u.id}`} onClick={() => removeUser(u)} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
+                          Confirm remove
+                        </button>
+                        <button type="button" onClick={() => setConfirmRemoveId(null)} className={btnCls}>Keep</button>
+                      </span>
+                    ) : (
+                      <button type="button" onClick={() => setConfirmRemoveId(u.id)} className={dangerBtnCls}>
+                        Remove
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            ))}
             {visibleUsers.length === 0 && (
               <p className="p-5 text-sm font-semibold text-soft">No users match your search.</p>
             )}
@@ -264,7 +398,7 @@ export default function AdminDashboard() {
         </Section>
 
         <Section title="Coupons">
-          <form onSubmit={createCoupon} className="grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-[130px_1fr_130px_110px_110px_110px_auto] sm:p-5">
+          <form onSubmit={createCoupon} className="grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-[120px_1fr_120px_100px_100px_100px_150px_110px_auto] sm:p-5">
             <input required className={inputCls} placeholder="CODE" value={couponForm.code} onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })} aria-label="Coupon code" />
             <input className={inputCls} placeholder="Title" value={couponForm.title} onChange={(e) => setCouponForm({ ...couponForm, title: e.target.value })} aria-label="Coupon title" />
             <select className={inputCls} value={couponForm.discountType} onChange={(e) => setCouponForm({ ...couponForm, discountType: e.target.value })} aria-label="Discount type">
@@ -274,38 +408,133 @@ export default function AdminDashboard() {
             <input required type="number" min="1" className={inputCls} placeholder="Value" value={couponForm.discountValue} onChange={(e) => setCouponForm({ ...couponForm, discountValue: e.target.value })} aria-label="Discount value" />
             <input type="number" min="0" className={inputCls} placeholder="Min ₹" value={couponForm.minOrder} onChange={(e) => setCouponForm({ ...couponForm, minOrder: e.target.value })} aria-label="Minimum order" />
             <input type="number" min="1" className={inputCls} placeholder="Max ₹" value={couponForm.maxDiscount} onChange={(e) => setCouponForm({ ...couponForm, maxDiscount: e.target.value })} aria-label="Max discount" />
-            <button type="submit" disabled={busyId === "coupon-new"} className="rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50">
+            <input type="date" className={inputCls} value={couponForm.expiresAt} onChange={(e) => setCouponForm({ ...couponForm, expiresAt: e.target.value })} aria-label="Expiry date" />
+            <input type="number" min="1" className={inputCls} placeholder="Usage limit" value={couponForm.usageLimit} onChange={(e) => setCouponForm({ ...couponForm, usageLimit: e.target.value })} aria-label="Usage limit" />
+            <button type="submit" disabled={busyId === "coupon-new"} className={submitBtnCls}>
               Add
             </button>
           </form>
           <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
+            {coupons.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No coupons yet.</p>}
             {coupons.map((c, i) => (
-              <div key={c.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
-                <span className="font-bold tracking-wide">{c.code}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
-                  {c.discountType === "percent" ? `${c.discountValue}% off` : `${formatINR(c.discountValue)} off`}
-                  {c.minOrder > 0 ? ` · min ${formatINR(c.minOrder)}` : ""} · used {c.usedCount}
-                </span>
-                <span className={`text-xs font-bold ${c.isActive ? "text-green-600" : "text-red-500"}`}>{c.isActive ? "Active" : "Off"}</span>
-                <button type="button" disabled={busyId === `c-${c.id}`} onClick={() => toggleCoupon(c)} className={btnCls}>
-                  {c.isActive ? "Deactivate" : "Activate"}
-                </button>
+              <div key={c.id} className={i > 0 ? "border-t border-ink/10" : ""}>
+                <div className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  <span className="font-bold tracking-wide">{c.code}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
+                    {c.title ? `${c.title} · ` : ""}
+                    {c.discountType === "percent" ? `${c.discountValue}% off` : `${formatINR(c.discountValue)} off`}
+                    {c.minOrder > 0 ? ` · min ${formatINR(c.minOrder)}` : ""}
+                    {c.maxDiscount ? ` · up to ${formatINR(c.maxDiscount)}` : ""}
+                    {" "}· used {c.usedCount}{c.usageLimit ? `/${c.usageLimit}` : ""}
+                    {c.expiresAt ? ` · expires ${formatDateTime(c.expiresAt)}` : ""}
+                  </span>
+                  <span className={`text-xs font-bold ${c.isActive ? "text-green-600" : "text-red-500"}`}>{c.isActive ? "Active" : "Off"}</span>
+                  <button type="button" disabled={busyId === `c-${c.id}`} onClick={() => toggleCoupon(c)} className={btnCls}>
+                    {c.isActive ? "Deactivate" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setEditingCouponId(editingCouponId === c.id ? null : c.id); startEditCoupon(c); }}
+                    className={btnCls}
+                  >
+                    Edit
+                  </button>
+                  {confirmDeleteCouponId === c.id ? (
+                    <span className="flex items-center gap-1.5">
+                      <button type="button" disabled={busyId === `cdel-${c.id}`} onClick={() => deleteCoupon(c)} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
+                        Confirm delete
+                      </button>
+                      <button type="button" onClick={() => setConfirmDeleteCouponId(null)} className={btnCls}>Keep</button>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmDeleteCouponId(c.id)} className={dangerBtnCls}>
+                      Delete
+                    </button>
+                  )}
+                </div>
+                {editingCouponId === c.id && couponEditForm && (
+                  <form
+                    onSubmit={(e) => { e.preventDefault(); saveCouponEdit(c); }}
+                    className="grid gap-2.5 border-t border-ink/10 bg-surface/60 px-5 py-4 sm:grid-cols-[1fr_120px_100px_100px_100px_150px_110px_auto_auto]"
+                  >
+                    <input className={inputCls} placeholder="Title" value={couponEditForm.title} onChange={(e) => setCouponEditForm({ ...couponEditForm, title: e.target.value })} aria-label={`Title for ${c.code}`} />
+                    <select className={inputCls} value={couponEditForm.discountType} onChange={(e) => setCouponEditForm({ ...couponEditForm, discountType: e.target.value })} aria-label="Discount type">
+                      <option value="percent">% off</option>
+                      <option value="flat">₹ off</option>
+                    </select>
+                    <input required type="number" min="1" className={inputCls} placeholder="Value" value={couponEditForm.discountValue} onChange={(e) => setCouponEditForm({ ...couponEditForm, discountValue: e.target.value })} aria-label="Discount value" />
+                    <input type="number" min="0" className={inputCls} placeholder="Min ₹" value={couponEditForm.minOrder} onChange={(e) => setCouponEditForm({ ...couponEditForm, minOrder: e.target.value })} aria-label="Minimum order" />
+                    <input type="number" min="1" className={inputCls} placeholder="Max ₹" value={couponEditForm.maxDiscount} onChange={(e) => setCouponEditForm({ ...couponEditForm, maxDiscount: e.target.value })} aria-label="Max discount" />
+                    <input type="date" className={inputCls} value={couponEditForm.expiresAt} onChange={(e) => setCouponEditForm({ ...couponEditForm, expiresAt: e.target.value })} aria-label="Expiry date" />
+                    <input type="number" min="1" className={inputCls} placeholder="Usage limit" value={couponEditForm.usageLimit} onChange={(e) => setCouponEditForm({ ...couponEditForm, usageLimit: e.target.value })} aria-label="Usage limit" />
+                    <button type="submit" disabled={busyId === `cedit-${c.id}`} className={submitBtnCls}>Save</button>
+                    <button type="button" onClick={() => { setEditingCouponId(null); setCouponEditForm(null); }} className={btnCls}>Cancel</button>
+                  </form>
+                )}
               </div>
             ))}
           </div>
         </Section>
 
-        <Section title="Recent orders">
-          <div className="overflow-hidden rounded-[18px] border border-ink/10 bg-card">
-            {orders.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No orders yet.</p>}
-            {orders.slice(0, 15).map((o, i) => (
-              <div key={o.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""}`}>
-                <span className="font-display font-semibold">{o.publicId}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
-                  {o.restaurantName} · {o.customerName || "Customer"}
-                </span>
-                <span className="text-sm font-bold">{formatINR(o.total)}</span>
-                <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{o.status}</span>
+        <Section title="Orders">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="order-status-filter">Filter orders by status</label>
+            <select
+              id="order-status-filter"
+              value={orderStatusFilter}
+              onChange={(e) => setOrderStatusFilter(e.target.value)}
+              className="rounded-full border border-ink/20 bg-surface px-4 py-2 text-xs font-bold outline-none transition-colors focus:border-accent"
+            >
+              <option value="all">All statuses</option>
+              {Object.entries(STATUS_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+            <span className="text-xs font-semibold text-soft">{visibleOrders.length} shown</span>
+          </div>
+          <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
+            {visibleOrders.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No orders match this filter.</p>}
+            {visibleOrders.map((o, i) => (
+              <div key={o.id} className={i > 0 ? "border-t border-ink/10" : ""}>
+                <div className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedOrderId(expandedOrderId === o.id ? null : o.id)}
+                    aria-expanded={expandedOrderId === o.id}
+                    className="font-display font-semibold hover:text-accent"
+                  >
+                    {o.publicId}
+                  </button>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-soft">
+                    {o.restaurantName} · {o.customerName || "Customer"} · {formatDateTime(o.createdAt)}
+                  </span>
+                  <span className="text-sm font-bold">{formatINR(o.total)}</span>
+                  <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{STATUS_LABEL[o.status] || o.status}</span>
+                  {ADMIN_CANCELLABLE.includes(o.status) && (
+                    <button type="button" disabled={busyId === `ocancel-${o.id}`} onClick={() => cancelOrder(o)} className={dangerBtnCls}>
+                      Cancel order
+                    </button>
+                  )}
+                </div>
+                {expandedOrderId === o.id && (
+                  <div className="border-t border-ink/10 bg-surface/60 px-5 py-4 text-sm">
+                    <p className="font-semibold text-soft">
+                      {o.items.map((it) => `${it.qty} × ${it.name}`).join(", ") || "No items"}
+                    </p>
+                    <dl className="mt-3 grid max-w-md gap-1 text-soft">
+                      <div className="flex justify-between"><dt>Customer</dt><dd className="font-bold text-ink">{o.customerName} · {o.customerPhone}</dd></div>
+                      <div className="flex justify-between gap-4"><dt>Address</dt><dd className="text-right font-bold text-ink">{o.address}, {o.city}</dd></div>
+                      <div className="flex justify-between"><dt>Payment</dt><dd className="font-bold text-ink">{PAYMENT_LABEL[o.paymentMethod] || o.paymentMethod} · {o.paymentStatus}</dd></div>
+                      <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-bold text-ink">{formatINR(o.subtotal)}</dd></div>
+                      {o.discount > 0 && <div className="flex justify-between"><dt>Coupon ({o.couponCode})</dt><dd className="font-bold text-ink">-{formatINR(o.discount)}</dd></div>}
+                      <div className="flex justify-between"><dt>GST (5%)</dt><dd className="font-bold text-ink">{formatINR(o.gst)}</dd></div>
+                      <div className="flex justify-between"><dt>Delivery</dt><dd className="font-bold text-ink">{o.delivery === 0 ? "Free" : formatINR(o.delivery)}</dd></div>
+                      <div className="flex justify-between"><dt>Thali deposit</dt><dd className="font-bold text-ink">{formatINR(o.deposit)}</dd></div>
+                      <div className="flex justify-between border-t border-ink/10 pt-1 font-extrabold text-ink"><dt>Total</dt><dd>{formatINR(o.total)}</dd></div>
+                    </dl>
+                    {o.riderName && <p className="mt-2 text-xs font-semibold text-soft">Rider: {o.riderName}</p>}
+                  </div>
+                )}
               </div>
             ))}
           </div>
