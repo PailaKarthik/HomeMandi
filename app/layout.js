@@ -48,7 +48,7 @@ export default async function RootLayout({ children }) {
               <Preloader />
               <TopOfferStrip offers={offers} />
               <Navbar stripOffset={hasStrip} />
-              <main className={hasStrip ? "pt-11 sm:pt-12" : undefined}>{children}</main>
+              <main>{children}</main>
               {/* clearance so the fixed mobile dock never covers page endings */}
               <div aria-hidden className="h-24 md:hidden" />
               <Footer />

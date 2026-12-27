@@ -24,6 +24,7 @@ export default function Navbar({ stripOffset = false }) {
   const { user } = useAuth();
   const pathname = usePathname() || "/";
   const [scrolled, setScrolled] = useState(false);
+  const [pastStrip, setPastStrip] = useState(false); // offers strip (32px) scrolled off?
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   // Instant logo behaviour: already home -> jump straight to top (no slow
@@ -37,7 +38,10 @@ export default function Navbar({ stripOffset = false }) {
   };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      setPastStrip(window.scrollY >= 32);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -48,7 +52,11 @@ export default function Navbar({ stripOffset = false }) {
     pathname.startsWith("/account") || pathname.startsWith("/login") || pathname.startsWith("/register");
 
   return (
-    <header className={`fixed inset-x-0 z-50 ${stripOffset ? "top-[44px] sm:top-12" : "top-3 sm:top-4"}`}>
+    <header
+      className={`fixed inset-x-0 z-50 transition-[top] duration-300 ${
+        stripOffset && !pastStrip ? "top-[44px] sm:top-12" : "top-3 sm:top-4"
+      }`}
+    >
       <div className="shell">
         <motion.div
           initial={{ y: -70, opacity: 0 }}

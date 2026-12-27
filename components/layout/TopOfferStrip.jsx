@@ -7,10 +7,12 @@ import { IconCheck, IconChevronLeft, IconChevronRight } from "@/components/ui/ic
 const AUTO_MS = 4000;
 
 /**
- * Slim offers strip pinned above the navbar (like the top promo bars in
- * food apps). Auto-rotates through live coupons with side prev/next
- * buttons; tapping the offer copies its code. Pauses on hover/touch,
- * when the tab is hidden, and under prefers-reduced-motion.
+ * Slim offers strip at the very top of the page (like the promo bars in
+ * food apps). NOT fixed — it scrolls away with the page; the navbar
+ * glides up to sit at the top once it has scrolled off. Auto-rotates
+ * through live coupons with side prev/next buttons; tapping the offer
+ * copies its code. Pauses on hover/touch, when the tab is hidden, and
+ * under prefers-reduced-motion.
  */
 export default function TopOfferStrip({ offers }) {
   const [index, setIndex] = useState(0);
@@ -54,7 +56,7 @@ export default function TopOfferStrip({ offers }) {
 
   return (
     <div
-      className="fixed inset-x-0 top-0 z-[60] flex h-8 items-center gap-1 bg-[#1d1206] px-2 text-[#fff0dc]/85 sm:px-3"
+      className="relative z-40 flex h-8 items-center gap-1 bg-[#1d1206] px-2 text-[#fff0dc]/85 sm:px-3"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
