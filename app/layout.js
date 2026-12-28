@@ -39,8 +39,11 @@ const themeScript = `(function(){try{var t=localStorage.getItem('hm-theme');docu
 export default async function RootLayout({ children }) {
   const offers = await fetchCoupons().catch(() => []);
   const hasStrip = offers.length > 0;
-  // Admins get the pure dashboard shell — no storefront footer/product chrome.
-  const isAdmin = (await cookies()).get("hm-user-role")?.value === "admin";
+  // Staff (admin/restaurant/delivery) get the pure dashboard shell —
+  // no offers strip, footer or other storefront chrome.
+  const rawRole = ((await cookies()).get("hm-user-role")?.value || "").trim().toLowerCase();
+  const isAdmin = rawRole === "admin";
+  const isStaff = isAdmin || rawRole === "restaurant" || rawRole === "delivery";
   return (
     <html lang="en" className={`dark ${outfit.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body>
@@ -49,12 +52,12 @@ export default async function RootLayout({ children }) {
           <CartProvider>
             <SmoothScroll>
               <NavProgress />
-              {!isAdmin && <TopOfferStrip offers={offers} />}
-              <Navbar stripOffset={hasStrip && !isAdmin} />
+              {!isStaff && <TopOfferStrip offers={offers} />}
+              <Navbar stripOffset={hasStrip && !isStaff} />
               <main>{children}</main>
               {/* clearance so the fixed mobile dock never covers page endings */}
               <div aria-hidden className="h-24 md:hidden" />
-              {!isAdmin && <Footer />}
+              {!isStaff && <Footer />}
             </SmoothScroll>
             {/* outside the scroll container so nothing can ever move it */}
             <MobileBottomNav />

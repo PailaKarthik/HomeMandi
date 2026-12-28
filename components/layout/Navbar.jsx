@@ -11,6 +11,13 @@ import HelpButton from "./HelpButton";
 import NotificationBell from "./NotificationBell";
 import NavbarSearch from "./NavbarSearch";
 import { IconBag, IconSearch, LogoMark } from "@/components/ui/icons";
+import { normalizeRole, roleHome } from "@/lib/domain/roles";
+
+const STAFF_DASHBOARD_LABEL = {
+  admin: "Admin dashboard",
+  restaurant: "Restaurant dashboard",
+  delivery: "Delivery dashboard",
+};
 
 const LINKS = [
   { href: "/mandis", label: "Mandis", match: (p) => p.startsWith("/mandis") },
@@ -68,6 +75,9 @@ export default function Navbar({ stripOffset = false }) {
     };
   }, []);
 
+  const role = normalizeRole(user?.role);
+  const isStaff = role === "admin" || role === "restaurant" || role === "delivery";
+  const staffHome = isStaff ? roleHome(role) : null;
   const isActive = (link) => link.match(pathname);
   const accountActive =
     pathname.startsWith("/account") || pathname.startsWith("/login") || pathname.startsWith("/register");
@@ -101,17 +111,15 @@ export default function Navbar({ stripOffset = false }) {
             </span>
           </Link>
 
-          {/* Admins see only their dashboard in the nav — no customer pages. */}
-          {user?.role === "admin" ? (
+          {/* Staff see only their own dashboard in the nav — no customer pages, search or cart. */}
+          {isStaff ? (
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
               <Link
-                href="/overview"
-                aria-current={pathname === "/overview" || pathname.startsWith("/admin") ? "page" : undefined}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  pathname === "/overview" || pathname.startsWith("/admin") ? "bg-accent/10 font-bold text-accent" : "text-ink/70 hover:bg-accent/5 hover:text-ink"
-                }`}
+                href={staffHome}
+                aria-current="page"
+                className="rounded-full bg-accent/10 px-4 py-2 text-sm font-bold text-accent"
               >
-                Admin dashboard
+                {STAFF_DASHBOARD_LABEL[role]}
               </Link>
             </nav>
           ) : (
@@ -136,14 +144,14 @@ export default function Navbar({ stripOffset = false }) {
           </nav>
           )}
 
-          {/* search — inline pill with live suggestions on md+ screens (customers only) */}
-          {user?.role !== "admin" && (
+          {/* search — inline pill with live suggestions on md+ screens (guests/customers only) */}
+          {!isStaff && (
             <NavbarSearch className="mx-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
           )}
 
           <div className="flex shrink-0 items-center gap-2.5">
             {/* search toggle — mobile/tablet */}
-            {user?.role !== "admin" && (
+            {!isStaff && (
               <button
                 type="button"
                 onClick={() => setMobileSearchOpen((v) => !v)}
@@ -157,8 +165,8 @@ export default function Navbar({ stripOffset = false }) {
             <ThemeToggle />
             <NotificationBell />
 
-            {/* Cart — the one highlighted action: solid accent pill (customers only) */}
-            {user?.role !== "admin" && (
+            {/* Cart — the one highlighted action: solid accent pill (guests/customers only) */}
+            {!isStaff && (
             <Link
               href="/checkout"
               aria-label={`Go to checkout, ${count} item${count === 1 ? "" : "s"} in cart`}
@@ -207,7 +215,7 @@ export default function Navbar({ stripOffset = false }) {
 
         {/* search row — mobile/tablet, expands under the pill */}
         <AnimatePresence>
-          {mobileSearchOpen && user?.role !== "admin" && (
+          {mobileSearchOpen && !isStaff && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}

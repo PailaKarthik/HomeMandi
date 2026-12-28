@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
-  const [users, restaurants, orders, revenue, topRestaurants, coupons, pendingApps] = await Promise.all([
+  const [users, restaurants, orders, revenue, topRestaurants, pendingApps, pendingDelivery, openComplaints] = await Promise.all([
     query("SELECT role, count(*)::int AS n FROM users GROUP BY role"),
     query("SELECT status, count(*)::int AS n FROM restaurants GROUP BY status"),
     query("SELECT status, count(*)::int AS n FROM orders GROUP BY status"),
@@ -29,13 +29,9 @@ export const GET = route(async (req) => {
         ORDER BY orders DESC, revenue DESC
         LIMIT 5`
     ),
-    query(
-      `SELECT count(*)::int AS total,
-              count(*) FILTER (WHERE is_active)::int AS active,
-              COALESCE(SUM(used_count),0)::int AS redemptions
-         FROM coupons`
-    ),
     query("SELECT count(*)::int AS n FROM partner_applications WHERE status = 'pending'"),
+    query("SELECT count(*)::int AS n FROM delivery_applications WHERE status = 'pending'"),
+    query("SELECT count(*)::int AS n FROM complaints WHERE status = 'open'"),
   ]);
   const byKey = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], r.n]));
   const rev = revenue.rows[0];
@@ -52,7 +48,8 @@ export const GET = route(async (req) => {
       totalOrders: rev.total_orders,
     },
     topRestaurants: topRestaurants.rows,
-    coupons: coupons.rows[0],
     pendingApplications: pendingApps.rows[0]?.n || 0,
+    pendingDeliveryApplications: pendingDelivery.rows[0]?.n || 0,
+    openComplaints: openComplaints.rows[0]?.n || 0,
   });
 });

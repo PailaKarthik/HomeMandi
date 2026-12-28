@@ -12,25 +12,26 @@ export default function RestaurantCard({ restaurant, compact = false }) {
   const freeDelivery = restaurant.delivery === "Free delivery";
 
   if (compact) {
+    // Mobile row: flat and clean — thin border only, NO shadow/lift effects.
     return (
       <Link
         href={`/restaurants/${restaurant.slug}`}
-        className="group flex h-[92px] overflow-hidden rounded-[18px] border border-ink/10 bg-card shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift sm:h-[108px]"
+        className="group flex h-[104px] items-stretch overflow-hidden rounded-[16px] border border-ink/10 bg-card active:border-accent/60 sm:h-[112px]"
       >
-        <span className="relative block w-[100px] shrink-0 overflow-hidden bg-surface sm:w-[124px]">
+        <span className="relative block w-[108px] shrink-0 overflow-hidden bg-surface sm:w-[128px]">
           <Image
             src={restaurant.image}
             alt={restaurant.name}
             fill
             sizes="140px"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+            className="object-cover"
           />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-neutral-900 shadow">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-neutral-900">
             <span className="text-amber-500">
               <IconStar />
             </span>
             {restaurant.rating.toFixed(1)}
+            <span className="font-semibold text-neutral-500">({restaurant.reviews.toLocaleString("en-IN")})</span>
           </span>
           {freeDelivery && (
             <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-onaccent">
@@ -38,14 +39,20 @@ export default function RestaurantCard({ restaurant, compact = false }) {
             </span>
           )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 sm:p-3.5">
-          <span className="truncate text-[15px] font-extrabold tracking-tight">{restaurant.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3.5 py-3 sm:px-4">
+          <span className="truncate text-[16px] font-extrabold tracking-tight">{restaurant.name}</span>
           <span className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-accent">{restaurant.cuisine}</span>
-          <span className="truncate text-[11px] font-semibold text-soft sm:text-xs">
-            {restaurant.area} · {restaurant.time} · Min ₹{restaurant.minOrder}
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-semibold text-soft sm:text-xs">
+            <span className="inline-flex items-center gap-1">
+              <IconPin width={12} height={12} className="text-accent" /> {restaurant.area}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <IconClock width={12} height={12} className="text-accent" /> {restaurant.time}
+            </span>
+            <span>Min ₹{restaurant.minOrder}</span>
           </span>
         </span>
-        <span className="grid w-8 shrink-0 place-items-center text-soft transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-accent">
+        <span className="grid w-7 shrink-0 place-items-center text-soft group-active:text-accent">
           <IconArrow width={16} height={16} />
         </span>
       </Link>

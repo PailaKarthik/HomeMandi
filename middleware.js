@@ -1,29 +1,32 @@
 import { NextResponse } from "next/server";
+import { normalizeRole, roleHome } from "@/lib/domain/roles";
 
 /**
- * Admins live in their dashboard: "/" redirects them to /overview
- * (their home), and every customer/product page redirects an admin
- * straight to /overview — no /dashboard detour. Old /dashboard/admin
- * links also land on /overview. UX routing only (role cookie synced
- * at login); the APIs still enforce the real JWT server-side.
+ * Staff live in their dashboards only:
+ * - admin "/" and every customer/product page -> /overview
+ * - restaurant owner customer pages -> /dashboard/restaurant
+ * - delivery rider customer pages -> /dashboard/delivery
+ * Old /dashboard/admin links also land on /overview.
+ * UX routing only (role cookie synced at login); the APIs still
+ * enforce the real JWT server-side.
  */
 const CUSTOMER_PAGE = /^\/(mandis|restaurants|offers|partner|checkout|orders)(\/|$)/;
+const STAFF = new Set(["admin", "restaurant", "delivery"]);
 
 export function middleware(req) {
-  const role = (req.cookies.get("hm-user-role")?.value || "").trim().toLowerCase();
-  if (role !== "admin") return NextResponse.next();
+  const role = normalizeRole(req.cookies.get("hm-user-role")?.value);
+  if (!role || !STAFF.has(role)) return NextResponse.next();
 
   const { pathname } = req.nextUrl;
-  const toHome = () => {
+  const to = (path) => {
     const url = req.nextUrl.clone();
-    url.pathname = "/overview";
+    url.pathname = path;
     url.search = "";
     return NextResponse.redirect(url);
   };
 
-  if (pathname.startsWith("/dashboard/admin")) return toHome();
-  if (pathname === "/") return toHome();
-  if (CUSTOMER_PAGE.test(pathname)) return toHome();
+  if (role === "admin" && pathname.startsWith("/dashboard/admin")) return to("/overview");
+  if (pathname === "/" || CUSTOMER_PAGE.test(pathname)) return to(roleHome(role));
   return NextResponse.next();
 }
 

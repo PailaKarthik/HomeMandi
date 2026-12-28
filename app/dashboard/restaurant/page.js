@@ -217,6 +217,20 @@ export default function RestaurantDashboard() {
               </p>
             )}
 
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Menu items", menu.length],
+                ["Active dishes", menu.filter((m) => m.isActive).length],
+                ["Orders", orders.length],
+                ["Needs action", orders.filter((o) => ["placed", "confirmed", "preparing", "ready"].includes(o.status)).length],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-[18px] border border-ink/10 bg-card p-4">
+                  <p className="text-2xl font-extrabold leading-none tracking-tight">{value}</p>
+                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-soft">{label}</p>
+                </div>
+              ))}
+            </div>
+
             <h2 className="mt-10 text-lg font-extrabold tracking-tight">Menu</h2>
             <form onSubmit={addItem} className="mt-4 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-[1fr_110px_130px_auto] sm:p-5">
               <input required className={inputCls} placeholder="Dish name" value={itemForm.name} onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} aria-label="Dish name" />

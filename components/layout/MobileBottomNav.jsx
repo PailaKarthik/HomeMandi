@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
-import { IconBag, IconHome, IconStore, IconUser, IconUtensils } from "@/components/ui/icons";
+import { IconBag, IconBike, IconHome, IconShield, IconStore, IconUser, IconUtensils } from "@/components/ui/icons";
+import { normalizeRole } from "@/lib/domain/roles";
 
 // Offers and Partner live in the profile (Account) section — not in this bar.
 const ITEMS = [
@@ -23,9 +24,9 @@ const ITEMS = [
  */
 const ADMIN_ITEMS = [
   { href: "/overview", label: "Overview", Icon: IconHome, match: (p) => p === "/overview" },
-  { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/restaurants") },
-  null, // partner requests sit in the middle, raised
-  { href: "/admin/orders", label: "Orders", Icon: IconBag, match: (p) => p.startsWith("/admin/orders") },
+  { href: "/admin/applications", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/applications") },
+  null, // delivery requests sit in the middle, raised
+  { href: "/admin/complaints", label: "Complaints", Icon: IconShield, match: (p) => p.startsWith("/admin/complaints") },
   { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") },
 ];
 
@@ -33,7 +34,10 @@ export default function MobileBottomNav() {
   const pathname = usePathname() || "/";
   const { count } = useCart();
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const role = normalizeRole(user?.role);
+  // Restaurant/delivery staff see only their dashboard — no customer dock.
+  if (role === "restaurant" || role === "delivery") return null;
+  const isAdmin = role === "admin";
   const items = isAdmin ? ADMIN_ITEMS : ITEMS;
 
   return (
@@ -50,12 +54,12 @@ export default function MobileBottomNav() {
             return isAdmin ? (
               <div key="admin-center" className="flex justify-center">
                 <Link
-                  href="/admin/applications"
-                  aria-label="Partner requests"
-                  aria-current={pathname.startsWith("/admin/applications") ? "page" : undefined}
+                  href="/admin/delivery-requests"
+                  aria-label="Delivery requests"
+                  aria-current={pathname.startsWith("/admin/delivery-requests") ? "page" : undefined}
                   className="relative -mt-8 grid h-14 w-14 place-items-center rounded-full border-4 border-canvas bg-accent text-onaccent shadow-glow transition-transform active:scale-90"
                 >
-                  <IconUtensils width={22} height={22} />
+                  <IconBike width={22} height={22} />
                 </Link>
               </div>
             ) : (

@@ -7,7 +7,7 @@ import { formatINR } from "@/lib/domain/format";
 import { ROLE_LABEL, ROLES } from "@/lib/domain/roles";
 import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
-import { IconArrow, IconBag, IconClock, IconStore, IconTag, IconUser, IconUtensils } from "@/components/ui/icons";
+import { IconBag, IconBike, IconClock, IconShield, IconUser, IconUtensils } from "@/components/ui/icons";
 import { AdminError } from "./ui";
 
 function KpiCard({ label, value, sub, Icon, href }) {
@@ -33,21 +33,11 @@ function KpiCard({ label, value, sub, Icon, href }) {
   );
 }
 
-const QUICK_ACTIONS = [
-  { href: "/admin/applications", label: "Review partner requests" },
-  { href: "/admin/restaurants", label: "Manage restaurants" },
-  { href: "/admin/users", label: "Users & roles" },
-  { href: "/admin/coupons", label: "Create a coupon" },
-  { href: "/admin/banners", label: "Home banners" },
-  { href: "/admin/orders", label: "All orders" },
-];
-
 export default function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState("");
 
-  // Single request: stats now includes the pending-applications count, so
-  // no separate applications list download is needed here.
+  // Single request: stats includes the pending-request/complaint counts.
   useEffect(() => {
     (async () => {
       try {
@@ -58,8 +48,6 @@ export default function AdminOverview() {
     })();
   }, []);
 
-  const pendingApps = stats?.pendingApplications || 0;
-
   if (!stats && !error) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -69,57 +57,42 @@ export default function AdminOverview() {
   }
 
   const rev = stats?.revenue || {};
-  const pendingRestaurants = stats?.restaurantsByStatus?.pending || 0;
+  const pendingApps = stats?.pendingApplications || 0;
+  const pendingDelivery = stats?.pendingDeliveryApplications || 0;
+  const openComplaints = stats?.openComplaints || 0;
   const orderBars = Object.keys(STATUS_LABEL)
     .map((s) => ({ label: STATUS_LABEL[s], value: stats?.ordersByStatus?.[s] || 0 }))
     .sort((a, b) => b.value - a.value);
   const maxOrders = Math.max(1, ...orderBars.map((b) => b.value));
+
+  const queuePill = (href, count, label) => (
+    <Link key={href} href={href} className="rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-onaccent shadow-glow transition-transform hover:scale-[1.03] active:scale-95">
+      {count} {label} waiting
+    </Link>
+  );
 
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Overview</h2>
       <AdminError error={error} />
 
-      {(pendingApps > 0 || pendingRestaurants > 0) && (
+      {(pendingApps > 0 || pendingDelivery > 0 || openComplaints > 0) && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {pendingApps > 0 && (
-            <Link href="/admin/applications" className="rounded-full bg-accent px-4 py-2 text-xs font-extrabold text-onaccent shadow-glow transition-transform hover:scale-[1.03] active:scale-95">
-              {pendingApps} partner application{pendingApps === 1 ? "" : "s"} waiting for review
-            </Link>
-          )}
-          {pendingRestaurants > 0 && (
-            <Link href="/admin/restaurants" className="rounded-full border border-accent/50 bg-accent/10 px-4 py-2 text-xs font-extrabold text-accent transition-colors hover:bg-accent hover:text-onaccent">
-              {pendingRestaurants} restaurant{pendingRestaurants === 1 ? "" : "s"} pending review
-            </Link>
-          )}
+          {pendingApps > 0 && queuePill("/admin/applications", pendingApps, "restaurant request" + (pendingApps === 1 ? "" : "s"))}
+          {pendingDelivery > 0 && queuePill("/admin/delivery-requests", pendingDelivery, "delivery request" + (pendingDelivery === 1 ? "" : "s"))}
+          {openComplaints > 0 && queuePill("/admin/complaints", openComplaints, "open complaint" + (openComplaints === 1 ? "" : "s"))}
         </div>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         <KpiCard label="Total revenue" value={stats ? formatINR(rev.gross) : "—"} sub="All time, excl. cancelled" />
+        <KpiCard label="Orders today" value={stats ? rev.ordersToday ?? 0 : "—"} Icon={IconBag} sub={`${rev.totalOrders ?? 0} orders all time`} href="/admin/orders" />
         <KpiCard label="Revenue today" value={stats ? formatINR(rev.today) : "—"} Icon={IconClock} />
-        <KpiCard label="Avg order value" value={stats ? formatINR(rev.avgOrderValue) : "—"} Icon={IconBag} sub={`${rev.totalOrders ?? 0} orders all time`} />
-        <KpiCard label="Orders today" value={stats ? rev.ordersToday ?? 0 : "—"} Icon={IconBag} href="/admin/orders" />
-        <KpiCard label="Partner applications" value={stats ? pendingApps : "—"} sub="Waiting for review" Icon={IconUtensils} href="/admin/applications" />
-        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} Icon={IconStore} href="/admin/restaurants" />
+        <KpiCard label="Restaurant requests" value={stats ? pendingApps : "—"} sub="Pending review" Icon={IconUtensils} href="/admin/applications" />
+        <KpiCard label="Delivery requests" value={stats ? pendingDelivery : "—"} sub="Pending review" Icon={IconBike} href="/admin/delivery-requests" />
+        <KpiCard label="Open complaints" value={stats ? openComplaints : "—"} sub="Need attention" Icon={IconShield} href="/admin/complaints" />
+        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} href="/admin/applications" />
         <KpiCard label="Total users" value={stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : "—"} Icon={IconUser} href="/admin/users" />
-        <KpiCard label="Coupon redemptions" value={stats ? stats.coupons?.redemptions ?? 0 : "—"} Icon={IconTag} sub={`${stats?.coupons?.active ?? 0} active coupons`} href="/admin/coupons" />
-      </div>
-
-      <h3 className="mt-8 text-base font-extrabold tracking-tight">Quick actions</h3>
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-        {QUICK_ACTIONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="group flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-card px-4 py-3.5 transition-colors hover:border-accent/50"
-          >
-            <span className="min-w-0 truncate text-sm font-extrabold">{a.label}</span>
-            <span className="shrink-0 text-soft transition-all group-hover:translate-x-0.5 group-hover:text-accent">
-              <IconArrow width={16} height={16} />
-            </span>
-          </Link>
-        ))}
       </div>
 
       <div className="mt-8 grid gap-4 xl:grid-cols-3">

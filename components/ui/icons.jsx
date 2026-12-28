@@ -15,6 +15,17 @@ function base(props) {
   };
 }
 
+export function IconBike(props) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M5.5 17.5 9 10h6l3.5 7.5M9 10l3 7.5M15 10l-1.7-4H11" />
+      <path d="M13.3 6H11l-1 4" />
+    </svg>
+  );
+}
+
 export function IconEye(props) {
   return (
     <svg {...base(props)}>

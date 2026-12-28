@@ -6,6 +6,7 @@ import { formatDateTime } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { AdminError, btnCls, dangerBtnCls, primaryBtnCls, useAdminList } from "./ui";
+import AdminRestaurants from "./AdminRestaurants";
 
 const STATUS_STYLE = {
   pending: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -45,7 +46,7 @@ export default function PartnerApplications() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight">Partner requests</h2>
+      <h2 className="text-2xl font-extrabold tracking-tight">Restaurant requests</h2>
       <AdminError error={error} />
 
       <div className="mt-4">
@@ -119,11 +120,15 @@ export default function PartnerApplications() {
             )}
             {a.status === "rejected" && (
               <p className="mt-4 border-t border-ink/10 pt-4 text-xs font-semibold text-soft">
-                The applicant can apply again from the Partner page.
+                The applicant can apply again from the account page.
               </p>
             )}
           </article>
         ))}
+      </div>
+
+      <div className="mt-10">
+        <AdminRestaurants />
       </div>
     </div>
   );

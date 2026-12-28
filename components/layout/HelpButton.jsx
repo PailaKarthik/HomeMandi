@@ -8,27 +8,39 @@ import { IconX } from "@/components/ui/icons";
 const SECTIONS = [
   {
     title: "Cancelling your order",
-    body: "You can cancel your order any time before the restaurant confirms it. Go to Your Orders to cancel. If you paid online, you will see a refund. Cash on delivery is paid only when your food reaches you.",
+    body: "Order cancellation is not available in the app yet. The Cancel button on the Orders page is shown as coming soon. If an order went wrong, use Report an issue from your account page and our team will look into it.",
   },
   {
-    title: "Delivery",
-    body: "Each restaurant shows its delivery time on the menu page. You can track your order live on the Orders page: confirmed, preparing, ready, picked up, and delivered. You will also get a notification for every update.",
+    title: "Delivery and order tracking",
+    body: "Each restaurant shows its delivery time on its page. On the Orders page you can follow every order step by step: placed, preparing, on the way, and delivered. You also get an in-app notification for every order update.",
   },
   {
     title: "Steel thali deposit",
-    body: "Every order has a ₹99 steel thali deposit (per restaurant). It is fully refundable. Return the thali in good condition to the delivery person on your next order or at pickup to get your deposit back.",
+    body: "Every order includes a ₹99 steel thali deposit, shown separately on your bill. The deposit is fully refundable. The app does not track thali returns yet — hand the thali back to the delivery partner with your order number handy.",
+  },
+  {
+    title: "Payments",
+    body: "Payments in Home Mandi are a demo right now. Any UPI id, card number, expiry and CVV entered at checkout is accepted and nothing is charged. Cash on delivery is also available and is paid only when your food reaches you.",
   },
   {
     title: "Coupons",
-    body: "Copy a coupon code from the Offers page and paste it at checkout. You can use one code per order. Each offer shows its rules (maximum discount and minimum order value).",
-  },
-  {
-    title: "Your account and cart",
-    body: "Your account, menus and orders are saved securely on the server. Your cart stays in this browser until you place the order. At checkout, prices are checked again against the live menu.",
+    body: "Copy a coupon code from the Offers page and paste it at checkout. You can use one code per order. Each offer shows its rules (minimum order value and maximum discount), and the server checks the code again when you place the order.",
   },
   {
     title: "Reviews",
-    body: "After your order is delivered, you can rate the restaurant (1 to 5 stars) and write a short review on its page. You can save only one review per restaurant, but you can edit or delete it any time.",
+    body: "After an order is delivered, you can rate the restaurant and also rate individual dishes you received (1 to 5 stars, with a short written review). You can save one review per restaurant and one per dish, and you can edit or delete your own reviews any time.",
+  },
+  {
+    title: "Your account and cart",
+    body: "Your account, saved addresses and orders are saved on the server. Your cart stays only in this browser until you place the order, so it clears when the browser storage is cleared. At checkout, prices are checked again against the live menu.",
+  },
+  {
+    title: "Become a restaurant or delivery partner",
+    body: "From your account page you can apply to register your restaurant or register for delivery. Our admin team reviews each request separately. If a restaurant request is approved, a live restaurant is created and your account gets the restaurant role. If a delivery request is approved, your account gets the delivery role.",
+  },
+  {
+    title: "Report an issue",
+    body: "Use Report an issue on your account page to tell us what went wrong — for example a wrong or late order. Our team sees it in the admin panel under User complaints and marks it resolved after checking.",
   },
 ];
 

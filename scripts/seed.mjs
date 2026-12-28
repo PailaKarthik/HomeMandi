@@ -28,7 +28,7 @@ const COUPON_RULES = {
   STUDENT15: { discount_type: "percent", discount_value: 15, min_order: 199, max_discount: null },
 };
 
-const ADMIN = { name: "Home Mandi Admin", email: "admin@homemandi.demo", password: "Admin@123", role: "admin", phone: "9000000001" };
+const ADMIN = { name: "Admin", email: "admin@homemandi.demo", password: "Admin@123", role: "admin", phone: "9000000001" };
 const CUSTOMER = { name: "Demo Customer", email: "customer@homemandi.demo", password: "Customer@123", role: "customer", phone: "9876543210" };
 const RIDERS = [
   { name: "Delivery Rider One", email: "rider@homemandi.demo", password: "Rider@123", role: "delivery", phone: "9000000002" },
@@ -254,6 +254,21 @@ async function main() {
           );
         }
       }
+
+      // Demo delivery-partner request + user complaint so the two new
+      // admin queues are alive out of the box.
+      await client.query(
+        `INSERT INTO delivery_applications (user_id, name, phone, city, vehicle, note, status)
+         VALUES ($1,'Ayesha R.','9000000041','Hyderabad','scooter','Available evenings and weekends in the west zone.','pending')
+         ON CONFLICT (user_id) DO NOTHING`,
+        [ayeshaId]
+      );
+      await client.query(
+        `INSERT INTO complaints (user_id, category, message, status)
+         SELECT $1,'delivery','Demo complaint: the rider reached 20 minutes late, though the food was hot.','open'
+          WHERE NOT EXISTS (SELECT 1 FROM complaints WHERE user_id = $1 AND category = 'delivery')`,
+        [mohammedId]
+      );
     }
 
     await client.query("COMMIT");
@@ -264,6 +279,7 @@ async function main() {
     console.log(`  owners    owner@homemandi.demo .. owner${RESTAURANTS.length}@homemandi.demo / Owner@123 (one per restaurant)`);
     console.log(`  restaurants ${RESTAURANTS.length} approved · menu items ${menuCount} · coupons ${OFFERS.length}`);
     console.log("  banners   3 live · demo order HM900001 delivered · demo kitchen + dish reviews (live ratings)");
+    console.log("  demo      1 pending delivery request (ayesha) · 1 open complaint (mohammed) — see admin panel");
     void MENU_POOL;
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});

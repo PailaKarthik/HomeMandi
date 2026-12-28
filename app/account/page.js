@@ -8,7 +8,8 @@ import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
 import BackButton from "@/components/ui/BackButton";
 import { HelpDialog } from "@/components/layout/HelpButton";
-import { IconArrow, IconBag, IconPin, IconStore } from "@/components/ui/icons";
+import ReportIssueDialog from "@/components/account/ReportIssueDialog";
+import { IconArrow, IconBag, IconBike, IconPin, IconShield, IconStore, IconUtensils } from "@/components/ui/icons";
 import { ROLE_LABEL, normalizeRole, roleHome } from "@/lib/domain/roles";
 
 function HelpIcon() {
@@ -44,6 +45,7 @@ export default function AccountPage() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     if (ready && !user) router.replace("/login?next=/account");
@@ -102,14 +104,16 @@ export default function AccountPage() {
           </dl>
         </div>
 
-        {/* menu: orders, addresses, partner, help */}
+        {/* menu: orders, addresses, registrations, report, help */}
         <nav aria-label="Account" className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-[20px] border border-ink/10 bg-card">
           {!isCustomer && (
             <MenuRow href={roleHome(user.role)} Icon={IconStore} label="Dashboard" />
           )}
           {isCustomer && <MenuRow href="/orders" Icon={IconBag} label="My orders" />}
           {isCustomer && <MenuRow href="/account/addresses" Icon={IconPin} label="Saved addresses" />}
-          <MenuRow href="/partner" Icon={IconStore} label="Partner" />
+          {isCustomer && <MenuRow href="/partner" Icon={IconUtensils} label="Register your restaurant" sub="Apply to sell on Home Mandi" />}
+          {isCustomer && <MenuRow href="/account/delivery" Icon={IconBike} label="Register for delivery" sub="Apply to become a delivery partner" />}
+          <MenuRow Icon={IconShield} label="Report an issue" sub="Tell us what went wrong" onClick={() => setReportOpen(true)} />
           <MenuRow Icon={HelpIcon} label="Help" onClick={() => setHelpOpen(true)} />
         </nav>
 
@@ -126,6 +130,7 @@ export default function AccountPage() {
       </motion.div>
 
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <ReportIssueDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     </section>
   );
 }
