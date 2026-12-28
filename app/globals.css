@@ -95,6 +95,62 @@
     display: none;
   }
 
+  /*
+   * Rating slider — the drag thumb is a small mandi plate icon
+   * (dome + plate, same mark as the logo) on a white circle.
+   * Track fill is painted from the --rating-fill % custom property
+   * set inline by RatingRangeFilter.
+   */
+  .rating-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      rgb(var(--accent)) 0%,
+      rgb(var(--accent)) var(--rating-fill, 0%),
+      rgb(var(--ink) / 0.12) var(--rating-fill, 0%),
+      rgb(var(--ink) / 0.12) 100%
+    );
+    outline-offset: 6px;
+    cursor: pointer;
+  }
+  .rating-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid rgb(var(--accent));
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M22 34a10 9 0 0 1 20 0Z' fill='%23d97706'/%3E%3Crect x='10' y='34' width='44' height='5' rx='2.5' fill='%23d97706'/%3E%3Cpath d='M18 39h28l-2 5a4 4 0 0 1-4 3H24a4 4 0 0 1-4-3Z' fill='%23d97706' fill-opacity='.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22px 22px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+    cursor: grab;
+  }
+  .rating-slider:active::-webkit-slider-thumb {
+    cursor: grabbing;
+  }
+  .rating-slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 2px solid rgb(var(--accent));
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M22 34a10 9 0 0 1 20 0Z' fill='%23d97706'/%3E%3Crect x='10' y='34' width='44' height='5' rx='2.5' fill='%23d97706'/%3E%3Cpath d='M18 39h28l-2 5a4 4 0 0 1-4 3H24a4 4 0 0 1-4-3Z' fill='%23d97706' fill-opacity='.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22px 22px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+    cursor: grab;
+  }
+  .rating-slider::-moz-range-track {
+    background: transparent;
+  }
+
   /* Steam wisps for the mandi-pot loader / thali motifs */
   .steam-line {
     display: block;
