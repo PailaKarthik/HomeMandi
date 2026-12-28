@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
@@ -9,6 +9,7 @@ import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { useRoleGuard } from "@/components/ui/RoleGuard";
+import SectionTabs from "@/components/dashboard/SectionTabs";
 
 const primaryBtnCls =
   "rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
@@ -17,8 +18,8 @@ const btnCls =
 
 function StatCard({ label, value, sub }) {
   return (
-    <div className="rounded-[18px] border border-ink/10 bg-card p-4">
-      <p className="truncate text-2xl font-extrabold leading-none tracking-tight">{value}</p>
+    <div className="rounded-[18px] border border-ink/10 bg-card p-3.5 sm:p-4">
+      <p className="truncate text-xl font-extrabold leading-none tracking-tight sm:text-2xl">{value}</p>
       <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-soft">{label}</p>
       {sub && <p className="mt-1 text-[11px] font-semibold text-soft">{sub}</p>}
     </div>
@@ -27,7 +28,7 @@ function StatCard({ label, value, sub }) {
 
 function OrderCard({ order, actions }) {
   return (
-    <article className="rounded-[18px] border border-ink/10 bg-card p-5">
+    <article className="rounded-[18px] border border-ink/10 bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-display font-semibold">{order.publicId}</span>
         <span className="text-xs font-semibold text-soft">{formatDateTime(order.createdAt)}</span>
@@ -67,6 +68,8 @@ export default function DeliveryDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [section, setSection] = useState("available"); // available | active | history
+  const sectionTouched = useRef(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -96,6 +99,15 @@ export default function DeliveryDashboard() {
   useEffect(() => {
     if (user?.role === "delivery") load();
   }, [user, load]);
+
+  // Until the rider picks a section manually, open on Active when they
+  // already have a delivery underway (also right after accepting one).
+  useEffect(() => {
+    if (loading || sectionTouched.current) return;
+    if (mine.some((o) => o.assignmentStatus === "assigned" || o.assignmentStatus === "picked_up")) {
+      setSection("active");
+    }
+  }, [loading, mine]);
 
   const act = async (key, fn) => {
     setBusyId(key);
@@ -155,7 +167,23 @@ export default function DeliveryDashboard() {
           <StatCard label="Delivered total" value={stats ? stats.delivered : "—"} sub={stats && stats.avgDeliveryMins ? `Avg ${stats.avgDeliveryMins} min per delivery` : stats ? `${formatINR(stats.deliveredValue)} order value delivered` : undefined} />
         </div>
 
-        <h2 className="mt-10 text-lg font-extrabold tracking-tight">Available pickups</h2>
+        <SectionTabs
+          ariaLabel="Delivery dashboard sections"
+          value={section}
+          onChange={(id) => { sectionTouched.current = true; setSection(id); }}
+          tabs={[
+            { id: "available", label: "Available", count: stats ? stats.available : available.length },
+            { id: "active", label: "Active", count: stats ? stats.active : active.length },
+            { id: "history", label: "History", count: history.length },
+          ]}
+        />
+
+        {section === "available" && (
+          <>
+        <div className="mt-2">
+          <h2 className="text-lg font-extrabold tracking-tight">Available pickups</h2>
+          <p className="text-xs font-semibold text-soft">Ready orders waiting for a rider</p>
+        </div>
         <div className="mt-4 space-y-3">
           {available.length === 0 && (
             <p className="rounded-[18px] border border-dashed border-ink/20 bg-card p-6 text-sm font-semibold text-soft">
@@ -179,12 +207,19 @@ export default function DeliveryDashboard() {
             />
           ))}
         </div>
+          </>
+        )}
 
-        <h2 className="mt-10 text-lg font-extrabold tracking-tight">My active deliveries</h2>
+        {section === "active" && (
+          <>
+        <div className="mt-2">
+          <h2 className="text-lg font-extrabold tracking-tight">My active deliveries</h2>
+          <p className="text-xs font-semibold text-soft">Assigned to you right now</p>
+        </div>
         <div className="mt-4 space-y-3">
           {active.length === 0 && (
             <p className="rounded-[18px] border border-dashed border-ink/20 bg-card p-6 text-sm font-semibold text-soft">
-              No active delivery. Accept one above to get moving.
+              No active delivery. Accept one from Available pickups to get moving.
             </p>
           )}
           {active.map((o) => (
@@ -215,8 +250,15 @@ export default function DeliveryDashboard() {
             />
           ))}
         </div>
+          </>
+        )}
 
-        <h2 className="mt-10 text-lg font-extrabold tracking-tight">History</h2>
+        {section === "history" && (
+          <>
+        <div className="mt-2">
+          <h2 className="text-lg font-extrabold tracking-tight">History</h2>
+          <p className="text-xs font-semibold text-soft">Your completed and cancelled deliveries</p>
+        </div>
         <div className="mt-4 space-y-3">
           {history.length === 0 && (
             <p className="rounded-[18px] border border-dashed border-ink/20 bg-card p-6 text-sm font-semibold text-soft">
@@ -227,6 +269,8 @@ export default function DeliveryDashboard() {
             <OrderCard key={o.id} order={o} />
           ))}
         </div>
+          </>
+        )}
       </div>
     </section>
   );

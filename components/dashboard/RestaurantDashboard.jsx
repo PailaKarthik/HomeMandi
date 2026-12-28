@@ -11,6 +11,7 @@ import PlateLoader from "@/components/ui/PlateLoader";
 import { useRoleGuard } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import FilterSelect from "@/components/ui/FilterSelect";
+import SectionTabs from "@/components/dashboard/SectionTabs";
 import { IconStar } from "@/components/ui/icons";
 
 const inputCls =
@@ -42,8 +43,8 @@ const ORDER_FILTERS = [
 
 function StatCard({ label, value, sub }) {
   return (
-    <div className="rounded-[18px] border border-ink/10 bg-card p-4">
-      <p className="truncate text-2xl font-extrabold leading-none tracking-tight">{value}</p>
+    <div className="rounded-[18px] border border-ink/10 bg-card p-3.5 sm:p-4">
+      <p className="truncate text-xl font-extrabold leading-none tracking-tight sm:text-2xl">{value}</p>
       <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-soft">{label}</p>
       {sub && <p className="mt-1 text-[11px] font-semibold text-soft">{sub}</p>}
     </div>
@@ -81,6 +82,7 @@ export default function RestaurantDashboard() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [orderFilter, setOrderFilter] = useState("all");
+  const [section, setSection] = useState("overview"); // overview | orders | menu
   const [applyForm, setApplyForm] = useState({ name: "", city: "Hyderabad", area: "", cuisine: "", tagline: "", minOrder: "199" });
   const [applyImage, setApplyImage] = useState("");
   const [itemForm, setItemForm] = useState({ name: "", description: "", price: "", tag: "Main", veg: false, serves: "Serves 1", time: "30 min" });
@@ -294,7 +296,20 @@ export default function RestaurantDashboard() {
               </p>
             )}
 
-            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <SectionTabs
+              ariaLabel="Restaurant dashboard sections"
+              value={section}
+              onChange={setSection}
+              tabs={[
+                { id: "overview", label: "Overview" },
+                { id: "orders", label: "Orders", count: stats ? stats.needsAction : orders.filter((o) => ["placed", "confirmed", "preparing", "ready"].includes(o.status)).length },
+                { id: "menu", label: "Menu", count: menu.filter((m) => m.isActive).length },
+              ]}
+            />
+
+            {section === "overview" && (
+              <>
+            <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatCard label="Total revenue" value={stats ? formatINR(stats.revenue) : "—"} sub={stats ? `${formatINR(stats.revenueToday)} today` : undefined} />
               <StatCard label="Orders today" value={stats ? stats.ordersToday : "—"} sub={stats ? `${stats.totalOrders} all time` : undefined} />
               <StatCard label="Needs action" value={stats ? stats.needsAction : "—"} sub="Placed to ready" />
@@ -312,8 +327,36 @@ export default function RestaurantDashboard() {
               </p>
             )}
 
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <h2 className="flex-1 text-lg font-extrabold tracking-tight">Orders</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => { setOrderFilter("action"); setSection("orders"); }}
+                className="rounded-[18px] border border-ink/10 bg-card p-5 text-left transition-colors hover:border-accent/50"
+              >
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-soft">Orders needing action</p>
+                <p className="mt-1.5 text-2xl font-extrabold leading-none tracking-tight">{stats ? stats.needsAction : "—"}</p>
+                <p className="mt-1.5 text-xs font-bold text-accent">Open Orders section →</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection("menu")}
+                className="rounded-[18px] border border-ink/10 bg-card p-5 text-left transition-colors hover:border-accent/50"
+              >
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-soft">Menu</p>
+                <p className="mt-1.5 text-2xl font-extrabold leading-none tracking-tight">{menu.filter((m) => m.isActive).length} active</p>
+                <p className="mt-1.5 text-xs font-bold text-accent">Open Menu section →</p>
+              </button>
+            </div>
+              </>
+            )}
+
+            {section === "orders" && (
+              <>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold tracking-tight">Orders</h2>
+                <p className="text-xs font-semibold text-soft">{visibleOrders.length} shown · {orders.length} total</p>
+              </div>
               <FilterSelect label="Show" value={orderFilter} defaultValue="all" onChange={setOrderFilter} options={ORDER_FILTERS} />
             </div>
             <div className="mt-4 space-y-3">
@@ -325,7 +368,7 @@ export default function RestaurantDashboard() {
                 </p>
               )}
               {visibleOrders.map((o) => (
-                <article key={o.id} className="rounded-[18px] border border-ink/10 bg-card p-5">
+                <article key={o.id} className="rounded-[18px] border border-ink/10 bg-card p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-display font-semibold">{o.publicId}</span>
                     <span className="text-xs font-semibold text-soft">{formatDateTime(o.createdAt)}</span>
@@ -358,10 +401,17 @@ export default function RestaurantDashboard() {
                 </article>
               ))}
             </div>
+              </>
+            )}
 
-            <h2 className="mt-10 text-lg font-extrabold tracking-tight">Menu</h2>
+            {section === "menu" && (
+              <>
+            <div className="mt-2">
+              <h2 className="text-lg font-extrabold tracking-tight">Menu</h2>
+              <p className="text-xs font-semibold text-soft">{menu.filter((m) => m.isActive).length} active · {menu.length} total dishes</p>
+            </div>
             <form onSubmit={addItem} className="mt-4 grid gap-2.5 rounded-[18px] border border-ink/10 bg-card p-4 sm:grid-cols-[1fr_110px_130px_auto] sm:p-5">
-              <input required className={inputCls} placeholder="Dish name" value={itemForm.name} onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} aria-label="Dish name" />
+              <input required className={`${inputCls} col-span-2 sm:col-span-1`} placeholder="Dish name" value={itemForm.name} onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} aria-label="Dish name" />
               <input required type="number" min="0" className={inputCls} placeholder="Price ₹" value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })} aria-label="Price" />
               <select className={inputCls} value={itemForm.tag} onChange={(e) => setItemForm({ ...itemForm, tag: e.target.value })} aria-label="Category">
                 <option>Starter</option>
@@ -392,7 +442,7 @@ export default function RestaurantDashboard() {
             <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
               {menu.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No dishes yet — add your first one above.</p>}
               {menu.map((item, i) => (
-                <div key={item.id} className={`flex flex-wrap items-center gap-3 px-5 py-3.5 ${i > 0 ? "border-t border-ink/10" : ""} ${!item.isActive ? "opacity-60" : ""}`}>
+                <div key={item.id} className={`flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5 ${i > 0 ? "border-t border-ink/10" : ""} ${!item.isActive ? "opacity-60" : ""}`}>
                   {item.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.image} alt="" className="h-10 w-14 shrink-0 rounded-lg border border-ink/10 object-cover" />
@@ -421,6 +471,8 @@ export default function RestaurantDashboard() {
                 </div>
               ))}
             </div>
+              </>
+            )}
           </>
         ) : null}
       </div>
