@@ -21,15 +21,67 @@ const createSchema = z.object({
 });
 
 function shape(row) {
-  return { ...mapRestaurant(row), ownerEmail: row.owner_email || "", ownerName: row.owner_name || "" };
+  return {
+    ...mapRestaurant(row),
+    ownerEmail: row.owner_email || "",
+    ownerName: row.owner_name || "",
+    ownerPhone: row.owner_phone || "",
+    createdAt: row.created_at || null,
+    analytics: {
+      orders: Number(row.order_count || 0),
+      ordersToday: Number(row.orders_today || 0),
+      revenue: Number(row.revenue || 0),
+      revenueToday: Number(row.revenue_today || 0),
+      delivered: Number(row.delivered_count || 0),
+      cancelled: Number(row.cancelled_count || 0),
+      menuItems: Number(row.menu_count || 0),
+      activeMenuItems: Number(row.active_menu_count || 0),
+      itemsSold: Number(row.items_sold || 0),
+    },
+  };
 }
 
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
   const { rows } = await query(
-    `SELECT r.*, u.email AS owner_email, u.name AS owner_name
-       FROM restaurants r LEFT JOIN users u ON u.id = r.owner_id
-      ORDER BY r.created_at DESC`
+    `SELECT r.*, u.email AS owner_email, u.name AS owner_name, u.phone AS owner_phone,
+            ra.review_avg, ra.review_count,
+            COALESCE(oa.orders, 0)::int AS order_count,
+            COALESCE(oa.orders_today, 0)::int AS orders_today,
+            COALESCE(oa.revenue, 0)::int AS revenue,
+            COALESCE(oa.revenue_today, 0)::int AS revenue_today,
+            COALESCE(oa.delivered, 0)::int AS delivered_count,
+            COALESCE(oa.cancelled, 0)::int AS cancelled_count,
+            COALESCE(ma.menu_count, 0)::int AS menu_count,
+            COALESCE(ma.active_count, 0)::int AS active_menu_count,
+            COALESCE(ia.items_sold, 0)::int AS items_sold
+       FROM restaurants r
+       LEFT JOIN users u ON u.id = r.owner_id
+       LEFT JOIN (
+         SELECT restaurant_id, avg(rating)::float AS review_avg, count(*)::int AS review_count
+           FROM reviews GROUP BY restaurant_id
+       ) ra ON ra.restaurant_id = r.id
+       LEFT JOIN (
+         SELECT restaurant_id,
+                count(*)::int AS orders,
+                count(*) FILTER (WHERE created_at >= date_trunc('day', now()))::int AS orders_today,
+                COALESCE(SUM(total) FILTER (WHERE status <> 'cancelled'), 0)::int AS revenue,
+                COALESCE(SUM(total) FILTER (WHERE status <> 'cancelled' AND created_at >= date_trunc('day', now())), 0)::int AS revenue_today,
+                count(*) FILTER (WHERE status = 'delivered')::int AS delivered,
+                count(*) FILTER (WHERE status = 'cancelled')::int AS cancelled
+           FROM orders GROUP BY restaurant_id
+       ) oa ON oa.restaurant_id = r.id
+       LEFT JOIN (
+         SELECT restaurant_id, count(*)::int AS menu_count,
+                count(*) FILTER (WHERE is_active)::int AS active_count
+           FROM menu_items GROUP BY restaurant_id
+       ) ma ON ma.restaurant_id = r.id
+       LEFT JOIN (
+         SELECT o.restaurant_id, COALESCE(SUM(oi.qty), 0)::int AS items_sold
+           FROM order_items oi JOIN orders o ON o.id = oi.order_id
+          WHERE o.status <> 'cancelled' GROUP BY o.restaurant_id
+       ) ia ON ia.restaurant_id = r.id
+      ORDER BY COALESCE(oa.orders, 0) DESC, r.created_at DESC`
   );
   return ok({ restaurants: rows.map(shape) });
 });

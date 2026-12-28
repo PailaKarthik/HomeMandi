@@ -21,6 +21,9 @@ async function uniqueSlug(client, name) {
 export const POST = route(async (req, { params }) => {
   const admin = await requireRole(req, ["admin"]);
   const { id } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw new ApiError(404, "Application not found.");
+  }
   const body = schema.parse(await readJson(req));
 
   const result = await withTransaction(async (client) => {
@@ -38,13 +41,18 @@ export const POST = route(async (req, { params }) => {
     }
 
     // Approve → create the restaurant, owned by the applicant, live right away.
+    // Uses the details from the application form (photo, timing, min order).
     const slug = await uniqueSlug(client, app.restaurant_name);
     const { rows: created } = await client.query(
       `INSERT INTO restaurants
-         (owner_id, slug, name, city, area, cuisine, tagline, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'approved')
+         (owner_id, slug, name, city, area, cuisine, time_text, min_order, image, tagline, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'approved')
        RETURNING id, slug`,
-      [app.user_id, slug, app.restaurant_name, app.city, app.area, app.cuisine, app.message]
+      [
+        app.user_id, slug, app.restaurant_name, app.city, app.area, app.cuisine,
+        app.delivery_time || "30–40 min", app.min_order ?? 199,
+        app.image || "/images/placeholder-food.webp", app.message,
+      ]
     );
     await client.query(
       "UPDATE partner_applications SET status = 'approved', restaurant_id = $2, decided_at = now() WHERE id = $1",

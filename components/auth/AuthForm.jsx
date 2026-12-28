@@ -65,7 +65,13 @@ export default function AuthForm({ mode }) {
       const signedInUser = isRegister
         ? await register({ name: name.trim(), email: email.trim(), password, phone: phone.trim() })
         : await login({ email: email.trim(), password });
-      router.push(next ?? roleHome(signedInUser.role));
+      // Staff always land on their own dashboard after login/relogin —
+      // never on a customer page carried in `next`. A hard navigation is
+      // used so the server layout re-renders with the staff cookie (no
+      // offers strip/footer/customer chrome carried over from login).
+      const isStaff = ["admin", "restaurant", "delivery"].includes(signedInUser.role);
+      if (isStaff) window.location.replace(roleHome(signedInUser.role));
+      else router.push(next ?? roleHome(signedInUser.role));
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {

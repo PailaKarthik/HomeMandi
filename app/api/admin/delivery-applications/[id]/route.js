@@ -14,6 +14,9 @@ const schema = z.object({ action: z.enum(["approve", "reject"]) });
 export const POST = route(async (req, { params }) => {
   const admin = await requireRole(req, ["admin"]);
   const { id } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw new ApiError(404, "Delivery application not found.");
+  }
   const body = schema.parse(await readJson(req));
 
   const result = await withTransaction(async (client) => {

@@ -258,8 +258,14 @@ async function main() {
       // Demo delivery-partner request + user complaint so the two new
       // admin queues are alive out of the box.
       await client.query(
-        `INSERT INTO delivery_applications (user_id, name, phone, city, vehicle, note, status)
-         VALUES ($1,'Ayesha R.','9000000041','Hyderabad','scooter','Available evenings and weekends in the west zone.','pending')
+        `INSERT INTO delivery_applications
+           (user_id, name, email, phone, city, vehicle, note, status,
+            address, pincode, areas, licence_number, vehicle_number, availability,
+            emergency_name, emergency_phone, experience)
+         VALUES ($1,'Ayesha R.','ayesha@homemandi.demo','9000000041','Hyderabad','scooter','Available evenings and weekends in the west zone.','pending',
+                 '12-3/4, Road No. 12, Banjara Hills','500034','Banjara Hills, Jubilee Hills, Film Nagar',
+                 'TS0120250012345','TS09 AB 4321','Weekdays 5 PM – 10 PM, weekends full day',
+                 'Imran R.','9000000042','6 months delivering food in Hyderabad')
          ON CONFLICT (user_id) DO NOTHING`,
         [ayeshaId]
       );

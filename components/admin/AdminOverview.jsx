@@ -91,7 +91,7 @@ export default function AdminOverview() {
         <KpiCard label="Restaurant requests" value={stats ? pendingApps : "—"} sub="Pending review" Icon={IconUtensils} href="/admin/applications" />
         <KpiCard label="Delivery requests" value={stats ? pendingDelivery : "—"} sub="Pending review" Icon={IconBike} href="/admin/delivery-requests" />
         <KpiCard label="Open complaints" value={stats ? openComplaints : "—"} sub="Need attention" Icon={IconShield} href="/admin/complaints" />
-        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} href="/admin/applications" />
+        <KpiCard label="Restaurants live" value={stats ? stats.restaurantsByStatus?.approved || 0 : "—"} href="/admin/restaurants" />
         <KpiCard label="Total users" value={stats ? Object.values(stats.usersByRole || {}).reduce((a, b) => a + b, 0) : "—"} Icon={IconUser} href="/admin/users" />
       </div>
 

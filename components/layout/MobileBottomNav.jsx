@@ -24,7 +24,7 @@ const ITEMS = [
  */
 const ADMIN_ITEMS = [
   { href: "/overview", label: "Overview", Icon: IconHome, match: (p) => p === "/overview" },
-  { href: "/admin/applications", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/applications") },
+  { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/admin/restaurants") },
   null, // delivery requests sit in the middle, raised
   { href: "/admin/complaints", label: "Complaints", Icon: IconShield, match: (p) => p.startsWith("/admin/complaints") },
   { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") },
@@ -35,8 +35,45 @@ export default function MobileBottomNav() {
   const { count } = useCart();
   const { user } = useAuth();
   const role = normalizeRole(user?.role);
-  // Restaurant/delivery staff see only their dashboard — no customer dock.
-  if (role === "restaurant" || role === "delivery") return null;
+  // Restaurant/delivery staff: a minimal dock with only their dashboard
+  // ("/" is their home) and Account (profile / log out) — no customer tabs.
+  if (role === "restaurant" || role === "delivery") {
+    const staffItems = [
+      { href: "/", label: "Dashboard", Icon: IconHome, match: (p) => p === "/" || p.startsWith("/dashboard") },
+      { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") },
+    ];
+    return (
+      <div
+        className="fixed inset-x-3 bottom-3 z-40 md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <nav
+          aria-label="Staff quick actions"
+          className="grid grid-cols-2 items-end rounded-[28px] border border-ink/10 bg-surface px-2 pb-2 pt-2 shadow-lift"
+        >
+          {staffItems.map((item) => {
+            const active = item.match(pathname);
+            const { Icon } = item;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold transition-colors ${
+                  active ? "text-accent" : "text-soft hover:text-ink"
+                }`}
+              >
+                <span className={`grid place-items-center rounded-full px-3 py-1 ${active ? "bg-accent/15" : ""}`}>
+                  <Icon width={20} height={20} />
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    );
+  }
   const isAdmin = role === "admin";
   const items = isAdmin ? ADMIN_ITEMS : ITEMS;
 

@@ -8,6 +8,9 @@ import { IconArrow } from "@/components/ui/icons";
 import { fetchRestaurants, fetchAllDishes, fetchBanners } from "@/lib/server/catalog";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import RestaurantDashboard from "@/components/dashboard/RestaurantDashboard";
+import DeliveryDashboard from "@/components/dashboard/DeliveryDashboard";
+import { normalizeRole } from "@/lib/domain/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -55,10 +58,12 @@ function SectionRow({ title, href, label = "View all" }) {
  * Every rail is horizontally scrollable; empty sections hide themselves.
  */
 export default async function HomePage() {
-  // Admins: "/" sends them to their dashboard at /overview.
-  if ((await cookies()).get("hm-user-role")?.value === "admin") {
-    redirect("/overview");
-  }
+  // Staff homes: admins go to /overview; restaurant owners and riders
+  // get their dashboard rendered right here at "/" (their main home).
+  const role = normalizeRole((await cookies()).get("hm-user-role")?.value);
+  if (role === "admin") redirect("/overview");
+  if (role === "restaurant") return <RestaurantDashboard />;
+  if (role === "delivery") return <DeliveryDashboard />;
 
   const [restaurants, dishes, banners] = await Promise.all([
     fetchRestaurants(),

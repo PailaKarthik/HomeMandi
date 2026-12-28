@@ -11,6 +11,7 @@ const NAV = [
   { href: "/overview", label: "Overview", Icon: IconHome },
   { href: "/admin/applications", label: "Restaurant requests", Icon: IconUtensils, badgeKey: "applications" },
   { href: "/admin/delivery-requests", label: "Delivery requests", Icon: IconBike, badgeKey: "deliveryApplications" },
+  { href: "/admin/restaurants", label: "Restaurants", Icon: IconStore },
   { href: "/admin/complaints", label: "User complaints", Icon: IconShield, badgeKey: "complaints" },
   { href: "/admin/users", label: "Users & roles", Icon: IconUser },
   { href: "/admin/coupons", label: "Coupons", Icon: IconTag },

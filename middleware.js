@@ -3,9 +3,9 @@ import { normalizeRole, roleHome } from "@/lib/domain/roles";
 
 /**
  * Staff live in their dashboards only:
- * - admin "/" and every customer/product page -> /overview
- * - restaurant owner customer pages -> /dashboard/restaurant
- * - delivery rider customer pages -> /dashboard/delivery
+ * - admin: "/" and every customer/product page -> /overview
+ * - restaurant owner / delivery rider: "/" IS their dashboard (the root
+ *   page renders it), every customer/product page -> "/"
  * Old /dashboard/admin links also land on /overview.
  * UX routing only (role cookie synced at login); the APIs still
  * enforce the real JWT server-side.
@@ -26,7 +26,10 @@ export function middleware(req) {
   };
 
   if (role === "admin" && pathname.startsWith("/dashboard/admin")) return to("/overview");
-  if (pathname === "/" || CUSTOMER_PAGE.test(pathname)) return to(roleHome(role));
+  // Admins never see the customer home; restaurant/delivery DO (it is
+  // their dashboard), so only the admin role bounces off "/".
+  if (pathname === "/" && role === "admin") return to("/overview");
+  if (CUSTOMER_PAGE.test(pathname)) return to(roleHome(role));
   return NextResponse.next();
 }
 

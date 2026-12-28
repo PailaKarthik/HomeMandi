@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { apiFetch } from "@/lib/client/api-client";
+import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import { IconArrow } from "@/components/ui/icons";
 import { AdminError, btnCls, primaryBtnCls, useAdminList } from "./ui";
 
 /**
@@ -32,9 +35,13 @@ export default function AdminRestaurants() {
               <p className="truncate font-bold">{r.name}</p>
               <p className="truncate text-xs font-semibold text-soft">
                 {r.city} · {r.ownerEmail ? `owner ${r.ownerEmail}` : "no owner linked"}
+                {" · "}{r.analytics?.orders ?? 0} orders · {formatINR(r.analytics?.revenue ?? 0)} revenue
               </p>
             </div>
             <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-accent">{r.status}</span>
+            <Link href={`/admin/restaurants/${r.id}`} className="inline-flex items-center gap-1 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
+              Details <IconArrow width={12} height={12} />
+            </Link>
             <div className="flex gap-1.5">
               {r.status !== "approved" && (
                 <button type="button" disabled={busyId === `r-${r.id}`} onClick={() => setStatus(r.id, "approved")} className={primaryBtnCls}>Approve</button>

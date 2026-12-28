@@ -14,6 +14,16 @@ const STATUS_STYLE = {
   rejected: "bg-red-500/10 text-red-600 dark:text-red-400",
 };
 
+function Row({ label, children }) {
+  if (children === null || children === undefined || children === "") return null;
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-soft">{label}</dt>
+      <dd className="text-right font-bold">{children}</dd>
+    </div>
+  );
+}
+
 export default function PartnerApplications() {
   const { items, error, busyId, act, mergeItem } = useAdminList("/api/admin/applications", "applications");
   const [filter, setFilter] = useState("pending");
@@ -85,15 +95,33 @@ export default function PartnerApplications() {
             </div>
 
             <dl className="mt-4 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-              <div className="flex justify-between gap-3"><dt className="text-soft">Owner</dt><dd className="font-bold">{a.ownerName}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Applicant account</dt><dd className="font-bold">{a.applicantName} ({a.applicantRole})</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Email</dt><dd className="font-bold">{a.email}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Phone</dt><dd className="font-bold">{a.phone}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Applied on</dt><dd className="font-bold">{formatDateTime(a.createdAt)}</dd></div>
-              {a.decidedAt && (
-                <div className="flex justify-between gap-3"><dt className="text-soft">Decided on</dt><dd className="font-bold">{formatDateTime(a.decidedAt)}</dd></div>
-              )}
+              <Row label="Owner name">{a.ownerName}</Row>
+              <Row label="Applicant account">{a.applicantName} ({a.applicantRole})</Row>
+              <Row label="Account email">{a.applicantEmail}</Row>
+              <Row label="Account phone">{a.applicantPhone}</Row>
+              <Row label="Account since">{a.accountCreatedAt ? formatDateTime(a.accountCreatedAt) : ""}</Row>
+              <Row label="Contact email (form)">{a.email}</Row>
+              <Row label="Phone (form)">{a.phone}</Row>
+              <Row label="Alternate phone">{a.alternatePhone}</Row>
+              <Row label="Full address">{[a.address, a.pincode].filter(Boolean).join(" — ")}</Row>
+              <Row label="City / Area">{[a.city, a.area].filter(Boolean).join(" · ")}</Row>
+              <Row label="Cuisine">{a.cuisine}</Row>
+              <Row label="Opening time">{a.openingTime}</Row>
+              <Row label="Closing time">{a.closingTime}</Row>
+              <Row label="Delivery time shown">{a.deliveryTime}</Row>
+              <Row label="Minimum order">₹{a.minOrder ?? 199}</Row>
+              <Row label="Experience">{a.experience}</Row>
+              <Row label="FSSAI number">{a.fssaiNumber}</Row>
+              <Row label="GST number">{a.gstNumber}</Row>
+              <Row label="Website">{a.website}</Row>
+              <Row label="Instagram">{a.instagram}</Row>
+              <Row label="Applied on">{formatDateTime(a.createdAt)}</Row>
+              <Row label="Decided on">{a.decidedAt ? formatDateTime(a.decidedAt) : ""}</Row>
             </dl>
+            {a.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={a.image} alt="" className="mt-3 h-36 w-full rounded-xl border border-ink/10 object-cover sm:w-80" />
+            )}
             {a.message && <p className="pretty mt-3 rounded-xl bg-surface px-4 py-3 text-sm leading-relaxed text-soft">“{a.message}”</p>}
 
             {a.status === "pending" && (

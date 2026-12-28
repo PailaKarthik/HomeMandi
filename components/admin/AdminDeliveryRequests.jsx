@@ -15,6 +15,16 @@ const STATUS_STYLE = {
 
 const VEHICLE_LABEL = { bike: "Bike", scooter: "Scooter", bicycle: "Bicycle", other: "Other", "": "—" };
 
+function Row({ label, children }) {
+  if (children === null || children === undefined || children === "") return null;
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-soft">{label}</dt>
+      <dd className="text-right font-bold">{children}</dd>
+    </div>
+  );
+}
+
 export default function AdminDeliveryRequests() {
   const { items, error, busyId, act, mergeItem } = useAdminList("/api/admin/delivery-applications", "applications");
   const [filter, setFilter] = useState("pending");
@@ -86,13 +96,24 @@ export default function AdminDeliveryRequests() {
             </div>
 
             <dl className="mt-4 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-              <div className="flex justify-between gap-3"><dt className="text-soft">Applicant account</dt><dd className="font-bold">{a.applicantName} ({a.applicantRole})</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Email</dt><dd className="font-bold">{a.applicantEmail}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Phone</dt><dd className="font-bold">{a.phone}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-soft">Applied on</dt><dd className="font-bold">{formatDateTime(a.createdAt)}</dd></div>
-              {a.decidedAt && (
-                <div className="flex justify-between gap-3"><dt className="text-soft">Decided on</dt><dd className="font-bold">{formatDateTime(a.decidedAt)}</dd></div>
-              )}
+              <Row label="Applicant name (form)">{a.name}</Row>
+              <Row label="Applicant account">{a.applicantName} ({a.applicantRole})</Row>
+              <Row label="Account email">{a.applicantEmail}</Row>
+              <Row label="Account phone">{a.applicantPhone}</Row>
+              <Row label="Account since">{a.accountCreatedAt ? formatDateTime(a.accountCreatedAt) : ""}</Row>
+              <Row label="Email (form)">{a.email}</Row>
+              <Row label="Phone (form)">{a.phone}</Row>
+              <Row label="Full address">{[a.address, a.pincode].filter(Boolean).join(" — ")}</Row>
+              <Row label="City">{a.city}</Row>
+              <Row label="Vehicle">{VEHICLE_LABEL[a.vehicle] || a.vehicle}</Row>
+              <Row label="Vehicle number">{a.vehicleNumber}</Row>
+              <Row label="Licence number">{a.licenceNumber}</Row>
+              <Row label="Areas covered">{a.areas}</Row>
+              <Row label="Availability">{a.availability}</Row>
+              <Row label="Experience">{a.experience}</Row>
+              <Row label="Emergency contact">{[a.emergencyName, a.emergencyPhone].filter(Boolean).join(" · ")}</Row>
+              <Row label="Applied on">{formatDateTime(a.createdAt)}</Row>
+              <Row label="Decided on">{a.decidedAt ? formatDateTime(a.decidedAt) : ""}</Row>
             </dl>
             {a.note && <p className="pretty mt-3 rounded-xl bg-surface px-4 py-3 text-sm leading-relaxed text-soft">“{a.note}”</p>}
 
