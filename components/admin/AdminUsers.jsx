@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { ROLES } from "@/lib/domain/roles";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { AdminError, btnCls, dangerBtnCls, inputCls, useAdminList } from "./ui";
+import { AdminError, Pager, btnCls, dangerBtnCls, inputCls, useAdminPaginatedList } from "./ui";
 
 const ROLE_FILTERS = [
   { id: "all", label: "All roles" },
@@ -18,20 +18,27 @@ const ROLE_FILTERS = [
 
 export default function AdminUsers() {
   const { user } = useAuth();
-  const { items: users, error, busyId, act, mergeItem, removeItem } = useAdminList("/api/admin/users", "users");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const { items: users, error, busyId, act, mergeItem, removeItem, pagination, goToPage } = useAdminPaginatedList(
+    "/api/admin/users",
+    "users",
+    { limit: 20, params: { role: roleFilter === "all" ? "" : roleFilter, q: debouncedQuery } }
+  );
 
   if (users === null) {
     return <div className="flex min-h-[40vh] items-center justify-center"><PlateLoader className="h-24 w-24" /></div>;
   }
 
-  const visible = users.filter(
-    (u) =>
-      (roleFilter === "all" || u.role === roleFilter) &&
-      `${u.name} ${u.email}`.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const visible = users;
 
   const toggle = (u) => act(`u-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }), (res) => mergeItem(u.id, res.user));
   const changeRole = (u, role) => act(`role-${u.id}`, () => apiFetch(`/api/admin/users/${u.id}`, { method: "PATCH", body: { role } }), (res) => mergeItem(u.id, res.user));
@@ -112,6 +119,8 @@ export default function AdminUsers() {
         ))}
         {visible.length === 0 && <p className="p-5 text-sm font-semibold text-soft">No users match your search.</p>}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!users} />
     </div>
   );
 }

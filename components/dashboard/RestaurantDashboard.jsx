@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import { apiFetch } from "@/lib/client/api-client";
@@ -12,6 +12,7 @@ import { useRoleGuard } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import FilterSelect from "@/components/ui/FilterSelect";
 import SectionTabs from "@/components/dashboard/SectionTabs";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 import { IconStar } from "@/components/ui/icons";
 
 const inputCls =
@@ -82,6 +83,12 @@ export default function RestaurantDashboard() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [orderFilter, setOrderFilter] = useState("all");
+  const orderFilterRef = useRef("all");
+  orderFilterRef.current = orderFilter;
+  const [ordersPagination, setOrdersPagination] = useState(null);
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [loadingMoreOrders, setLoadingMoreOrders] = useState(false);
+  const ordersBooted = useRef(false);
   const [section, setSection] = useState("overview"); // overview | orders | menu
   const [applyForm, setApplyForm] = useState({ name: "", city: "Hyderabad", area: "", cuisine: "", tagline: "", minOrder: "199" });
   const [applyImage, setApplyImage] = useState("");
@@ -132,6 +139,20 @@ export default function RestaurantDashboard() {
     // wrong role: AccessDenied renders below (no silent bounce)
   }, [ready, user, router]);
 
+  // One offset page of orders (status filter runs server-side).
+  const loadOrders = useCallback(async (page, append = false) => {
+    const data = await apiFetch(
+      `/api/restaurant/orders?page=${page}&limit=20&status=${encodeURIComponent(orderFilterRef.current)}`
+    );
+    setOrdersPagination(data.pagination || null);
+    setOrdersPage(page);
+    setOrders((prev) =>
+      append
+        ? [...prev, ...(data.orders || []).filter((o) => !prev.some((x) => x.id === o.id))]
+        : data.orders || []
+    );
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -139,15 +160,14 @@ export default function RestaurantDashboard() {
       setRestaurants(me.restaurants || []);
       setError("");
       if (me.restaurants?.length) {
-        const [menuData, orderData, statsData] = await Promise.all([
+        const [menuData, statsData] = await Promise.all([
           apiFetch("/api/restaurant/menu"),
-          apiFetch("/api/restaurant/orders"),
           apiFetch("/api/restaurant/stats"),
         ]);
         setMenu(menuData.items || []);
-        setOrders(orderData.orders || []);
         setStats(statsData.stats || null);
         setTopDishes(statsData.topDishes || []);
+        await loadOrders(1, false);
       } else {
         setMenu([]); setOrders([]); setStats(null); setTopDishes([]);
       }
@@ -156,7 +176,28 @@ export default function RestaurantDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadOrders]);
+
+  // Status filter changed: fetch page 1 for the new filter (skip first run —
+  // load() already fetched it). Errors surface through the load() path on
+  // Refresh; a failed filter fetch keeps the previous list visible.
+  useEffect(() => {
+    if (!ordersBooted.current) { ordersBooted.current = true; return; }
+    if (user?.role !== "restaurant") return;
+    loadOrders(1, false).catch(() => {});
+  }, [orderFilter, user?.role, loadOrders]);
+
+  const loadMoreOrders = async () => {
+    if (!ordersPagination?.hasNext || loadingMoreOrders) return;
+    setLoadingMoreOrders(true);
+    try {
+      await loadOrders(ordersPage + 1, true);
+    } catch (err) {
+      setError(err.message || "Could not load more orders.");
+    } finally {
+      setLoadingMoreOrders(false);
+    }
+  };
 
   useEffect(() => {
     if (user?.role === "restaurant") load();
@@ -223,11 +264,8 @@ export default function RestaurantDashboard() {
   }
 
   const primary = restaurants?.[0];
-  const visibleOrders = orders.filter((o) =>
-    orderFilter === "all" ? true
-    : orderFilter === "action" ? ["placed", "confirmed", "preparing", "ready"].includes(o.status)
-    : o.status === orderFilter
-  );
+  // Orders are filtered server-side; `orders` holds the loaded pages.
+  const visibleOrders = orders;
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
@@ -355,7 +393,7 @@ export default function RestaurantDashboard() {
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold tracking-tight">Orders</h2>
-                <p className="text-xs font-semibold text-soft">{visibleOrders.length} shown · {orders.length} total</p>
+                <p className="text-xs font-semibold text-soft">{visibleOrders.length} shown · {ordersPagination ? ordersPagination.total : orders.length} total</p>
               </div>
               <FilterSelect label="Show" value={orderFilter} defaultValue="all" onChange={setOrderFilter} options={ORDER_FILTERS} />
             </div>
@@ -401,6 +439,8 @@ export default function RestaurantDashboard() {
                 </article>
               ))}
             </div>
+
+            <LoadMoreButton hasMore={ordersPagination?.hasNext} loading={loadingMoreOrders} onLoad={loadMoreOrders} label="Load more orders" />
               </>
             )}
 

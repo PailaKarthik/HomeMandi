@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import { IconStar, IconShield } from "@/components/ui/icons";
 import PlateLoader from "@/components/ui/PlateLoader";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 function Stars({ value, size = 16 }) {
   return (
@@ -29,6 +30,7 @@ export default function ReviewSection({ slug }) {
   const [hover, setHover] = useState(0);
   const [body, setBody] = useState("");
   const [editing, setEditing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -77,6 +79,24 @@ export default function ReviewSection({ slug }) {
       setError(err.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const loadMoreReviews = async () => {
+    if (!data?.nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await apiFetch(`/api/restaurants/${slug}/reviews?cursor=${encodeURIComponent(data.nextCursor)}&limit=10`);
+      setData((prev) => (prev ? {
+        ...prev,
+        reviews: [...prev.reviews, ...(page.reviews || []).filter((r) => !prev.reviews.some((x) => x.id === r.id))],
+        nextCursor: page.nextCursor,
+        hasMore: page.hasMore,
+      } : prev));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -237,6 +257,8 @@ export default function ReviewSection({ slug }) {
               </li>
             ))}
           </ul>
+
+          <LoadMoreButton hasMore={data.hasMore} loading={loadingMore} onLoad={loadMoreReviews} label="Load more reviews" />
         </div>
       </div>
     </section>

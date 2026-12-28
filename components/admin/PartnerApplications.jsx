@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { AdminError, btnCls, dangerBtnCls, primaryBtnCls, useAdminList } from "./ui";
+import { AdminError, Pager, btnCls, dangerBtnCls, primaryBtnCls, useAdminPaginatedList } from "./ui";
 import AdminRestaurants from "./AdminRestaurants";
 
 const STATUS_STYLE = {
@@ -25,8 +25,12 @@ function Row({ label, children }) {
 }
 
 export default function PartnerApplications() {
-  const { items, error, busyId, act, mergeItem } = useAdminList("/api/admin/applications", "applications");
   const [filter, setFilter] = useState("pending");
+  const { items, error, busyId, act, pagination, goToPage, meta } = useAdminPaginatedList(
+    "/api/admin/applications",
+    "applications",
+    { limit: 20, params: { status: filter === "all" ? "" : filter } }
+  );
   const [confirmRejectId, setConfirmRejectId] = useState(null);
 
   if (items === null) {
@@ -37,22 +41,15 @@ export default function PartnerApplications() {
     );
   }
 
-  const visible = items.filter((a) => filter === "all" || a.status === filter);
-  const counts = {
-    pending: items.filter((a) => a.status === "pending").length,
-    approved: items.filter((a) => a.status === "approved").length,
-    rejected: items.filter((a) => a.status === "rejected").length,
-  };
+  const visible = items;
+  const counts = meta?.counts || { pending: 0, approved: 0, rejected: 0, total: 0 };
 
-  const decide = (a, action) =>
-    act(
-      `app-${a.id}`,
-      () => apiFetch(`/api/admin/applications/${a.id}`, { method: "POST", body: { action } }),
-      (res) => {
-        mergeItem(a.id, { status: res.status, restaurantId: res.restaurantId || a.restaurantId, decidedAt: new Date().toISOString() });
-        setConfirmRejectId(null);
-      }
-    );
+  // No local merge: deciding changes the status filter membership, so
+  // refetch the current page (act without applyResult reloads it).
+  const decide = async (a, action) => {
+    await act(`app-${a.id}`, () => apiFetch(`/api/admin/applications/${a.id}`, { method: "POST", body: { action } }));
+    setConfirmRejectId(null);
+  };
 
   return (
     <div>
@@ -67,7 +64,7 @@ export default function PartnerApplications() {
           onChange={setFilter}
           options={[
             { value: "pending", label: `Pending (${counts.pending})` },
-            { value: "all", label: `All (${items.length})` },
+            { value: "all", label: `All (${counts.total})` },
             { value: "approved", label: `Approved (${counts.approved})` },
             { value: "rejected", label: `Rejected (${counts.rejected})` },
           ]}
@@ -154,6 +151,8 @@ export default function PartnerApplications() {
           </article>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!items} />
 
       <div className="mt-10">
         <AdminRestaurants />

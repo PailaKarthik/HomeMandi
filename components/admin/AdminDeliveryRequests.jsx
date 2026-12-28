@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { AdminError, btnCls, dangerBtnCls, primaryBtnCls, useAdminList } from "./ui";
+import { AdminError, Pager, btnCls, dangerBtnCls, primaryBtnCls, useAdminPaginatedList } from "./ui";
 
 const STATUS_STYLE = {
   pending: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -26,8 +26,12 @@ function Row({ label, children }) {
 }
 
 export default function AdminDeliveryRequests() {
-  const { items, error, busyId, act, mergeItem } = useAdminList("/api/admin/delivery-applications", "applications");
   const [filter, setFilter] = useState("pending");
+  const { items, error, busyId, act, pagination, goToPage, meta } = useAdminPaginatedList(
+    "/api/admin/delivery-applications",
+    "applications",
+    { limit: 20, params: { status: filter === "all" ? "" : filter } }
+  );
   const [confirmRejectId, setConfirmRejectId] = useState(null);
 
   if (items === null) {
@@ -38,22 +42,14 @@ export default function AdminDeliveryRequests() {
     );
   }
 
-  const visible = items.filter((a) => filter === "all" || a.status === filter);
-  const counts = {
-    pending: items.filter((a) => a.status === "pending").length,
-    approved: items.filter((a) => a.status === "approved").length,
-    rejected: items.filter((a) => a.status === "rejected").length,
-  };
+  const visible = items;
+  const counts = meta?.counts || { pending: 0, approved: 0, rejected: 0, total: 0 };
 
-  const decide = (a, action) =>
-    act(
-      `dapp-${a.id}`,
-      () => apiFetch(`/api/admin/delivery-applications/${a.id}`, { method: "POST", body: { action } }),
-      (res) => {
-        mergeItem(a.id, { status: res.status, decidedAt: new Date().toISOString(), applicantRole: res.status === "approved" ? "delivery" : a.applicantRole });
-        setConfirmRejectId(null);
-      }
-    );
+  // Refetch the page after deciding (status membership changes).
+  const decide = async (a, action) => {
+    await act(`dapp-${a.id}`, () => apiFetch(`/api/admin/delivery-applications/${a.id}`, { method: "POST", body: { action } }));
+    setConfirmRejectId(null);
+  };
 
   return (
     <div>
@@ -68,7 +64,7 @@ export default function AdminDeliveryRequests() {
           onChange={setFilter}
           options={[
             { value: "pending", label: `Pending (${counts.pending})` },
-            { value: "all", label: `All (${items.length})` },
+            { value: "all", label: `All (${counts.total})` },
             { value: "approved", label: `Approved (${counts.approved})` },
             { value: "rejected", label: `Rejected (${counts.rejected})` },
           ]}
@@ -147,6 +143,8 @@ export default function AdminDeliveryRequests() {
           </article>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!items} />
     </div>
   );
 }

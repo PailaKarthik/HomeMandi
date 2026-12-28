@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,6 +14,18 @@ import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { IconArrow, IconCheck, IconChevronRight, IconShield, IconX } from "@/components/ui/icons";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
+
+/** ISO lower bound for a time filter ("" = all time). */
+function sinceFor(timeFilter) {
+  if (timeFilter === "all") return "";
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (timeFilter === "today") return startOfToday.toISOString();
+  if (timeFilter === "week") return new Date(startOfToday.getTime() - 6 * 86400000).toISOString();
+  if (timeFilter === "month") return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  return "";
+}
 
 const STEPS = ["Placed", "Preparing", "On the way", "Delivered"];
 const STEP_INDEX = { placed: 0, confirmed: 0, preparing: 1, ready: 1, picked_up: 2, delivered: 3, cancelled: -1 };
@@ -65,24 +77,65 @@ export default function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [timeFilter, setTimeFilter] = useState("all");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [nextCursor, setNextCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const bootedRef = useRef(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const ordersParams = useCallback((cursor) => {
+    const qs = new URLSearchParams({ limit: "20" });
+    if (statusFilter !== "all") qs.set("status", statusFilter);
+    const since = sinceFor(timeFilter);
+    if (since) qs.set("since", since);
+    if (debouncedQuery) qs.set("q", debouncedQuery);
+    if (cursor) qs.set("cursor", cursor);
+    return qs.toString();
+  }, [statusFilter, timeFilter, debouncedQuery]);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    if (!bootedRef.current) { setLoading(true); bootedRef.current = true; }
     setLoadError("");
     try {
-      const data = await apiFetch("/api/orders");
+      const data = await apiFetch(`/api/orders?${ordersParams(null)}`);
       setOrders(data.orders || []);
+      setNextCursor(data.nextCursor || null);
+      setHasMore(!!data.hasMore);
     } catch (err) {
       setLoadError(err.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [ordersParams]);
+
+  const loadMore = useCallback(async () => {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      const data = await apiFetch(`/api/orders?${ordersParams(nextCursor)}`);
+      setOrders((prev) => {
+        const seen = new Set(prev.map((o) => o.id));
+        return [...prev, ...(data.orders || []).filter((o) => !seen.has(o.id))];
+      });
+      setNextCursor(data.nextCursor || null);
+      setHasMore(!!data.hasMore);
+    } catch (err) {
+      setLoadError(err.message);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [nextCursor, loadingMore, ordersParams]);
 
   useEffect(() => {
     if (ready && user?.role === "customer") load();
     if (ready && (!user || user.role !== "customer")) setLoading(false);
-  }, [ready, user, load]);
+  }, [ready, user?.role, load]);
 
   // Close the details dialog with Escape.
   useEffect(() => {
@@ -92,24 +145,9 @@ export default function OrdersPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const weekAgo = startOfToday.getTime() - 6 * 86400000;
-    const monthAgo = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    return orders.filter((o) => {
-      if (statusFilter === "active" && ["delivered", "cancelled"].includes(o.status)) return false;
-      if (statusFilter === "delivered" && o.status !== "delivered") return false;
-      if (statusFilter === "cancelled" && o.status !== "cancelled") return false;
-      const t = new Date(o.createdAt).getTime();
-      if (timeFilter === "today" && t < startOfToday.getTime()) return false;
-      if (timeFilter === "week" && t < weekAgo) return false;
-      if (timeFilter === "month" && t < monthAgo) return false;
-      if (q && !o.publicId.toLowerCase().includes(q) && !(o.restaurantName || "").toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [orders, statusFilter, timeFilter, query]);
+  // Filters run server-side (status/since/q params); `orders` is the
+  // accumulated cursor pages for the current filter set.
+  const filtered = orders;
 
   const reorder = (order) => {
     order.items
@@ -205,7 +243,12 @@ export default function OrdersPage() {
         )}
 
         {/* compact order cards → tap opens full details */}
-        <div className="mt-5 space-y-2.5">
+        {orders.length > 0 && (
+          <p className="mt-4 text-xs font-semibold text-soft" aria-live="polite">
+            Showing <span className="font-bold text-ink">{filtered.length}</span> orders{hasMore ? " · more available below" : ""}
+          </p>
+        )}
+        <div className="mt-3 space-y-2.5">
           {filtered.map((order) => {
             const firstItem = order.items?.[0];
             const restCount = (order.items || []).reduce((s, i) => s + i.qty, 0) - (firstItem?.qty || 0);
@@ -240,6 +283,8 @@ export default function OrdersPage() {
             );
           })}
         </div>
+
+        <LoadMoreButton hasMore={hasMore} loading={loadingMore} onLoad={loadMore} label="Load more orders" />
       </div>
 
       {/* order details dialog */}

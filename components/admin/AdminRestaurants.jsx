@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import { IconArrow } from "@/components/ui/icons";
-import { AdminError, btnCls, primaryBtnCls, useAdminList } from "./ui";
+import { AdminError, Pager, btnCls, primaryBtnCls, useAdminPaginatedList } from "./ui";
 
 /**
  * Live kitchens list (manage only). Restaurants are created ONLY by
@@ -13,7 +13,7 @@ import { AdminError, btnCls, primaryBtnCls, useAdminList } from "./ui";
  * admins do not add restaurants by hand.
  */
 export default function AdminRestaurants() {
-  const { items: restaurants, error, busyId, act, mergeItem } = useAdminList("/api/admin/restaurants", "restaurants");
+  const { items: restaurants, error, busyId, act, mergeItem, pagination, goToPage } = useAdminPaginatedList("/api/admin/restaurants", "restaurants", { limit: 10 });
 
   if (restaurants === null) {
     return <div className="flex min-h-[30vh] items-center justify-center"><PlateLoader className="h-20 w-20" /></div>;
@@ -56,6 +56,8 @@ export default function AdminRestaurants() {
           </div>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!restaurants} />
     </div>
   );
 }

@@ -83,6 +83,139 @@ export function useAdminList(path, key) {
   return { items, error, busyId, act, reload, setItems, upsertItem, mergeItem, removeItem };
 }
 
+/**
+ * Offset-paginated variant for big admin lists: fetches ONE page at a
+ * time (`?page=&limit=` + filter params) instead of downloading every
+ * row. `params` (e.g. { status: "pending" }) resets to page 1 whenever
+ * it changes. Returns the same helpers as useAdminList plus
+ * { pagination, page, goToPage, meta } — meta is the raw last response
+ * (counts/totals for filter labels and headers).
+ */
+export function useAdminPaginatedList(path, key, { limit = 20, params = {} } = {}) {
+  const [items, setItems] = useState(null);
+  const [pagination, setPagination] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
+  const pathRef = useRef(path);
+  pathRef.current = path;
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+  const pageRef = useRef(1);
+  pageRef.current = page;
+
+  const fetchPage = useCallback(async (pg, { reset = false } = {}) => {
+    try {
+      const qs = new URLSearchParams({ page: String(pg), limit: String(limit) });
+      for (const [k, v] of Object.entries(paramsRef.current || {})) {
+        if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
+      }
+      const data = await apiFetch(`${pathRef.current}?${qs.toString()}`);
+      setItems(data[key] || []);
+      setPagination(data.pagination || null);
+      setMeta(data);
+      setError("");
+      if (reset) setPage(pg);
+      return data;
+    } catch (err) {
+      setError(err.message);
+      if (reset) setItems([]);
+      return null;
+    }
+  }, [key, limit]);
+
+  // Filter params changed (or first mount): back to page 1.
+  const paramsKey = JSON.stringify(params);
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      fetchPage(1, { reset: true });
+      return;
+    }
+    setItems(null);
+    setPage(1);
+    fetchPage(1, { reset: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramsKey]);
+
+  const goToPage = useCallback((pg) => {
+    const target = Math.max(1, pg);
+    setPage(target);
+    return fetchPage(target);
+  }, [fetchPage]);
+
+  const reload = useCallback(async () => { await fetchPage(pageRef.current); }, [fetchPage]);
+
+  const mergeItem = useCallback((id, patch) => {
+    if (!patch) return;
+    setItems((prev) => (prev ? prev.map((x) => (x.id === id ? { ...x, ...patch } : x)) : prev));
+  }, []);
+
+  const removeItem = useCallback((id) => {
+    setItems((prev) => (prev ? prev.filter((x) => x.id !== id) : prev));
+  }, []);
+
+  const upsertItem = useCallback((item) => {
+    if (!item?.id) return;
+    setItems((prev) => {
+      if (!prev) return [item];
+      return prev.some((x) => x.id === item.id)
+        ? prev.map((x) => (x.id === item.id ? { ...x, ...item } : x))
+        : [item, ...prev];
+    });
+  }, []);
+
+  const act = async (k, fn, applyResult) => {
+    setBusyId(k);
+    try {
+      const result = await fn();
+      if (applyResult) {
+        applyResult(result);
+        setError("");
+      } else {
+        await reload();
+      }
+      return result;
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return { items, error, busyId, act, reload, setItems, upsertItem, mergeItem, removeItem, pagination, page, goToPage, meta };
+}
+
+/** Previous/Next pager with plain page info. Renders nothing for a single page. */
+export function Pager({ pagination, onPage, busy }) {
+  if (!pagination || pagination.totalPages <= 1) return null;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={busy || !pagination.hasPrev}
+        onClick={() => onPage(pagination.page - 1)}
+        className={btnCls}
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        disabled={busy || !pagination.hasNext}
+        onClick={() => onPage(pagination.page + 1)}
+        className={btnCls}
+      >
+        Next
+      </button>
+      <span className="text-xs font-bold text-soft">
+        Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
+      </span>
+    </div>
+  );
+}
+
 export function AdminError({ error }) {
   if (!error) return null;
   return (

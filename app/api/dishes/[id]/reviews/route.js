@@ -3,6 +3,7 @@ import { query } from "@/lib/server/db";
 import { getAuthUser } from "@/lib/server/auth";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 import { mapDish, DISH_WITH_RATINGS_SELECT } from "@/lib/server/catalog";
+import { parseCursorParams, cursorPage } from "@/lib/server/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -51,14 +52,23 @@ export const GET = route(async (req, { params }) => {
   const { id } = await params;
   const dish = await findDish(id);
   const viewer = await getAuthUser(req).catch(() => null);
+  const { limit, cursor } = parseCursorParams(req, { defaultLimit: 10, maxLimit: 50 });
 
-  const [{ rows }, { rows: summaryRows }] = await Promise.all([
+  const pageWhere = ["rev.menu_item_id = $1"];
+  const pageParams = [dish.id];
+  if (cursor?.createdAt && cursor?.id) {
+    pageParams.push(cursor.createdAt, cursor.id);
+    pageWhere.push(`(rev.created_at, rev.id) < ($${pageParams.length - 1}, $${pageParams.length})`);
+  }
+  pageParams.push(limit + 1);
+
+  const [{ rows: fetchedRows }, { rows: summaryRows }] = await Promise.all([
     query(
       `SELECT rev.*, u.name AS user_name
          FROM dish_reviews rev JOIN users u ON u.id = rev.user_id
-        WHERE rev.menu_item_id = $1
-        ORDER BY rev.created_at DESC LIMIT 100`,
-      [dish.id]
+        WHERE ${pageWhere.join(" AND ")}
+        ORDER BY rev.created_at DESC, rev.id DESC LIMIT $${pageParams.length}`,
+      pageParams
     ),
     query(
       `SELECT count(*)::int AS count,
@@ -76,11 +86,20 @@ export const GET = route(async (req, { params }) => {
   let canReview = false;
   let myReview = null;
   if (viewer?.role === "customer") {
-    canReview = await hasDeliveredDish(viewer.id, dish.id);
-    const mine = rows.find((r) => r.user_id === viewer.id);
-    if (mine) myReview = shapeReview(mine, viewer.id);
+    const [delivered, { rows: mineRows }] = await Promise.all([
+      hasDeliveredDish(viewer.id, dish.id),
+      query(
+        `SELECT rev.*, u.name AS user_name
+           FROM dish_reviews rev JOIN users u ON u.id = rev.user_id
+          WHERE rev.menu_item_id = $1 AND rev.user_id = $2 LIMIT 1`,
+        [dish.id, viewer.id]
+      ),
+    ]);
+    canReview = delivered;
+    if (mineRows[0]) myReview = shapeReview(mineRows[0], viewer.id);
   }
 
+  const page = cursorPage(fetchedRows, limit, (r) => ({ createdAt: r.created_at, id: r.id }));
   const s = summaryRows[0];
   return ok({
     dish: mapDish(dish),
@@ -89,7 +108,9 @@ export const GET = route(async (req, { params }) => {
       average: Math.round(s.average * 10) / 10,
       distribution: { 5: s.five, 4: s.four, 3: s.three, 2: s.two, 1: s.one },
     },
-    reviews: rows.map((r) => shapeReview(r, viewer?.id ?? null)),
+    reviews: page.rows.map((r) => shapeReview(r, viewer?.id ?? null)),
+    nextCursor: page.nextCursor,
+    hasMore: page.hasMore,
     canReview,
     myReview,
   });

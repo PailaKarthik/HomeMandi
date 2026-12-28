@@ -1,21 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { IconArrow, IconStar } from "@/components/ui/icons";
-import { AdminError, useAdminList } from "./ui";
+import { AdminError, Pager, useAdminPaginatedList } from "./ui";
 
 /**
  * Every restaurant with its live numbers (orders, revenue, rating,
  * menu). Clicking one opens its full detail page.
  */
 export default function AdminRestaurantAnalytics() {
-  const { items, error } = useAdminList("/api/admin/restaurants", "restaurants");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const { items, error, pagination, goToPage, meta } = useAdminPaginatedList(
+    "/api/admin/restaurants",
+    "restaurants",
+    { limit: 20, params: { status: status === "all" ? "" : status, q: debouncedQuery } }
+  );
 
   if (items === null) {
     return (
@@ -25,19 +36,14 @@ export default function AdminRestaurantAnalytics() {
     );
   }
 
-  const q = query.trim().toLowerCase();
-  const visible = items.filter((r) =>
-    (status === "all" || r.status === status) &&
-    (!q || [r.name, r.city, r.area, r.cuisine, r.ownerEmail, r.ownerName].join(" ").toLowerCase().includes(q))
-  );
-  const totalRevenue = items.reduce((s, r) => s + (r.analytics?.revenue || 0), 0);
-  const totalOrders = items.reduce((s, r) => s + (r.analytics?.orders || 0), 0);
+  const visible = items;
+  const totals = meta?.totals || { kitchens: 0, orders: 0, revenue: 0 };
 
   return (
     <div>
       <h2 className="text-2xl font-extrabold tracking-tight">Restaurants</h2>
       <p className="mt-1 text-sm font-semibold text-soft">
-        {items.length} kitchens · {totalOrders} orders · {formatINR(totalRevenue)} revenue. Tap a restaurant for its full details.
+        {totals.kitchens} kitchens · {totals.orders} orders · {formatINR(totals.revenue)} revenue. Tap a restaurant for its full details.
       </p>
       <AdminError error={error} />
 
@@ -48,7 +54,7 @@ export default function AdminRestaurantAnalytics() {
           defaultValue="all"
           onChange={setStatus}
           options={[
-            { value: "all", label: `All (${items.length})` },
+            { value: "all", label: `All (${totals.kitchens})` },
             { value: "approved", label: "Approved / live" },
             { value: "pending", label: "Pending" },
             { value: "suspended", label: "Suspended" },
@@ -104,6 +110,8 @@ export default function AdminRestaurantAnalytics() {
           </Link>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!items} />
     </div>
   );
 }

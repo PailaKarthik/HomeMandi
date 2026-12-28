@@ -1,25 +1,48 @@
 import { query } from "@/lib/server/db";
 import { route, ok, requireRole } from "@/lib/server/http";
+import { parseOffsetParams, pageMeta } from "@/lib/server/pagination";
 
 export const dynamic = "force-dynamic";
 
+const STATUSES = ["pending", "approved", "rejected"];
+
 /**
- * All delivery partner applications for the admin — pending first
- * (newest on top), then approved, then rejected. Includes every form
- * field the applicant submitted plus their account details.
+ * Delivery partner applications for the admin — offset paginated.
+ * Params: ?page=&limit=&status=pending|approved|rejected (omit/all = all).
+ * Returns the page slice, { pagination } for the filtered total, and
+ * { counts } per status for the filter labels.
  */
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
-  const { rows } = await query(
-    `SELECT a.*, u.name AS applicant_name, u.email AS applicant_email,
-            u.phone AS applicant_phone, u.role AS applicant_role, u.created_at AS account_created_at
-       FROM delivery_applications a
-       JOIN users u ON u.id = a.user_id
-      ORDER BY CASE a.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,
-               a.created_at DESC`
-  );
+  const { page, limit, offset } = parseOffsetParams(req, { defaultLimit: 20, maxLimit: 100 });
+  const { searchParams } = new URL(req.url);
+  const status = STATUSES.includes(searchParams.get("status")) ? searchParams.get("status") : null;
+
+  const whereSql = status ? "WHERE a.status = $1" : "";
+  const params = status ? [status] : [];
+
+  const [countRes, pageRes, statusRes] = await Promise.all([
+    query(`SELECT count(*)::int AS n FROM delivery_applications a ${whereSql}`, params),
+    query(
+      `SELECT a.*, u.name AS applicant_name, u.email AS applicant_email,
+              u.phone AS applicant_phone, u.role AS applicant_role, u.created_at AS account_created_at
+         FROM delivery_applications a
+         JOIN users u ON u.id = a.user_id
+         ${whereSql}
+        ORDER BY CASE a.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,
+                 a.created_at DESC, a.id DESC
+        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset]
+    ),
+    query("SELECT status, count(*)::int AS n FROM delivery_applications GROUP BY status"),
+  ]);
+  const counts = { pending: 0, approved: 0, rejected: 0, total: 0 };
+  for (const r of statusRes.rows) { counts[r.status] = r.n; counts.total += r.n; }
+
   return ok({
-    applications: rows.map((a) => ({
+    pagination: pageMeta(countRes.rows[0].n, page, limit),
+    counts,
+    applications: pageRes.rows.map((a) => ({
       id: a.id,
       userId: a.user_id,
       applicantName: a.applicant_name,

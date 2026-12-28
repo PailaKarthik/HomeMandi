@@ -10,6 +10,7 @@ import { formatINR, formatDateTime } from "@/lib/domain/format";
 import Stars from "@/components/ui/Stars";
 import PlateLoader from "@/components/ui/PlateLoader";
 import { IconArrow, IconCheck, IconClock, IconPin, IconPlus, IconShield, IconX } from "@/components/ui/icons";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 /**
  * Mandi (dish) detail dialog — opens when a dish card is tapped.
@@ -28,6 +29,7 @@ export default function DishDetailDialog({ dish, onClose }) {
   const [hover, setHover] = useState(0);
   const [body, setBody] = useState("");
   const [editing, setEditing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const justAdded = lastAddedId === dish.id;
 
   const load = useCallback(async () => {
@@ -85,6 +87,24 @@ export default function DishDetailDialog({ dish, onClose }) {
       setError(err.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const loadMoreReviews = async () => {
+    if (!data?.nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await apiFetch(`/api/dishes/${dish.id}/reviews?cursor=${encodeURIComponent(data.nextCursor)}&limit=10`);
+      setData((prev) => (prev ? {
+        ...prev,
+        reviews: [...(prev.reviews || []), ...(page.reviews || []).filter((r) => !(prev.reviews || []).some((x) => x.id === r.id))],
+        nextCursor: page.nextCursor,
+        hasMore: page.hasMore,
+      } : prev));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -323,6 +343,8 @@ export default function DishDetailDialog({ dish, onClose }) {
                   </li>
                 ))}
               </ul>
+
+              <LoadMoreButton hasMore={data?.hasMore} loading={loadingMore} onLoad={loadMoreReviews} label="Load more reviews" />
             </>
           )}
 

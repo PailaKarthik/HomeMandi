@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { AdminError, btnCls, dangerBtnCls, inputCls, primaryBtnCls, useAdminList } from "./ui";
+import { AdminError, Pager, btnCls, dangerBtnCls, inputCls, primaryBtnCls, useAdminPaginatedList } from "./ui";
 
 const CATEGORY_LABEL = {
   order: "Order",
@@ -17,8 +17,12 @@ const CATEGORY_LABEL = {
 };
 
 export default function AdminComplaints() {
-  const { items, error, busyId, act, mergeItem, removeItem } = useAdminList("/api/admin/complaints", "complaints");
   const [filter, setFilter] = useState("open");
+  const { items, error, busyId, act, mergeItem, removeItem, pagination, goToPage, meta } = useAdminPaginatedList(
+    "/api/admin/complaints",
+    "complaints",
+    { limit: 20, params: { status: filter === "all" ? "" : filter } }
+  );
   const [notes, setNotes] = useState({}); // complaintId -> draft admin note
 
   if (items === null) {
@@ -29,11 +33,13 @@ export default function AdminComplaints() {
     );
   }
 
-  const visible = items.filter((c) => filter === "all" || c.status === filter);
-  const openCount = items.filter((c) => c.status === "open").length;
+  const visible = items;
+  const counts = meta?.counts || { open: 0, resolved: 0, total: 0 };
+  const openCount = counts.open;
 
+  // Status changes move the row between filter views: refetch the page.
   const setStatus = (c, status) =>
-    act(`complaint-${c.id}`, () => apiFetch(`/api/admin/complaints/${c.id}`, { method: "PATCH", body: { status } }), (res) => mergeItem(c.id, res.complaint));
+    act(`complaint-${c.id}`, () => apiFetch(`/api/admin/complaints/${c.id}`, { method: "PATCH", body: { status } }));
 
   const saveNote = (c) =>
     act(
@@ -58,8 +64,8 @@ export default function AdminComplaints() {
           onChange={setFilter}
           options={[
             { value: "open", label: `Open (${openCount})` },
-            { value: "all", label: `All (${items.length})` },
-            { value: "resolved", label: `Resolved (${items.length - openCount})` },
+            { value: "all", label: `All (${counts.total})` },
+            { value: "resolved", label: `Resolved (${counts.resolved})` },
           ]}
         />
       </div>
@@ -111,6 +117,8 @@ export default function AdminComplaints() {
           </article>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!items} />
     </div>
   );
 }

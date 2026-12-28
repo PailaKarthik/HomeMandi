@@ -1,5 +1,5 @@
 import RestaurantsExplorer from "@/components/explorers/RestaurantsExplorer";
-import { fetchRestaurants } from "@/lib/server/catalog";
+import { fetchRestaurantsCursorPage, fetchRestaurantCities } from "@/lib/server/catalog";
 import BackButton from "@/components/ui/BackButton";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +9,14 @@ export const metadata = {
   description: "Browse all restaurants. Filter by city or search for a dish.",
 };
 
-export default async function RestaurantsPage() {
-  const restaurants = await fetchRestaurants();
-  const cities = [...new Set(restaurants.map((r) => r.city))];
+/** First cursor page renders on the server; the explorer loads more via /api/restaurants. */
+export default async function RestaurantsPage({ searchParams }) {
+  const sp = await searchParams;
+  const q = (sp?.q || "").trim();
+  const [page, cities] = await Promise.all([
+    fetchRestaurantsCursorPage({ q, limit: 20 }),
+    fetchRestaurantCities().catch(() => []),
+  ]);
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
@@ -23,7 +28,12 @@ export default async function RestaurantsPage() {
       </div>
 
       <div className="mt-6">
-        <RestaurantsExplorer restaurants={restaurants} cities={cities} />
+        <RestaurantsExplorer
+          restaurants={page.restaurants}
+          nextCursor={page.nextCursor}
+          hasMore={page.hasMore}
+          cities={cities}
+        />
       </div>
     </section>
   );

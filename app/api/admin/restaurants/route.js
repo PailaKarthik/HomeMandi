@@ -2,6 +2,7 @@ import { z } from "zod";
 import { query } from "@/lib/server/db";
 import { mapRestaurant, uniqueRestaurantSlug } from "@/lib/server/catalog";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
+import { parseOffsetParams, pageMeta } from "@/lib/server/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,41 @@ function shape(row) {
   };
 }
 
+const RESTAURANT_STATUSES = ["pending", "approved", "rejected", "suspended"];
+
+/**
+ * Kitchens with live analytics — offset paginated for the admin panel.
+ * Params: ?page=&limit=&status=<status>&q=<name/city/owner>.
+ * Returns the page slice, { pagination } (filtered total) and { totals }
+ * (count/orders/revenue across ALL kitchens, for the header line).
+ */
 export const GET = route(async (req) => {
   await requireRole(req, ["admin"]);
-  const { rows } = await query(
+  const { page, limit, offset } = parseOffsetParams(req, { defaultLimit: 20, maxLimit: 100 });
+  const { searchParams } = new URL(req.url);
+
+  const where = [];
+  const params = [];
+  const status = searchParams.get("status") || "";
+  if (RESTAURANT_STATUSES.includes(status)) { params.push(status); where.push(`r.status = $${params.length}`); }
+  const q = (searchParams.get("q") || "").trim();
+  if (q) {
+    params.push(`%${q}%`);
+    where.push(`(r.name ILIKE $${params.length} OR r.city ILIKE $${params.length} OR r.cuisine ILIKE $${params.length} OR u.email ILIKE $${params.length} OR u.name ILIKE $${params.length})`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+
+  const [countRes, totalsRes, { rows }] = await Promise.all([
+    query(
+      `SELECT count(*)::int AS n FROM restaurants r LEFT JOIN users u ON u.id = r.owner_id ${whereSql}`,
+      params
+    ),
+    query(
+      `SELECT (SELECT count(*)::int FROM restaurants) AS kitchens,
+              (SELECT count(*)::int FROM orders) AS orders,
+              COALESCE((SELECT SUM(total)::int FROM orders WHERE status <> 'cancelled'), 0) AS revenue`
+    ),
+    query(
     `SELECT r.*, u.email AS owner_email, u.name AS owner_name, u.phone AS owner_phone,
             ra.review_avg, ra.review_count,
             COALESCE(oa.orders, 0)::int AS order_count,
@@ -81,9 +114,18 @@ export const GET = route(async (req) => {
            FROM order_items oi JOIN orders o ON o.id = oi.order_id
           WHERE o.status <> 'cancelled' GROUP BY o.restaurant_id
        ) ia ON ia.restaurant_id = r.id
-      ORDER BY COALESCE(oa.orders, 0) DESC, r.created_at DESC`
-  );
-  return ok({ restaurants: rows.map(shape) });
+       ${whereSql}
+      ORDER BY COALESCE(oa.orders, 0) DESC, r.created_at DESC, r.id DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset]
+    ),
+  ]);
+  const t = totalsRes.rows[0];
+  return ok({
+    restaurants: rows.map(shape),
+    pagination: pageMeta(countRes.rows[0].n, page, limit),
+    totals: { kitchens: t.kitchens, orders: t.orders, revenue: t.revenue },
+  });
 });
 
 /** Admins can add a kitchen directly (live immediately, or pending review). */

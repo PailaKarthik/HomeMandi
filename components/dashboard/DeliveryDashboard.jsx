@@ -10,6 +10,7 @@ import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { useRoleGuard } from "@/components/ui/RoleGuard";
 import SectionTabs from "@/components/dashboard/SectionTabs";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 const primaryBtnCls =
   "rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:opacity-50";
@@ -63,7 +64,11 @@ export default function DeliveryDashboard() {
   const guard = useRoleGuard(["delivery"], { nextPath: "/" });
   const router = useRouter();
   const [available, setAvailable] = useState([]);
-  const [mine, setMine] = useState([]);
+  const [activeOrders, setActiveOrders] = useState([]);
+  const [historyOrders, setHistoryOrders] = useState([]);
+  const [historyPagination, setHistoryPagination] = useState(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -80,13 +85,17 @@ export default function DeliveryDashboard() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [avail, my, st] = await Promise.all([
+      const [avail, activeRes, historyRes, st] = await Promise.all([
         apiFetch("/api/delivery/available"),
-        apiFetch("/api/delivery/mine"),
+        apiFetch("/api/delivery/mine?group=active"),
+        apiFetch("/api/delivery/mine?group=history&page=1&limit=20"),
         apiFetch("/api/delivery/stats"),
       ]);
       setAvailable(avail.orders || []);
-      setMine(my.orders || []);
+      setActiveOrders(activeRes.orders || []);
+      setHistoryOrders(historyRes.orders || []);
+      setHistoryPagination(historyRes.pagination || null);
+      setHistoryPage(1);
       setStats(st.stats || null);
       setError("");
     } catch (err) {
@@ -96,6 +105,21 @@ export default function DeliveryDashboard() {
     }
   }, []);
 
+  const loadMoreHistory = async () => {
+    if (!historyPagination?.hasNext || loadingMoreHistory) return;
+    setLoadingMoreHistory(true);
+    try {
+      const data = await apiFetch(`/api/delivery/mine?group=history&page=${historyPage + 1}&limit=20`);
+      setHistoryOrders((prev) => [...prev, ...(data.orders || []).filter((o) => !prev.some((x) => x.id === o.id))]);
+      setHistoryPagination(data.pagination || null);
+      setHistoryPage(historyPage + 1);
+    } catch (err) {
+      setError(err.message || "Could not load more history.");
+    } finally {
+      setLoadingMoreHistory(false);
+    }
+  };
+
   useEffect(() => {
     if (user?.role === "delivery") load();
   }, [user, load]);
@@ -104,10 +128,8 @@ export default function DeliveryDashboard() {
   // already have a delivery underway (also right after accepting one).
   useEffect(() => {
     if (loading || sectionTouched.current) return;
-    if (mine.some((o) => o.assignmentStatus === "assigned" || o.assignmentStatus === "picked_up")) {
-      setSection("active");
-    }
-  }, [loading, mine]);
+    if (activeOrders.length > 0) setSection("active");
+  }, [loading, activeOrders]);
 
   const act = async (key, fn) => {
     setBusyId(key);
@@ -130,7 +152,7 @@ export default function DeliveryDashboard() {
     );
   }
   if (guard === "denied") return <AccessDenied requiredRole="delivery" />;
-  if (loading && !stats && mine.length === 0 && available.length === 0) {
+  if (loading && !stats && activeOrders.length === 0 && historyOrders.length === 0 && available.length === 0) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-[70px]">
         <PlateLoader className="h-28 w-28" />
@@ -138,8 +160,8 @@ export default function DeliveryDashboard() {
     );
   }
 
-  const active = mine.filter((o) => o.assignmentStatus === "assigned" || o.assignmentStatus === "picked_up");
-  const history = mine.filter((o) => o.assignmentStatus === "delivered" || o.assignmentStatus === "cancelled");
+  const active = activeOrders;
+  const history = historyOrders;
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
@@ -174,7 +196,7 @@ export default function DeliveryDashboard() {
           tabs={[
             { id: "available", label: "Available", count: stats ? stats.available : available.length },
             { id: "active", label: "Active", count: stats ? stats.active : active.length },
-            { id: "history", label: "History", count: history.length },
+            { id: "history", label: "History", count: historyPagination ? historyPagination.total : history.length },
           ]}
         />
 
@@ -269,6 +291,8 @@ export default function DeliveryDashboard() {
             <OrderCard key={o.id} order={o} />
           ))}
         </div>
+
+        <LoadMoreButton hasMore={historyPagination?.hasNext} loading={loadingMoreHistory} onLoad={loadMoreHistory} label="Load more history" />
           </>
         )}
       </div>

@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { apiFetch } from "@/lib/client/api-client";
 import DishCard from "@/components/cards/DishCard";
 import FilterSelect from "@/components/ui/FilterSelect";
 import PriceRangeFilter from "@/components/ui/PriceRangeFilter";
 import RatingRangeFilter from "@/components/ui/RatingRangeFilter";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 const SORTS = [
   { id: "popular", label: "Most popular" },
@@ -13,47 +15,89 @@ const SORTS = [
   { id: "price-asc", label: "Price: low to high" },
   { id: "price-desc", label: "Price: high to low" },
 ];
+const SORT_API = { popular: "popular", rating: "rating", "price-asc": "price_low", "price-desc": "price_high" };
 
 /**
  * All-dishes browser for /mandis: search (right side on laptop, like
  * /restaurants) + combinable filters (veg/non-veg, typed price range,
- * rating slider, city, sort). Dishes stack vertically — a 2-column
- * grid of small cards on mobile, wider grid on larger screens.
+ * rating slider, city, sort). Filtering runs on the server via
+ * GET /api/mandis with cursor pagination — the server renders the
+ * first page, "Load more" appends the next cursor page. Dishes stack
+ * vertically — a 2-column grid of small cards on mobile, wider grid
+ * on larger screens.
  */
-export default function FoodExplorer({ dishes }) {
+export default function FoodExplorer({ dishes: initialDishes, nextCursor: initialCursor, hasMore: initialHasMore, cities = [] }) {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get("q") || "");
+  const [debouncedQuery, setDebouncedQuery] = useState(() => searchParams.get("q") || "");
   const [type, setType] = useState("all"); // all | veg | nonveg
   const [priceMin, setPriceMin] = useState(null); // typed by user (₹)
   const [priceMax, setPriceMax] = useState(null); // typed by user (₹)
-  const [ratingMin, setRatingMin] = useState(0); // slider limit 0–5
+  const [ratingMin, setRatingMin] = useState(0); // slider limit 0–5 (UI state, live while dragging)
+  const [debouncedRating, setDebouncedRating] = useState(0); // sent to the API
   const [city, setCity] = useState("All");
   const [sort, setSort] = useState("popular");
 
-  const cities = useMemo(() => [...new Set(dishes.map((d) => d.restaurantCity).filter(Boolean))], [dishes]);
+  const [visible, setVisible] = useState(initialDishes || []);
+  const [nextCursor, setNextCursor] = useState(initialCursor || null);
+  const [hasMore, setHasMore] = useState(!!initialHasMore);
+  const [fetching, setFetching] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const requestRef = useRef(0);
+  const bootedRef = useRef(false);
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = dishes.filter(
-      (d) =>
-        (type === "all" || (type === "veg" ? d.veg : !d.veg)) &&
-        (priceMin == null || d.price >= priceMin) &&
-        (priceMax == null || d.price <= priceMax) &&
-        d.rating >= ratingMin &&
-        (city === "All" || d.restaurantCity === city) &&
-        (!q ||
-          d.name.toLowerCase().includes(q) ||
-          d.desc.toLowerCase().includes(q) ||
-          d.tag.toLowerCase().includes(q) ||
-          (d.restaurantName || "").toLowerCase().includes(q))
-    );
-    switch (sort) {
-      case "rating": return list.sort((a, b) => b.rating - a.rating);
-      case "price-asc": return list.sort((a, b) => a.price - b.price);
-      case "price-desc": return list.sort((a, b) => b.price - a.price);
-      default: return list.sort((a, b) => Number(b.orderCount || 0) - Number(a.orderCount || 0) || b.rating - a.rating);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedRating(ratingMin), 250);
+    return () => clearTimeout(t);
+  }, [ratingMin]);
+
+  const buildQueryString = useCallback((cursor) => {
+    const qs = new URLSearchParams({ limit: "24" });
+    if (debouncedQuery) qs.set("q", debouncedQuery);
+    if (type !== "all") qs.set("veg", type);
+    if (priceMin != null) qs.set("minPrice", String(priceMin));
+    if (priceMax != null) qs.set("maxPrice", String(priceMax));
+    if (debouncedRating > 0) qs.set("ratingMin", String(debouncedRating));
+    if (city !== "All") qs.set("city", city);
+    qs.set("sort", SORT_API[sort] || "popular");
+    if (cursor) qs.set("cursor", cursor);
+    return qs.toString();
+  }, [debouncedQuery, type, priceMin, priceMax, debouncedRating, city, sort]);
+
+  const fetchPage = useCallback(async (cursor, append) => {
+    const reqId = ++requestRef.current;
+    if (append) setLoadingMore(true); else setFetching(true);
+    setError("");
+    try {
+      const data = await apiFetch(`/api/mandis?${buildQueryString(cursor)}`);
+      if (requestRef.current !== reqId) return; // stale response — a newer filter fetch won
+      const pageDishes = data.dishes || [];
+      setVisible((prev) => {
+        if (!append) return pageDishes;
+        const seen = new Set(prev.map((d) => d.id));
+        return [...prev, ...pageDishes.filter((d) => !seen.has(d.id))];
+      });
+      setNextCursor(data.nextCursor || null);
+      setHasMore(!!data.hasMore);
+    } catch (err) {
+      if (requestRef.current === reqId) setError(err.message || "Could not load dishes. Please try again.");
+    } finally {
+      if (requestRef.current === reqId) { setFetching(false); setLoadingMore(false); }
     }
-  }, [dishes, query, type, priceMin, priceMax, ratingMin, city, sort]);
+  }, [buildQueryString]);
+
+  // Refetch page 1 whenever the (debounced) filters change. The first
+  // run is skipped: the server already rendered page 1 for these filters.
+  useEffect(() => {
+    if (!bootedRef.current) { bootedRef.current = true; return; }
+    fetchPage(null, false);
+  }, [fetchPage]);
 
   const hasFilters =
     type !== "all" || priceMin != null || priceMax != null || ratingMin > 0 || city !== "All" || sort !== "popular" || query.trim();
@@ -120,7 +164,8 @@ export default function FoodExplorer({ dishes }) {
 
       <div className="mt-4 flex items-center gap-3">
         <p className="text-xs font-semibold text-soft" aria-live="polite">
-          Showing <span className="font-bold text-ink">{visible.length}</span> dishes
+          Showing <span className="font-bold text-ink">{visible.length}</span> dishes{hasMore ? " · more below" : ""}
+          {fetching ? " · updating…" : ""}
         </p>
         {hasFilters && (
           <button
@@ -133,7 +178,11 @@ export default function FoodExplorer({ dishes }) {
         )}
       </div>
 
-      {visible.length === 0 ? (
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+      )}
+
+      {visible.length === 0 && !fetching ? (
         <p className="mt-4 rounded-[16px] border border-dashed border-ink/20 bg-card px-5 py-10 text-center text-sm font-semibold text-soft">
           No dishes match these filters. Try clearing them.
         </p>
@@ -144,6 +193,8 @@ export default function FoodExplorer({ dishes }) {
           ))}
         </div>
       )}
+
+      <LoadMoreButton hasMore={hasMore} loading={loadingMore} onLoad={() => fetchPage(nextCursor, true)} label="Load more dishes" />
     </div>
   );
 }

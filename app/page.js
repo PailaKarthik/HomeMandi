@@ -5,7 +5,7 @@ import RecommendationsRail from "@/components/home/RecommendationsRail";
 import RestaurantCard from "@/components/cards/RestaurantCard";
 import DishCard from "@/components/cards/DishCard";
 import { IconArrow } from "@/components/ui/icons";
-import { fetchRestaurants, fetchAllDishes, fetchBanners } from "@/lib/server/catalog";
+import { fetchRestaurants, fetchPopularDishes, fetchMostRatedDishes, fetchBanners } from "@/lib/server/catalog";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import RestaurantDashboard from "@/components/dashboard/RestaurantDashboard";
@@ -65,17 +65,17 @@ export default async function HomePage() {
   if (role === "restaurant") return <RestaurantDashboard />;
   if (role === "delivery") return <DeliveryDashboard />;
 
-  const [restaurants, dishes, banners] = await Promise.all([
+  // Rails fetch only what they render (LIMIT in SQL — ordered by real
+  // order count for popular, by live rating for most rated).
+  const [restaurants, popularChoices, mostRated, banners] = await Promise.all([
     fetchRestaurants(),
-    fetchAllDishes(),
+    fetchPopularDishes(10),
+    fetchMostRatedDishes(10),
     fetchBanners(),
   ]);
   const topRestaurants = restaurants.slice(0, 8);
   const circleRestaurants = restaurants.slice(0, 12);
-  // fetchAllDishes is already ordered by real order count, then rating.
-  const popularChoices = dishes.slice(0, 10);
-  const mostRated = [...dishes].sort((a, b) => b.rating - a.rating || Number(b.orderCount || 0) - Number(a.orderCount || 0)).slice(0, 10);
-  const isEmpty = restaurants.length === 0 && dishes.length === 0;
+  const isEmpty = restaurants.length === 0 && popularChoices.length === 0 && mostRated.length === 0;
 
   return (
     <div className="pb-10 pt-[66px] sm:pb-16">

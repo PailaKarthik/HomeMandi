@@ -13,9 +13,18 @@ const publicMediaHost = (() => {
 
 const nextConfig = {
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    // Tree-shake the big animation/icon packages in client bundles.
+    optimizePackageImports: ["framer-motion"],
+  },
   images: publicMediaHost
-    ? { remotePatterns: [{ protocol: "https", hostname: publicMediaHost }] }
-    : undefined,
+    ? {
+        remotePatterns: [{ protocol: "https", hostname: publicMediaHost }],
+        formats: ["image/avif", "image/webp"],
+      }
+    : { formats: ["image/avif", "image/webp"] },
   async redirects() {
     return [{ source: "/food/:path*", destination: "/mandis/:path*", permanent: false }];
   },

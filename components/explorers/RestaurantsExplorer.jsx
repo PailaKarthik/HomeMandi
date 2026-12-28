@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { apiFetch } from "@/lib/client/api-client";
 import RestaurantCard from "@/components/cards/RestaurantCard";
 import FilterSelect from "@/components/ui/FilterSelect";
 import RatingRangeFilter from "@/components/ui/RatingRangeFilter";
 import Reveal from "@/components/ui/Reveal";
+import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 function SearchIcon() {
   return (
@@ -16,31 +18,70 @@ function SearchIcon() {
   );
 }
 
-export default function RestaurantsExplorer({ restaurants, cities }) {
+export default function RestaurantsExplorer({ restaurants: initialRestaurants, nextCursor: initialCursor, hasMore: initialHasMore, cities = [] }) {
   const searchParams = useSearchParams();
   const [city, setCity] = useState("All");
   const [query, setQuery] = useState(() => searchParams.get("q") || "");
+  const [debouncedQuery, setDebouncedQuery] = useState(() => searchParams.get("q") || "");
   const [ratingMin, setRatingMin] = useState(0);
+  const [debouncedRating, setDebouncedRating] = useState(0);
   const [sort, setSort] = useState("rating");
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = restaurants.filter((r) => {
-      const inCity = city === "All" || r.city === city;
-      const matches =
-        !q ||
-        r.name.toLowerCase().includes(q) ||
-        r.cuisine.toLowerCase().includes(q) ||
-        r.area.toLowerCase().includes(q);
-      return inCity && matches && r.rating >= ratingMin;
-    });
-    switch (sort) {
-      case "reviews": return list.sort((a, b) => b.reviews - a.reviews);
-      case "name": return list.sort((a, b) => a.name.localeCompare(b.name));
-      case "min-order": return list.sort((a, b) => a.minOrder - b.minOrder);
-      default: return list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+  const [filtered, setFiltered] = useState(initialRestaurants || []);
+  const [nextCursor, setNextCursor] = useState(initialCursor || null);
+  const [hasMore, setHasMore] = useState(!!initialHasMore);
+  const [fetching, setFetching] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const requestRef = useRef(0);
+  const bootedRef = useRef(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedRating(ratingMin), 250);
+    return () => clearTimeout(t);
+  }, [ratingMin]);
+
+  const buildQueryString = useCallback((cursor) => {
+    const qs = new URLSearchParams({ limit: "20" });
+    if (debouncedQuery) qs.set("q", debouncedQuery);
+    if (city !== "All") qs.set("city", city);
+    if (debouncedRating > 0) qs.set("ratingMin", String(debouncedRating));
+    qs.set("sort", sort);
+    if (cursor) qs.set("cursor", cursor);
+    return qs.toString();
+  }, [debouncedQuery, city, debouncedRating, sort]);
+
+  const fetchPage = useCallback(async (cursor, append) => {
+    const reqId = ++requestRef.current;
+    if (append) setLoadingMore(true); else setFetching(true);
+    setError("");
+    try {
+      const data = await apiFetch(`/api/restaurants?${buildQueryString(cursor)}`);
+      if (requestRef.current !== reqId) return;
+      const pageRestaurants = data.restaurants || [];
+      setFiltered((prev) => {
+        if (!append) return pageRestaurants;
+        const seen = new Set(prev.map((r) => r.id));
+        return [...prev, ...pageRestaurants.filter((r) => !seen.has(r.id))];
+      });
+      setNextCursor(data.nextCursor || null);
+      setHasMore(!!data.hasMore);
+    } catch (err) {
+      if (requestRef.current === reqId) setError(err.message || "Could not load restaurants. Please try again.");
+    } finally {
+      if (requestRef.current === reqId) { setFetching(false); setLoadingMore(false); }
     }
-  }, [restaurants, city, query, ratingMin, sort]);
+  }, [buildQueryString]);
+
+  useEffect(() => {
+    if (!bootedRef.current) { bootedRef.current = true; return; }
+    fetchPage(null, false);
+  }, [fetchPage]);
 
   const hasFilters = city !== "All" || ratingMin > 0 || sort !== "rating" || query.trim();
 
@@ -88,8 +129,9 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
 
       <div className="mt-4 flex items-center gap-3">
         <p aria-live="polite" className="text-xs font-semibold text-soft">
-          Showing <span className="font-bold text-ink">{filtered.length}</span> of {restaurants.length} restaurants
+          Showing <span className="font-bold text-ink">{filtered.length}</span> restaurants{hasMore ? " · more below" : ""}
           {city !== "All" && <> in <span className="text-accent">{city}</span></>}
+          {fetching ? " · updating…" : ""}
         </p>
         {hasFilters && (
           <button type="button" onClick={() => { setCity("All"); setQuery(""); setRatingMin(0); setSort("rating"); }} className="text-xs font-bold text-accent hover:underline">
@@ -97,6 +139,10 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
           </button>
         )}
       </div>
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+      )}
 
       {filtered.length > 0 ? (
         <>
@@ -114,8 +160,10 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
               </Reveal>
             ))}
           </div>
+
+          <LoadMoreButton hasMore={hasMore} loading={loadingMore} onLoad={() => fetchPage(nextCursor, true)} label="Load more restaurants" />
         </>
-      ) : (
+      ) : !fetching ? (
         <div className="mt-6 flex flex-col items-center gap-3 rounded-[28px] border border-dashed border-ink/20 bg-surface px-6 py-16 text-center">
           <div className="flex flex-col items-center">
             <div className="mb-1 flex items-end gap-2">
@@ -143,7 +191,7 @@ export default function RestaurantsExplorer({ restaurants, cities }) {
             Show all kitchens
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

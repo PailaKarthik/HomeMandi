@@ -23,7 +23,7 @@ export const GET = route(async (req) => {
        LEFT JOIN (SELECT menu_item_id, count(*)::int AS n FROM order_items GROUP BY menu_item_id) oc
          ON oc.menu_item_id = m.id
       WHERE r.status = 'approved' AND m.is_active = true
-        AND (m.name ILIKE $1 OR m.description ILIKE $1 OR r.name ILIKE $1 OR r.cuisine ILIKE $1 OR m.tag ILIKE $1)
+        AND ((m.name || ' ' || m.description || ' ' || m.tag) ILIKE $1 OR r.name ILIKE $1 OR r.cuisine ILIKE $1)
       ORDER BY oc.n DESC NULLS LAST, m.rating DESC
       LIMIT 6`,
     [pattern]

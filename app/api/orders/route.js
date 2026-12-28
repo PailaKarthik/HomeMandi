@@ -5,6 +5,7 @@ import { priceOrder, assertCouponUsable } from "@/lib/domain/pricing";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 import { ORDER_SELECT, shapeOrder } from "@/lib/server/orders";
 import { notifyUsers } from "@/lib/server/notify";
+import { parseCursorParams, cursorPage } from "@/lib/server/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +25,44 @@ const createSchema = z.object({
   couponCode: z.string().trim().max(32).optional(),
 });
 
+/**
+ * Customer order history — cursor paginated (newest first) with the
+ * filters applied server-side: ?status=active|delivered|cancelled|<status>,
+ * ?since=<ISO timestamp>, ?q=<order number or restaurant name>.
+ * Returns { orders, nextCursor, hasMore }.
+ */
 export const GET = route(async (req) => {
   const user = await requireRole(req, ["customer"]);
+  const { searchParams } = new URL(req.url);
+  const { limit, cursor } = parseCursorParams(req, { defaultLimit: 20, maxLimit: 50 });
+
+  const where = ["o.customer_id = $1"];
+  const params = [user.id];
+  const status = searchParams.get("status") || "";
+  if (status === "active") where.push("o.status NOT IN ('delivered', 'cancelled')");
+  else if (status) { params.push(status); where.push(`o.status = $${params.length}`); }
+  const since = searchParams.get("since") || "";
+  if (since && !Number.isNaN(Date.parse(since))) { params.push(since); where.push(`o.created_at >= $${params.length}`); }
+  const q = (searchParams.get("q") || "").trim();
+  if (q) {
+    params.push(`%${q}%`);
+    where.push(`(o.public_id ILIKE $${params.length} OR r.name ILIKE $${params.length})`);
+  }
+  if (cursor?.createdAt && cursor?.id) {
+    params.push(cursor.createdAt, cursor.id);
+    where.push(`(o.created_at, o.id) < ($${params.length - 1}, $${params.length})`);
+  }
+  params.push(limit + 1);
+
   const { rows } = await query(
-    `${ORDER_SELECT} WHERE o.customer_id = $1 ORDER BY o.created_at DESC LIMIT 100`,
-    [user.id]
+    `${ORDER_SELECT}
+      WHERE ${where.join(" AND ")}
+      ORDER BY o.created_at DESC, o.id DESC
+      LIMIT $${params.length}`,
+    params
   );
-  return ok({ orders: rows.map(shapeOrder) });
+  const page = cursorPage(rows, limit, (r) => ({ createdAt: r.created_at, id: r.id }));
+  return ok({ orders: page.rows.map(shapeOrder), nextCursor: page.nextCursor, hasMore: page.hasMore });
 });
 
 async function makePublicId(client) {

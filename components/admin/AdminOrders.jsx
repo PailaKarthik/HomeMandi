@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatINR, formatDateTime } from "@/lib/domain/format";
 import { STATUS_LABEL } from "@/lib/domain/order-status";
 import PlateLoader from "@/components/ui/PlateLoader";
-import { AdminError, dangerBtnCls, primaryBtnCls, useAdminList } from "./ui";
+import { AdminError, Pager, dangerBtnCls, primaryBtnCls, useAdminPaginatedList } from "./ui";
 
 const ADMIN_CANCELLABLE = ["placed", "confirmed", "preparing", "ready"];
 // Admins can move the kitchen pipeline forward (e.g. ownerless kitchens).
@@ -17,15 +17,19 @@ const ADMIN_NEXT = {
 const PAYMENT_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
 export default function AdminOrders() {
-  const { items: orders, error, busyId, act, mergeItem } = useAdminList("/api/admin/orders", "orders");
   const [statusFilter, setStatusFilter] = useState("all");
+  const { items: orders, error, busyId, act, mergeItem, pagination, goToPage } = useAdminPaginatedList(
+    "/api/admin/orders",
+    "orders",
+    { limit: 20, params: { status: statusFilter === "all" ? "" : statusFilter } }
+  );
   const [expandedId, setExpandedId] = useState(null);
 
   if (orders === null) {
     return <div className="flex min-h-[40vh] items-center justify-center"><PlateLoader className="h-24 w-24" /></div>;
   }
 
-  const visible = orders.filter((o) => statusFilter === "all" || o.status === statusFilter);
+  const visible = orders;
 
   return (
     <div>
@@ -45,7 +49,7 @@ export default function AdminOrders() {
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <span className="text-xs font-semibold text-soft">{visible.length} shown</span>
+        <span className="text-xs font-semibold text-soft">{pagination ? `${pagination.total} total` : `${visible.length} shown`}</span>
       </div>
 
       <div className="mt-3 overflow-hidden rounded-[18px] border border-ink/10 bg-card">
@@ -99,6 +103,8 @@ export default function AdminOrders() {
           </div>
         ))}
       </div>
+
+      <Pager pagination={pagination} onPage={goToPage} busy={!orders} />
     </div>
   );
 }
