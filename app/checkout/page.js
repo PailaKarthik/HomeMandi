@@ -11,6 +11,7 @@ import AddressSection from "@/components/checkout/AddressSection";
 import CouponField from "@/components/checkout/CouponField";
 import BackButton from "@/components/ui/BackButton";
 import AccessDenied from "@/components/ui/AccessDenied";
+import { useRoleGuard, GuardLoader } from "@/components/ui/RoleGuard";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import { priceOrder, FREE_DELIVERY_FROM } from "@/lib/domain/pricing";
@@ -28,6 +29,7 @@ const METHOD_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 export default function CheckoutPage() {
   const { items, subtotal, setQty, clear } = useCart();
   const { user, ready } = useAuth();
+  const guard = useRoleGuard(["customer"], { nextPath: "/checkout" });
 
   const [selectedAddress, setSelectedAddress] = useState(null); // chosen saved address (AddressSection)
   const [cityOptions, setCityOptions] = useState([]); // live kitchen cities (address datalist)
@@ -211,30 +213,9 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!user) {
-    return (
-      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-        <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
-          <PlateLoader className="mx-auto h-24 w-24" />
-          <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">
-            Log in to continue
-          </h1>
-          <p className="pretty mt-3 text-sm leading-relaxed text-soft">
-            Log in and the items in your cart will be ready for payment. This is demo payment — nothing is charged.
-          </p>
-          <Link href="/login?next=/checkout" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
-            Log in to continue <IconArrow width={16} height={16} />
-          </Link>
-          <p className="mt-4 text-sm font-medium text-soft">
-            New here?{" "}
-            <Link href="/register?next=/checkout" className="font-bold text-accent hover:underline">Create an account</Link>
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
+  // Signed-out users are sent to login by the guard; wrong roles see AccessDenied.
+  if (guard === "loading") return <GuardLoader />;
+  if (guard === "denied") return <AccessDenied requiredRole="customer" />;
 
   if (items.length === 0) {
     return (

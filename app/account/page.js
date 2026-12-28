@@ -9,7 +9,7 @@ import PlateLoader from "@/components/ui/PlateLoader";
 import BackButton from "@/components/ui/BackButton";
 import { HelpDialog } from "@/components/layout/HelpButton";
 import { IconArrow, IconBag, IconPin, IconStore } from "@/components/ui/icons";
-import { ROLE_LABEL, roleHome } from "@/lib/domain/roles";
+import { ROLE_LABEL, normalizeRole, roleHome } from "@/lib/domain/roles";
 
 function HelpIcon() {
   return <span className="text-base font-extrabold leading-none">?</span>;
@@ -58,7 +58,7 @@ export default function AccountPage() {
   }
 
   const initial = (user.name || "D").trim().charAt(0).toUpperCase();
-  const isCustomer = !user.role || user.role === "customer";
+  const isCustomer = normalizeRole(user.role) === "customer";
   const detailRows = [
     ["Name", user.name],
     ["Email", user.email],

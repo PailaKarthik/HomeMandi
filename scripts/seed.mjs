@@ -167,16 +167,25 @@ async function main() {
          ON CONFLICT (public_id) DO NOTHING RETURNING id`,
         [customerId, firstRestaurantId, subtotal, gst, delivery, deposit, total, CUSTOMER.name, CUSTOMER.phone, "12 Demo Street, Banjara Hills", "Hyderabad"]
       );
-      const demoOrderId = orderRows[0]?.id;
+      // Re-seeding recreates menu_items, which SETs NULLs the old demo
+      // order's item link — relink the existing order to the fresh dish
+      // so the demo customer stays eligible to review this dish.
+      const { rows: existingOrder } = await client.query(
+        "SELECT id FROM orders WHERE public_id = 'HM900001'"
+      );
+      const demoOrderId = orderRows[0]?.id || existingOrder[0]?.id;
       if (demoOrderId) {
+        await client.query("DELETE FROM order_items WHERE order_id = $1", [demoOrderId]);
         await client.query(
           "INSERT INTO order_items (order_id, menu_item_id, name, price, qty, line_total) VALUES ($1,$2,$3,$4,$5,$6)",
           [demoOrderId, demoDish.id, demoDish.name, demoDish.price, qty, subtotal]
         );
-        await client.query(
-          "INSERT INTO notifications (user_id, type, title, body, order_id) VALUES ($1,'order_delivered','Order HM900001: Delivered','Delivered. Enjoy your meal — you can now review the kitchen.',$2)",
-          [customerId, demoOrderId]
-        );
+        if (orderRows[0]?.id) {
+          await client.query(
+            "INSERT INTO notifications (user_id, type, title, body, order_id) VALUES ($1,'order_delivered','Order HM900001: Delivered','Delivered. Enjoy your meal — you can now review the kitchen.',$2)",
+            [customerId, demoOrderId]
+          );
+        }
       }
 
       // Demo reviews so rating summaries/recommendations are alive out of the box.
@@ -194,6 +203,57 @@ async function main() {
           [firstRestaurantId, uid, rating, body]
         );
       }
+
+      // More demo kitchen reviews so every kitchen shows a live average.
+      const { rows: otherRestaurants } = await client.query(
+        "SELECT id FROM restaurants WHERE status = 'approved' AND id <> $1 ORDER BY name LIMIT 10",
+        [firstRestaurantId]
+      );
+      const kitchenReviewTexts = [
+        [5, "Food arrived hot and the flavours were proper home-style."],
+        [4, "Very good portions. Would order again this week."],
+      ];
+      const reviewUsers = [customerId, ayeshaId, mohammedId];
+      for (let ri = 0; ri < otherRestaurants.length; ri += 1) {
+        for (let ui = 0; ui < 2; ui += 1) {
+          const [rating, body] = kitchenReviewTexts[(ri + ui) % kitchenReviewTexts.length];
+          await client.query(
+            `INSERT INTO reviews (restaurant_id, user_id, rating, body, verified_purchase)
+             VALUES ($1,$2,$3,$4,true) ON CONFLICT (restaurant_id, user_id) DO NOTHING`,
+            [otherRestaurants[ri].id, reviewUsers[(ri + ui) % reviewUsers.length], rating, body]
+          );
+        }
+      }
+
+      // Demo DISH reviews — these drive the live dish ratings in the app.
+      const { rows: dishRows } = await client.query(
+        `SELECT m.id FROM menu_items m JOIN restaurants r ON r.id = m.restaurant_id
+          WHERE r.status = 'approved' AND m.is_active = true
+          ORDER BY r.name, m.sort_order LIMIT 16`
+      );
+      const dishReviewTexts = [
+        [5, "This dish was the star of the order — fragrant and generous."],
+        [5, "Proper slow-cooked flavour. Tasted just like the photos."],
+        [4, "Rich and filling. One of the best things on the menu."],
+        [4, "Loved it — fresh, hot, and the quantity was honest."],
+      ];
+      for (let di = 0; di < dishRows.length; di += 1) {
+        const [rating, body] = dishReviewTexts[di % dishReviewTexts.length];
+        await client.query(
+          `INSERT INTO dish_reviews (menu_item_id, user_id, rating, body, verified_purchase)
+           VALUES ($1,$2,$3,$4,true) ON CONFLICT (menu_item_id, user_id) DO NOTHING`,
+          [dishRows[di].id, reviewUsers[di % reviewUsers.length], rating, body]
+        );
+        // a second reviewer on the first few dishes so counts vary
+        if (di < 6) {
+          const [r2, b2] = dishReviewTexts[(di + 2) % dishReviewTexts.length];
+          await client.query(
+            `INSERT INTO dish_reviews (menu_item_id, user_id, rating, body, verified_purchase)
+             VALUES ($1,$2,$3,$4,true) ON CONFLICT (menu_item_id, user_id) DO NOTHING`,
+            [dishRows[di].id, reviewUsers[(di + 1) % reviewUsers.length], r2, b2]
+          );
+        }
+      }
     }
 
     await client.query("COMMIT");
@@ -203,7 +263,7 @@ async function main() {
     console.log(`  rider     ${RIDERS[0].email} / ${RIDERS[0].password} (+ rider2@homemandi.demo)`);
     console.log(`  owners    owner@homemandi.demo .. owner${RESTAURANTS.length}@homemandi.demo / Owner@123 (one per restaurant)`);
     console.log(`  restaurants ${RESTAURANTS.length} approved · menu items ${menuCount} · coupons ${OFFERS.length}`);
-    console.log("  banners   3 live · demo order HM900001 delivered · 3 demo reviews");
+    console.log("  banners   3 live · demo order HM900001 delivered · demo kitchen + dish reviews (live ratings)");
     void MENU_POOL;
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});

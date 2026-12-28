@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
+import { useRoleGuard } from "@/components/ui/RoleGuard";
 import BackButton from "@/components/ui/BackButton";
 
 const primaryBtnCls =
@@ -36,6 +37,7 @@ function OrderCard({ order, actions }) {
 
 export default function DeliveryDashboard() {
   const { user, ready } = useAuth();
+  const guard = useRoleGuard(["delivery"], { nextPath: "/dashboard/delivery" });
   const router = useRouter();
   const [available, setAvailable] = useState([]);
   const [mine, setMine] = useState([]);
@@ -83,7 +85,7 @@ export default function DeliveryDashboard() {
       </div>
     );
   }
-  if (user.role !== "delivery") return <AccessDenied requiredRole="delivery" />;
+  if (guard === "denied") return <AccessDenied requiredRole="delivery" />;
 
   const active = mine.filter((o) => o.assignmentStatus === "assigned" || o.assignmentStatus === "picked_up");
   const history = mine.filter((o) => o.assignmentStatus === "delivered" || o.assignmentStatus === "cancelled");

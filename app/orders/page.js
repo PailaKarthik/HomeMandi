@@ -9,7 +9,7 @@ import { useCart } from "@/providers/CartProvider";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatINR, formatDateTime } from "@/lib/domain/format";
 import { STATUS_LABEL } from "@/lib/domain/order-status";
-import PlateLoader from "@/components/ui/PlateLoader";
+import { useRoleGuard, GuardLoader } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -55,6 +55,7 @@ function StatusTracker({ status }) {
 
 export default function OrdersPage() {
   const { user, ready } = useAuth();
+  const guard = useRoleGuard(["customer"], { nextPath: "/orders" });
   const { addDish } = useCart();
   const router = useRouter();
   const [orders, setOrders] = useState([]);
@@ -121,32 +122,8 @@ export default function OrdersPage() {
     router.push("/checkout");
   };
 
-  if (!ready || (user && loading)) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
-        <PlateLoader className="h-28 w-28" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-        <div className="mx-auto max-w-md rounded-[24px] border border-ink/10 bg-card p-8 text-center sm:p-10">
-          <PlateLoader className="mx-auto h-24 w-24" />
-          <h1 className="balance mt-6 text-3xl font-extrabold tracking-tight">Your orders</h1>
-          <p className="pretty mt-3 text-sm leading-relaxed text-soft">
-            Log in to see your orders and place new orders.
-          </p>
-          <Link href="/login?next=/orders" className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
-            Log in to view orders <IconArrow width={16} height={16} />
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
+  if (guard === "loading" || loading) return <GuardLoader />;
+  if (guard === "denied") return <AccessDenied requiredRole="customer" />;
 
   const hasFilters = statusFilter !== "all" || timeFilter !== "all" || query.trim();
 

@@ -1,12 +1,13 @@
 import { query } from "@/lib/server/db";
-import { mapDish } from "@/lib/server/catalog";
+import { mapDish, DISH_WITH_RATINGS_SELECT } from "@/lib/server/catalog";
 import { route, ok } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
 
+const LIVE_RATING = "COALESCE(dra.dra_avg, ra2.review_avg, m.rating)";
 const SORTS = {
-  recommended: "m.rating DESC, r.reviews DESC",
-  rating: "m.rating DESC",
+  recommended: `${LIVE_RATING} DESC, r.reviews DESC`,
+  rating: `${LIVE_RATING} DESC`,
   price_low: "m.price ASC",
   price_high: "m.price DESC",
 };
@@ -31,8 +32,7 @@ export const GET = route(async (req) => {
   }
 
   const { rows } = await query(
-    `SELECT m.*, r.name AS restaurant_name, r.slug AS restaurant_slug
-       FROM menu_items m JOIN restaurants r ON r.id = m.restaurant_id
+    `${DISH_WITH_RATINGS_SELECT}
       WHERE ${where.join(" AND ")}
       ORDER BY ${sort}
       LIMIT 200`,

@@ -1,31 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
-import PlateLoader from "@/components/ui/PlateLoader";
+import { useRoleGuard, GuardLoader } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
 import AddressSection from "@/components/checkout/AddressSection";
 
 /** Saved delivery addresses — managed here and reused at checkout. */
 export default function AccountAddressesPage() {
-  const { user, ready } = useAuth();
-  const router = useRouter();
+  const { user } = useAuth();
+  const guard = useRoleGuard(["customer"], { nextPath: "/account/addresses" });
   const [selectedAddress, setSelectedAddress] = useState(null);
 
-  useEffect(() => {
-    if (ready && !user) router.replace("/login?next=/account/addresses");
-  }, [ready, user, router]);
-
-  if (!ready || !user) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-[70px]">
-        <PlateLoader className="h-24 w-24" />
-      </div>
-    );
-  }
-  if (user.role !== "customer") return <AccessDenied requiredRole="customer" />;
+  if (guard === "loading") return <GuardLoader />;
+  if (guard === "denied") return <AccessDenied requiredRole="customer" />;
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">

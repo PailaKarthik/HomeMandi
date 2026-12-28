@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
 const CUSTOMER_PAGE = /^\/(mandis|restaurants|offers|partner|checkout|orders)(\/|$)/;
 
 export function middleware(req) {
-  const role = req.cookies.get("hm-user-role")?.value;
+  const role = (req.cookies.get("hm-user-role")?.value || "").trim().toLowerCase();
   if (role !== "admin") return NextResponse.next();
 
   const { pathname } = req.nextUrl;

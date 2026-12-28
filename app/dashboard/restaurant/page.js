@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/client/api-client";
 import { uploadImageFile } from "@/lib/client/media-upload";
 import { formatINR } from "@/lib/domain/format";
 import PlateLoader from "@/components/ui/PlateLoader";
+import { useRoleGuard } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import BackButton from "@/components/ui/BackButton";
 
@@ -28,6 +29,7 @@ const NEXT_ACTIONS = {
 
 export default function RestaurantDashboard() {
   const { user, ready } = useAuth();
+  const guard = useRoleGuard(["restaurant"], { nextPath: "/dashboard/restaurant" });
   const router = useRouter();
   const [restaurants, setRestaurants] = useState(null);
   const [menu, setMenu] = useState([]);
@@ -156,7 +158,7 @@ export default function RestaurantDashboard() {
       </div>
     );
   }
-  if (user.role !== "restaurant") return <AccessDenied requiredRole="restaurant" />;
+  if (guard === "denied") return <AccessDenied requiredRole="restaurant" />;
   if (restaurants === null) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center pt-[70px]">
