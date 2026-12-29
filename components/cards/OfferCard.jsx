@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { IconCheck } from "@/components/ui/icons";
 
 /** Formal offer card: quiet surface, one accent hairline, serif value. */
@@ -50,16 +49,15 @@ export default function OfferCard({ offer, compact = false }) {
         </div>
         <div className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-dashed border-ink/25 bg-surface px-2.5 py-1.5">
           <span className="truncate text-[11px] font-bold tracking-[0.14em]">{offer.code}</span>
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.95 }}
             onClick={copy}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-95"
             aria-label={`Copy code ${offer.code}`}
           >
             {copied ? <IconCheck width={12} height={12} /> : null}
             {copied ? "Copied" : "Copy"}
-          </motion.button>
+          </button>
         </div>
       </div>
     );
@@ -78,16 +76,15 @@ export default function OfferCard({ offer, compact = false }) {
       <div className="mt-auto pt-4 sm:pt-6">
         <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-ink/25 bg-surface px-3 py-2.5 sm:px-4 sm:py-3">
           <span className="truncate text-[13px] font-bold tracking-[0.16em] sm:text-sm sm:tracking-[0.18em]">{offer.code}</span>
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.95 }}
             onClick={copy}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-95"
             aria-label={`Copy code ${offer.code}`}
           >
             {copied ? <IconCheck width={13} height={13} /> : null}
             {copied ? "Copied" : "Copy"}
-          </motion.button>
+          </button>
         </div>
         <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.14em] text-soft sm:mt-3 sm:text-[10px] sm:tracking-[0.16em]">{offer.note}</p>
       </div>

@@ -1,8 +1,7 @@
-import { Outfit, Fraunces } from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/providers/CartProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
-import SmoothScroll from "@/providers/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import NavProgress from "@/components/layout/NavProgress";
 import TopOfferStrip from "@/components/layout/TopOfferStrip";
@@ -11,19 +10,10 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { fetchCoupons } from "@/lib/server/catalog";
 import { cookies } from "next/headers";
 
-/** Outfit — the single default voice of the whole site. */
+// One font for the whole site (self-hosted by Next.js, swap display).
 const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-outfit",
-  display: "swap",
-});
-
-/** Fraunces italic — used sparingly, only for royal accent words. */
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["italic", "normal"],
-  weight: ["400", "500", "600"],
-  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -45,21 +35,18 @@ export default async function RootLayout({ children }) {
   const isAdmin = rawRole === "admin";
   const isStaff = isAdmin || rawRole === "restaurant" || rawRole === "delivery";
   return (
-    <html lang="en" className={`dark ${outfit.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${outfit.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <AuthProvider>
           <CartProvider>
-            <SmoothScroll>
-              <NavProgress />
-              {!isStaff && <TopOfferStrip offers={offers} />}
-              <Navbar stripOffset={hasStrip && !isStaff} />
-              <main>{children}</main>
-              {/* clearance so the fixed mobile dock never covers page endings */}
-              <div aria-hidden className="h-24 md:hidden" />
-              {!isStaff && <Footer />}
-            </SmoothScroll>
-            {/* outside the scroll container so nothing can ever move it */}
+            <NavProgress />
+            {!isStaff && <TopOfferStrip offers={offers} />}
+            <Navbar stripOffset={hasStrip && !isStaff} />
+            <main>{children}</main>
+            {/* clearance so the fixed mobile dock never covers page endings */}
+            <div aria-hidden className="h-24 md:hidden" />
+            {!isStaff && <Footer />}
             <MobileBottomNav />
           </CartProvider>
         </AuthProvider>

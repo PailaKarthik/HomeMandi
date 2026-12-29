@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { IconBag, IconBike, IconHome, IconShield, IconStore, IconUser, IconUtensils } from "@/components/ui/icons";
@@ -109,14 +108,12 @@ export default function MobileBottomNav() {
                 >
                   <IconBag width={22} height={22} />
                   {count > 0 && (
-                    <motion.span
+                    <span
                       key={count}
-                      initial={{ scale: 0.4 }}
-                      animate={{ scale: 1 }}
-                      className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-flame px-1 text-[11px] font-extrabold text-white"
+                      className="anim-pop absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-flame px-1 text-[11px] font-extrabold text-white"
                     >
                       {count}
-                    </motion.span>
+                    </span>
                   )}
                 </Link>
               </div>

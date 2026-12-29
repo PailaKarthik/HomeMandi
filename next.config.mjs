@@ -15,16 +15,15 @@ const nextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
-  experimental: {
-    // Tree-shake the big animation/icon packages in client bundles.
-    optimizePackageImports: ["framer-motion"],
+  // Serve optimized images in the smallest format the browser accepts,
+  // cached for 60 days — important on slow networks.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 60,
+    ...(publicMediaHost
+      ? { remotePatterns: [{ protocol: "https", hostname: publicMediaHost }] }
+      : {}),
   },
-  images: publicMediaHost
-    ? {
-        remotePatterns: [{ protocol: "https", hostname: publicMediaHost }],
-        formats: ["image/avif", "image/webp"],
-      }
-    : { formats: ["image/avif", "image/webp"] },
   async redirects() {
     return [{ source: "/food/:path*", destination: "/mandis/:path*", permanent: false }];
   },

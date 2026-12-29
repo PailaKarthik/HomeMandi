@@ -15,7 +15,7 @@ export default async function MandisPage({ searchParams }) {
   const sp = await searchParams;
   const q = (sp?.q || "").trim();
   const [page, cities] = await Promise.all([
-    fetchDishesCursorPage({ q, limit: 24 }),
+    fetchDishesCursorPage({ q, limit: 16 }),
     fetchRestaurantCities().catch(() => []),
   ]);
 
@@ -23,12 +23,12 @@ export default async function MandisPage({ searchParams }) {
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="flex items-center gap-3">
         <BackButton fallback="/" />
-        <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+        <h1 className="text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           All dishes
         </h1>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-6">
         <Suspense fallback={null}>
           <FoodExplorer
             dishes={page.dishes}

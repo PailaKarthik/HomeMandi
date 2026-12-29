@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import { apiFetch } from "@/lib/client/api-client";
 import { formatDateTime } from "@/lib/domain/format";
 import { IconCheck, IconX } from "@/components/ui/icons";
@@ -68,23 +67,18 @@ export default function ReportIssueDialog({ open, onClose }) {
   };
 
   return createPortal(
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
-        onClick={onClose}
-        role="dialog" aria-modal="true" aria-label="Report an issue"
+    <div
+      className="anim-fade fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
+      onClick={onClose}
+      role="dialog" aria-modal="true" aria-label="Report an issue"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="anim-sheet max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-ink/10 bg-surface p-5 shadow-lift sm:rounded-[24px] sm:p-6"
       >
-        <motion.div
-          initial={{ y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 48, opacity: 0 }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          onClick={(e) => e.stopPropagation()}
-          className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-ink/10 bg-surface p-6 shadow-lift sm:rounded-[24px]"
-        >
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight">Report an issue</h2>
-              <p className="mt-1 text-xs font-semibold text-soft">Our team reads every report in the admin panel.</p>
             </div>
             <button type="button" onClick={onClose} aria-label="Close report dialog" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 transition-colors hover:border-accent/60 hover:text-accent">
               <IconX width={16} height={16} />
@@ -142,9 +136,8 @@ export default function ReportIssueDialog({ open, onClose }) {
               </ul>
             </div>
           )}
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </div>
+    </div>,
     document.body
   );
 }

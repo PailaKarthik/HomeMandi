@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -93,11 +92,8 @@ export default function Navbar({ stripOffset = false }) {
       }`}
     >
       <div className="shell">
-        <motion.div
-          initial={{ y: -24, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className={`flex h-[60px] items-center justify-between gap-3 rounded-full border px-4 pl-2.5 transition-[border-color,box-shadow] duration-300 sm:px-5 ${
+        <div
+          className={`anim-fade-up flex h-[60px] items-center justify-between gap-3 rounded-full border px-4 pl-2.5 transition-[border-color,box-shadow] duration-300 sm:px-5 ${
             scrolled
               ? "border-ink/10 bg-surface shadow-[0_10px_36px_-16px_rgb(var(--ink)/0.35)]"
               : "border-ink/10 bg-surface"
@@ -174,20 +170,11 @@ export default function Navbar({ stripOffset = false }) {
             >
               <IconBag width={18} height={18} />
               <span className="hidden text-sm font-extrabold lg:inline">Cart</span>
-              <AnimatePresence>
-                {count > 0 && (
-                  <motion.span
-                    key={count}
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.4, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                    className="grid h-5 min-w-5 place-items-center rounded-full bg-white/95 px-1 text-[11px] font-extrabold text-flame"
-                  >
-                    {count}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              {count > 0 && (
+                <span key={count} className="anim-pop grid h-5 min-w-5 place-items-center rounded-full bg-white/95 px-1 text-[11px] font-extrabold text-flame">
+                  {count}
+                </span>
+              )}
             </Link>
             )}
 
@@ -211,22 +198,13 @@ export default function Navbar({ stripOffset = false }) {
               </Link>
             )}
           </div>
-        </motion.div>
+        </div>
 
-        {/* search row — mobile/tablet, expands under the pill */}
-        <AnimatePresence>
-          {mobileSearchOpen && !isStaff && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2 md:hidden"
-            >
-              <NavbarSearch autoFocus onSubmitted={() => setMobileSearchOpen(false)} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {mobileSearchOpen && !isStaff && (
+          <div className="anim-fade-up mt-2 md:hidden">
+            <NavbarSearch autoFocus onSubmitted={() => setMobileSearchOpen(false)} />
+          </div>
+        )}
       </div>
     </header>
   );

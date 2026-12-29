@@ -22,12 +22,12 @@ export default async function RestaurantsPage({ searchParams }) {
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
       <div className="flex items-center gap-3">
         <BackButton fallback="/" />
-        <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+        <h1 className="text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
           Restaurants
         </h1>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-6">
         <RestaurantsExplorer
           restaurants={page.restaurants}
           nextCursor={page.nextCursor}

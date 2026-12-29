@@ -23,7 +23,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-outfit)", "ui-sans-system", "system-ui", "sans-serif"],
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
+        display: ["var(--font-outfit)", "Georgia", "serif"],
       },
       boxShadow: {
         soft: "0 20px 50px -20px rgb(var(--ink) / 0.25)",

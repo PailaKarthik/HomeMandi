@@ -1,19 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { IconCheck, IconChevronLeft, IconChevronRight } from "@/components/ui/icons";
 
 const AUTO_MS = 4000;
 
-/**
- * Slim offers strip at the very top of the page (like the promo bars in
- * food apps). NOT fixed — it scrolls away with the page; the navbar
- * glides up to sit at the top once it has scrolled off. Auto-rotates
- * through live coupons with side prev/next buttons; tapping the offer
- * copies its code. Pauses on hover/touch, when the tab is hidden, and
- * under prefers-reduced-motion.
- */
+// Offers strip at the top of the page. Auto-rotates live coupons;
+// tapping an offer copies its code. Pauses on hover/touch/hidden tab.
 export default function TopOfferStrip({ offers }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -72,15 +65,10 @@ export default function TopOfferStrip({ offers }) {
         aria-label={`Copy coupon code ${offer.code}`}
         className="relative min-w-0 flex-1 overflow-hidden text-center text-[11px] font-semibold leading-none"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={copied ? "copied" : offer.code}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25 }}
-            className="flex items-center justify-center gap-1.5 truncate"
-          >
+        <span
+          key={copied ? "copied" : offer.code}
+          className="anim-fade-up flex items-center justify-center gap-1.5 truncate"
+        >
             {copied ? (
               <>
                 <IconCheck width={13} height={13} /> Copied {offer.code}
@@ -93,8 +81,7 @@ export default function TopOfferStrip({ offers }) {
                 </span>
               </>
             )}
-          </motion.span>
-        </AnimatePresence>
+        </span>
       </button>
 
       <button type="button" onClick={() => go(index + 1)} aria-label="Next offer" className={sideBtn}>

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCart } from "@/providers/CartProvider";
 import { apiFetch } from "@/lib/client/api-client";
@@ -221,7 +220,7 @@ export default function OrdersPage() {
           <div className="mt-8 rounded-[20px] border border-dashed border-ink/20 bg-card p-10 text-center">
             <p className="text-lg font-bold">No orders yet</p>
             <p className="pretty mx-auto mt-2 max-w-sm text-sm leading-relaxed text-soft">
-              Your first mandi is one tap away.
+              You have no orders yet.
             </p>
             <Link href="/mandis" className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
               Browse dishes <IconArrow width={15} height={15} />
@@ -287,28 +286,18 @@ export default function OrdersPage() {
         <LoadMoreButton hasMore={hasMore} loading={loadingMore} onLoad={loadMore} label="Load more orders" />
       </div>
 
-      {/* order details dialog */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
-            onClick={() => setSelected(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Order ${selected.publicId} details`}
+      {selected && (
+        <div
+          className="anim-fade fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
+          onClick={() => setSelected(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Order ${selected.publicId} details`}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="anim-sheet max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-ink/10 bg-surface p-5 shadow-lift sm:rounded-[24px] sm:p-6"
           >
-            <motion.div
-              initial={{ y: 48, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 48, opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-ink/10 bg-surface p-6 shadow-lift sm:rounded-[24px]"
-            >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-xl font-extrabold tracking-tight">{selected.publicId}</h2>
@@ -379,10 +368,9 @@ export default function OrdersPage() {
                 </span>
                 <span className="text-[11px] font-semibold text-soft">Cancellation is not available yet.</span>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

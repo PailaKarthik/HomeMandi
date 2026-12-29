@@ -2,12 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
-  Home Mandi theme tokens.
-  Light = warm cream "day platter" · Dark = deep charcoal-brown "clay oven night".
-  The toggle simply switches the `.dark` class on <html> (see ThemeToggle),
-  and every Tailwind colour below follows these variables.
-*/
+/* Theme colours: light/dark is switched by the `.dark` class on <html>. */
 :root {
   --bg: 255 248 238;
   --surface: 255 251 243;
@@ -181,10 +176,36 @@
   }
 }
 
+/* Small entrance animations (replace the former animation library). */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-fade-up { animation: fadeUp 0.4s ease-out both; }
+.anim-fade { animation: fadeIn 0.2s ease-out both; }
+.anim-pop { animation: popIn 0.25s ease-out both; }
+.anim-sheet { animation: sheetUp 0.3s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
   .steam-line,
   .animate-loadbar,
-  .animate-navslide {
+  .animate-navslide,
+  .anim-fade-up,
+  .anim-fade,
+  .anim-pop,
+  .anim-sheet {
     animation: none;
   }
 }

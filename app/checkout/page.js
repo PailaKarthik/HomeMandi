@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
@@ -20,9 +19,9 @@ import { IconArrow, IconCheck, IconMinus, IconPlus, IconShield } from "@/compone
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const PAYMENT_METHODS = [
-  { id: "upi", title: "UPI", desc: "Any UPI id works in this demo — nothing is charged." },
-  { id: "card", title: "Card", desc: "Any long-enough number works. Demo only, never enter a real card." },
-  { id: "cod", title: "Cash on delivery", desc: "Pay at your door. In the demo, the counter simply completes." },
+  { id: "upi", title: "UPI", desc: "Demo payment. No amount is charged." },
+  { id: "card", title: "Card", desc: "Demo payment. Do not enter a real card number." },
+  { id: "cod", title: "Cash on delivery", desc: "Pay when your order is delivered." },
 ];
 const METHOD_LABEL = { upi: "UPI", card: "Card", cod: "Cash on delivery" };
 
@@ -121,7 +120,7 @@ export default function CheckoutPage() {
 
   const placeOrder = async () => {
     if (!selectedAddress) return setError("Please choose or add a delivery address first.");
-    // Dummy payment: any non-empty detail succeeds — nothing is charged.
+    // Demo payment: any non-empty detail succeeds; nothing is charged.
     if (method === "upi" && upiId.trim().length === 0)
       return setError("Enter any UPI id (demo — nothing is charged).");
     if (method === "card") {
@@ -182,10 +181,10 @@ export default function CheckoutPage() {
   if (placed) {
     return (
       <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-xl text-center">
-          <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent/15 text-accent">
+        <div className="anim-fade-up mx-auto max-w-xl text-center">
+          <span className="anim-pop mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent/15 text-accent">
             <IconCheck width={36} height={36} />
-          </motion.span>
+          </span>
           <h1 className="balance mt-7 text-4xl font-extrabold tracking-tight sm:text-5xl">
             Order placed!
           </h1>
@@ -197,7 +196,7 @@ export default function CheckoutPage() {
             <div className="flex justify-between"><span className="font-semibold text-soft">Payment</span><span className="font-bold">{placed.paymentMethod} (demo)</span></div>
             <div className="flex justify-between"><span className="font-semibold text-soft">Items</span><span className="font-bold">{placed.items.reduce((s, i) => s + i.qty, 0)}</span></div>
             <div className="flex justify-between"><span className="font-semibold text-soft">Steel thali deposit</span><span className="font-bold">{formatINR(placed.deposit)} refundable</span></div>
-            <div className="flex justify-between border-t border-ink/10 pt-2.5 text-base"><span className="font-bold">Total (dummy)</span><span className="font-extrabold">{formatINR(placed.total)}</span></div>
+            <div className="flex justify-between border-t border-ink/10 pt-2.5 text-base"><span className="font-bold">Total</span><span className="font-extrabold">{formatINR(placed.total)}</span></div>
           </div>
           <div className="mt-9 flex flex-wrap justify-center gap-3.5">
             <Link href="/orders" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent">
@@ -207,8 +206,8 @@ export default function CheckoutPage() {
               Browse more mandis
             </Link>
           </div>
-          <p className="mt-5 text-xs font-semibold text-soft">Demo checkout — no real payment was taken.</p>
-        </motion.div>
+          <p className="mt-5 text-xs font-semibold text-soft">Demo checkout — no payment was taken.</p>
+        </div>
       </section>
     );
   }
@@ -262,7 +261,7 @@ export default function CheckoutPage() {
             {/* payment */}
             <div className="order-3 rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7 lg:col-start-1 lg:row-start-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Step 02</p>
-              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Payment <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-[0.14em] text-soft">(dummy)</span></h2>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight">Payment <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-[0.14em] text-soft">(demo)</span></h2>
               <div className="mt-6 space-y-3">
                 {PAYMENT_METHODS.map((m) => {
                   const selected = method === m.id;
@@ -293,7 +292,7 @@ export default function CheckoutPage() {
               </div>
               <p className="mt-4 flex items-start gap-2 text-xs font-semibold leading-relaxed text-soft">
                 <IconShield width={14} height={14} className="mt-0.5 shrink-0 text-accent" />
-                Dummy payment only — please never enter real card or UPI details on a demo.
+                Demo payment — do not enter real UPI or card details.
               </p>
             </div>
 
@@ -344,41 +343,37 @@ export default function CheckoutPage() {
               <div className="flex justify-between"><dt>Delivery {subtotal >= FREE_DELIVERY_FROM ? `(free above ₹${FREE_DELIVERY_FROM})` : ""}</dt><dd className="text-ink">{totals.delivery === 0 ? "Free" : formatINR(totals.delivery)}</dd></div>
               <div className="flex justify-between"><dt>GST (5%)</dt><dd className="text-ink">{formatINR(totals.gst)}</dd></div>
               <div className="flex justify-between"><dt className="inline-flex items-center gap-1.5"><IconShield width={14} height={14} className="text-accent" />Steel thali deposit</dt><dd className="text-ink">{formatINR(totals.deposit)} <span className="text-xs">(refundable)</span></dd></div>
-              <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-extrabold text-ink"><dt>To pay (dummy)</dt><dd>{formatINR(totals.total)}</dd></div>
+              <div className="flex justify-between border-t border-dashed border-ink/15 pt-3 text-base font-extrabold text-ink"><dt>To pay</dt><dd>{formatINR(totals.total)}</dd></div>
             </dl>
 
             {error && (
               <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
             )}
 
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.98 }}
               onClick={placeOrder}
               disabled={processing || !selectedAddress}
-              className="mt-5 w-full rounded-full bg-ink py-3.5 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 w-full rounded-full bg-ink py-3 text-sm font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {method === "cod" ? "Place order" : `Pay ${formatINR(totals.total)} (demo)`}
-            </motion.button>
+            </button>
             {!selectedAddress && (
               <p className="mt-3 text-center text-[11px] font-bold text-accent">Choose or add a delivery address to place your order.</p>
             )}
-            <p className="mt-3 text-center text-[11px] font-semibold text-soft">No real payment is processed in this demo.</p>
+            <p className="mt-3 text-center text-[11px] font-semibold text-soft">Demo payment — no amount is charged.</p>
           </section>
         </div>
       </div>
 
-      <AnimatePresence>
-        {processing && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[110] grid place-items-center bg-canvas/60" role="status" aria-label="Processing dummy payment">
-            <div className="flex flex-col items-center px-6 text-center">
-              <PlateLoader className="h-32 w-32" />
-              <p className="mt-7 text-lg font-bold tracking-tight">Processing {METHOD_LABEL[method]} payment…</p>
-              <p className="mt-1.5 text-sm font-medium text-soft">Demo gateway — no real money moves.</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {processing && (
+        <div className="anim-fade fixed inset-0 z-[110] grid place-items-center bg-canvas/60" role="status" aria-label="Processing payment">
+          <div className="flex flex-col items-center px-6 text-center">
+            <PlateLoader className="h-32 w-32" />
+            <p className="mt-7 text-lg font-bold tracking-tight">Processing {METHOD_LABEL[method]} payment…</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

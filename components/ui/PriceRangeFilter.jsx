@@ -83,7 +83,7 @@ export default function PriceRangeFilter({ min, max, onChange, align = "left" })
         aria-expanded={open}
         aria-label="Price filter"
         onClick={toggle}
-        className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
+        className={`flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs ${
           isDefault
             ? "border-ink/15 bg-card text-ink hover:border-accent/60"
             : "border-accent bg-accent/10 text-accent"
@@ -105,7 +105,7 @@ export default function PriceRangeFilter({ min, max, onChange, align = "left" })
         <div
           role="dialog"
           aria-label="Price options"
-          className={`absolute top-full z-50 mt-2 w-[248px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-ink/10 bg-card p-4 shadow-lift ${
+          className={`absolute top-full z-50 mt-2 w-[248px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-ink/10 bg-card p-3 shadow-lift sm:p-4 ${
             panelRight ? "right-0" : "left-0"
           }`}
         >

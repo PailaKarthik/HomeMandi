@@ -1,14 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { IconMoon, IconSun } from "@/components/ui/icons";
 
-/**
- * Light/dark toggle. The initial state is set before first paint by the
- * inline script in app/layout.js (reads localStorage, defaults to dark),
- * so there is never a flash of the wrong theme.
- */
+// Initial theme is set before first paint in app/layout.js.
 export default function ThemeToggle() {
   const [dark, setDark] = useState(true);
 
@@ -23,31 +18,21 @@ export default function ThemeToggle() {
     try {
       localStorage.setItem("hm-theme", next ? "dark" : "light");
     } catch {
-      /* private mode — theme simply won't persist */
+      /* private mode — theme will not persist */
     }
   };
 
   return (
-    <motion.button
+    <button
       type="button"
       onClick={toggle}
-      whileTap={{ scale: 0.88 }}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full text-ink transition-colors hover:bg-accent/10 hover:text-accent"
+      className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full text-ink transition hover:bg-accent/10 hover:text-accent active:scale-90"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={dark ? "moon" : "sun"}
-          initial={{ y: 12, opacity: 0, rotate: -60 }}
-          animate={{ y: 0, opacity: 1, rotate: 0 }}
-          exit={{ y: -12, opacity: 0, rotate: 60 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="grid place-items-center"
-        >
-          {dark ? <IconMoon width={18} height={18} /> : <IconSun width={18} height={18} />}
-        </motion.span>
-      </AnimatePresence>
-    </motion.button>
+      <span key={dark ? "moon" : "sun"} className="anim-pop grid place-items-center">
+        {dark ? <IconMoon width={18} height={18} /> : <IconSun width={18} height={18} />}
+      </span>
+    </button>
   );
 }

@@ -15,9 +15,8 @@ const COLUMNS = [
   {
     title: "For partners",
     links: [
-      { href: "/partner", label: "Become a partner" },
-      { href: "/partner", label: "Partner dashboard" },
-      { href: "/partner", label: "Admin preview" },
+      { href: "/partner", label: "Register your restaurant" },
+      { href: "/account/delivery", label: "Register for delivery" },
     ],
   },
 ];
@@ -37,8 +36,8 @@ export default async function Footer() {
                 <span className="font-display text-2xl font-semibold italic text-accent">Mandi</span>
               </span>
             </Link>
-            <p className="pretty mt-4 max-w-sm text-sm leading-relaxed text-soft">
-              Order food online from local restaurants. Payments are demo only — nothing is charged.
+            <p className="mt-4 max-w-sm text-sm text-soft">
+              Order food from local restaurants.
             </p>
           </div>
 
@@ -67,9 +66,8 @@ export default async function Footer() {
           )}
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-ink/10 pt-6 text-xs font-semibold text-soft sm:flex-row">
+        <div className="mt-14 border-t border-ink/10 pt-6 text-xs font-semibold text-soft">
           <p>© 2026 Home Mandi</p>
-          <p>Food delivery, made simple</p>
         </div>
       </div>
     </footer>

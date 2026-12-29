@@ -87,8 +87,8 @@ export default function RestaurantsExplorer({ restaurants: initialRestaurants, n
 
   return (
     <div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <FilterSelect
             label="City"
             value={city}
@@ -122,13 +122,13 @@ export default function RestaurantsExplorer({ restaurants: initialRestaurants, n
             type="search"
             placeholder="Search restaurants…"
             aria-label="Search restaurants"
-            className="w-full rounded-full border border-ink/15 bg-card py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70"
+            className="w-full rounded-full border border-ink/15 bg-card py-2 pl-10 pr-4 text-[13px] font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70 sm:py-2.5 sm:text-sm"
           />
         </label>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
-        <p aria-live="polite" className="text-xs font-semibold text-soft">
+      <div className="mt-3 flex items-center gap-3 sm:mt-4">
+        <p aria-live="polite" className="text-[11px] font-semibold text-soft sm:text-xs">
           Showing <span className="font-bold text-ink">{filtered.length}</span> restaurants{hasMore ? " · more below" : ""}
           {city !== "All" && <> in <span className="text-accent">{city}</span></>}
           {fetching ? " · updating…" : ""}

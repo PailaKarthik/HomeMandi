@@ -70,11 +70,11 @@ export default async function PartnerPage() {
       {/* CTA */}
       <Reveal className="mx-auto mt-10 max-w-5xl">
         <div className="rounded-[24px] bg-gradient-to-r from-accent to-flame p-6 text-center text-onaccent shadow-lift sm:p-8">
-          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Ready when you are.</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-onaccent/80">
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Apply to register your restaurant</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-onaccent/80">
             {kitchenCount > 0
-              ? `${kitchenCount} kitchen${kitchenCount === 1 ? "" : "s"} already on board. Yours could be next.`
-              : "Be the first kitchen on board."}
+              ? `${kitchenCount} restaurant${kitchenCount === 1 ? "" : "s"} are listed on Home Mandi.`
+              : "No restaurants are listed yet."}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <a
@@ -87,7 +87,7 @@ export default async function PartnerPage() {
               href="/restaurants"
               className="inline-flex items-center rounded-full border border-white/60 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
             >
-              See kitchens on Home Mandi
+              View listed restaurants
             </Link>
           </div>
         </div>

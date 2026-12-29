@@ -20,12 +20,7 @@ export const metadata = {
     "Order mandi, biryani and more from local restaurants near you.",
 };
 
-/**
- * Swipeable snap rail at every size — bleed to screen edges on mobile.
- * data-lenis-prevent keeps Lenis from hijacking touch/wheel inside the
- * rail (which otherwise forces vertical page scroll). No entrance
- * animations on rail items — they caused vertical jostling while swiping.
- */
+// Horizontal snap rail; bleeds to the screen edges on mobile.
 const railCls =
   "no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:px-0";
 
@@ -45,18 +40,9 @@ function SectionRow({ title, href, label = "View all" }) {
   );
 }
 
-/**
- * Home — exactly these sections, in this order (search lives in the navbar):
- *   1. banners
- *   2. circular restaurants
- *   3. recommendations (from the customer's own order history, backend-scored;
- *      hidden for guests / first-time buyers)
- *   4. popular choices (most-ordered dishes)
- *   5. most rated (highest-rated dishes)
- *   6. popular restaurants
- * No filter chips on home — filtering lives on /mandis and /restaurants.
- * Every rail is horizontally scrollable; empty sections hide themselves.
- */
+// Home sections, in order: banners, restaurant icons, recommendations
+// (hidden until the customer has order history), popular choices,
+// most rated, popular restaurants. Empty sections hide themselves.
 export default async function HomePage() {
   // Staff homes: admins go to /overview; restaurant owners and riders
   // get their dashboard rendered right here at "/" (their main home).
@@ -94,10 +80,7 @@ export default async function HomePage() {
       {/* 2. Circular restaurant icons */}
       {circleRestaurants.length > 0 && (
         <section aria-label="Our restaurants" className="shell mt-8 sm:mt-10">
-          <ul
-            data-lenis-prevent
-            className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:justify-center lg:px-0"
-          >
+          <ul className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:gap-5 sm:px-8 lg:mx-0 lg:justify-center lg:px-0">
             {circleRestaurants.map((r) => (
               <li key={r.slug} className="shrink-0 snap-start">
                 <Link href={`/restaurants/${r.slug}`} className="group flex w-[72px] flex-col items-center gap-1.5">
@@ -120,7 +103,7 @@ export default async function HomePage() {
       {popularChoices.length > 0 && (
         <section aria-label="Popular choices" className="shell mt-7 sm:mt-12">
           <SectionRow title="Popular choices" href="/mandis" />
-          <div className={railCls} data-lenis-prevent>
+          <div className={railCls}>
             {popularChoices.map((dish) => (
               <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
                 <DishCard dish={dish} compact />
@@ -134,7 +117,7 @@ export default async function HomePage() {
       {mostRated.length > 0 && (
         <section aria-label="Most rated" className="shell mt-7 sm:mt-12">
           <SectionRow title="Most rated" href="/mandis" />
-          <div className={railCls} data-lenis-prevent>
+          <div className={railCls}>
             {mostRated.map((dish) => (
               <div key={dish.id} className="w-[54%] shrink-0 snap-center sm:w-[260px] lg:w-[272px]">
                 <DishCard dish={dish} compact />
@@ -148,7 +131,7 @@ export default async function HomePage() {
       {topRestaurants.length > 0 && (
         <section aria-label="Popular restaurants" className="shell mt-7 sm:mt-12">
           <SectionRow title="Popular restaurants" href="/restaurants" />
-          <div className={railCls} data-lenis-prevent>
+          <div className={railCls}>
             {topRestaurants.map((restaurant) => (
               <div key={restaurant.slug} className="w-[80%] shrink-0 snap-center sm:w-[340px]">
                 <RestaurantCard restaurant={restaurant} compact />

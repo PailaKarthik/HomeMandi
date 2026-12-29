@@ -58,7 +58,7 @@ export default function FoodExplorer({ dishes: initialDishes, nextCursor: initia
   }, [ratingMin]);
 
   const buildQueryString = useCallback((cursor) => {
-    const qs = new URLSearchParams({ limit: "24" });
+    const qs = new URLSearchParams({ limit: "16" });
     if (debouncedQuery) qs.set("q", debouncedQuery);
     if (type !== "all") qs.set("veg", type);
     if (priceMin != null) qs.set("minPrice", String(priceMin));
@@ -110,8 +110,8 @@ export default function FoodExplorer({ dishes: initialDishes, nextCursor: initia
   return (
     <div>
       {/* filters left, search right on laptop (same layout as /restaurants) */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <FilterSelect
             label="Type"
             value={type}
@@ -157,13 +157,13 @@ export default function FoodExplorer({ dishes: initialDishes, nextCursor: initia
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dishes or restaurants…"
             aria-label="Search dishes"
-            className="w-full rounded-full border border-ink/15 bg-card py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70"
+            className="w-full rounded-full border border-ink/15 bg-card py-2 pl-10 pr-4 text-[13px] font-medium outline-none transition-colors placeholder:text-soft/70 focus:border-accent/70 sm:py-2.5 sm:text-sm"
           />
         </label>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
-        <p className="text-xs font-semibold text-soft" aria-live="polite">
+      <div className="mt-3 flex items-center gap-3 sm:mt-4">
+        <p className="text-[11px] font-semibold text-soft sm:text-xs" aria-live="polite">
           Showing <span className="font-bold text-ink">{visible.length}</span> dishes{hasMore ? " · more below" : ""}
           {fetching ? " · updating…" : ""}
         </p>

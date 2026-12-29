@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
 import PlateLoader from "@/components/ui/PlateLoader";
 import BackButton from "@/components/ui/BackButton";
@@ -69,12 +68,7 @@ export default function AccountPage() {
 
   return (
     <section className="shell pb-10 pt-[70px] sm:pt-[72px]">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-xl"
-      >
+      <div className="anim-fade-up mx-auto max-w-xl">
         <div className="flex items-center gap-3">
           <BackButton fallback="/" />
           <h1 className="text-3xl font-extrabold tracking-tight">My account</h1>
@@ -127,7 +121,7 @@ export default function AccountPage() {
         >
           Log out
         </button>
-      </motion.div>
+      </div>
 
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <ReportIssueDialog open={reportOpen} onClose={() => setReportOpen(false)} />

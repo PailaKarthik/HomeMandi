@@ -57,7 +57,7 @@ export default function FilterSelect({ label, value, options, onChange, defaultV
         aria-expanded={open}
         aria-label={`${label} filter`}
         onClick={toggle}
-        className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
+        className={`flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs ${
           isDefault
             ? "border-ink/15 bg-card text-ink hover:border-accent/60"
             : "border-accent bg-accent/10 text-accent"
@@ -93,7 +93,7 @@ export default function FilterSelect({ label, value, options, onChange, defaultV
                   role="option"
                   aria-selected={active}
                   onClick={() => pick(o.value)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-left text-xs transition-colors sm:py-2 sm:text-[13px] ${
                     active ? "bg-accent/10 font-extrabold text-accent" : "font-semibold text-ink hover:bg-accent/5"
                   }`}
                 >

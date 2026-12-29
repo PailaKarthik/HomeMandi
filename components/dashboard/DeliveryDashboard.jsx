@@ -241,7 +241,7 @@ export default function DeliveryDashboard() {
         <div className="mt-4 space-y-3">
           {active.length === 0 && (
             <p className="rounded-[18px] border border-dashed border-ink/20 bg-card p-6 text-sm font-semibold text-soft">
-              No active delivery. Accept one from Available pickups to get moving.
+              No active delivery. Accept an order from Available.
             </p>
           )}
           {active.map((o) => (
