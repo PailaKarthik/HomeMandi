@@ -4,15 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
-import { IconBag, IconBike, IconHome, IconShield, IconStore, IconUser, IconUtensils } from "@/components/ui/icons";
+import { IconBag, IconBike, IconHome, IconShield, IconStore, IconTag, IconUser, IconUtensils } from "@/components/ui/icons";
 import { normalizeRole } from "@/lib/domain/roles";
 
-// Offers and Partner live in the profile (Account) section — not in this bar.
+// Partner lives in the profile (Account) section, not in this bar.
 const ITEMS = [
   { href: "/", label: "Home", Icon: IconHome, match: (p) => p === "/" },
   { href: "/mandis", label: "Mandis", Icon: IconUtensils, match: (p) => p.startsWith("/mandis") },
   null, // cart sits in the middle, raised
   { href: "/restaurants", label: "Restaurants", Icon: IconStore, match: (p) => p.startsWith("/restaurants") },
+  { href: "/offers", label: "Offers", Icon: IconTag, match: (p) => p.startsWith("/offers") },
   { href: "/account", label: "Account", Icon: IconUser, match: (p) => p.startsWith("/account") || p.startsWith("/login") || p.startsWith("/register") },
 ];
 
@@ -83,7 +84,7 @@ export default function MobileBottomNav() {
     >
       <nav
         aria-label="Mobile quick actions"
-        className="grid grid-cols-5 items-end rounded-[28px] border border-ink/10 bg-surface px-2 pb-2 pt-2 shadow-lift"
+        className={`grid ${isAdmin ? "grid-cols-5" : "grid-cols-6"} items-end rounded-[28px] border border-ink/10 bg-surface px-2 pb-2 pt-2 shadow-lift`}
       >
         {items.map((item, i) => {
           if (!item) {

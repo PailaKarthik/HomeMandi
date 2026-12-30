@@ -2,6 +2,7 @@ import { z } from "zod";
 import { query, withTransaction } from "@/lib/server/db";
 import { ORDER_SELECT, shapeOrder } from "@/lib/server/orders";
 import { canTransition, STATUS_LABEL } from "@/lib/domain/order-status";
+import { recordEarnings } from "@/lib/server/earnings";
 import { notifyUsers } from "@/lib/server/notify";
 import { route, ok, readJson, requireRole, ApiError } from "@/lib/server/http";
 
@@ -35,6 +36,7 @@ export const PATCH = route(async (req, { params }) => {
         "UPDATE orders SET status='delivered', payment_status=$2, updated_at=now() WHERE id=$1",
         [id, paymentStatus]
       );
+      await recordEarnings(client, order);
     }
     return { customerId: order.customer_id, publicId: order.public_id };
   });

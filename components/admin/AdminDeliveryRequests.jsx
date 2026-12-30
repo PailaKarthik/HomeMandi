@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -13,7 +14,11 @@ const STATUS_STYLE = {
   rejected: "bg-red-500/10 text-red-600 dark:text-red-400",
 };
 
-const VEHICLE_LABEL = { bike: "Bike", scooter: "Scooter", bicycle: "Bicycle", other: "Other", "": "—" };
+const VEHICLE_LABEL = {
+  bike: "Bike",
+  scooter: "Scooter",
+  "": "—",
+};
 
 function Row({ label, children }) {
   if (children === null || children === undefined || children === "") return null;
@@ -47,7 +52,12 @@ export default function AdminDeliveryRequests() {
 
   // Refetch the page after deciding (status membership changes).
   const decide = async (a, action) => {
-    await act(`dapp-${a.id}`, () => apiFetch(`/api/admin/delivery-applications/${a.id}`, { method: "POST", body: { action } }));
+    await act(`dapp-${a.id}`, () =>
+      apiFetch(`/api/admin/delivery-applications/${a.id}`, {
+        method: "POST",
+        body: { action },
+      })
+    );
     setConfirmRejectId(null);
   };
 
@@ -77,13 +87,14 @@ export default function AdminDeliveryRequests() {
             No {filter === "all" ? "" : `${filter} `}delivery applications here.
           </p>
         )}
+
         {visible.map((a) => (
           <article key={a.id} className="rounded-[18px] border border-ink/10 bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-base font-extrabold tracking-tight">{a.name}</p>
                 <p className="mt-0.5 text-xs font-semibold text-soft">
-                  {a.city} · {VEHICLE_LABEL[a.vehicle] || a.vehicle}
+                  {a.city} · {VEHICLE_LABEL[a.vehicle] || "—"}
                 </p>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${STATUS_STYLE[a.status]}`}>
@@ -101,7 +112,7 @@ export default function AdminDeliveryRequests() {
               <Row label="Phone (form)">{a.phone}</Row>
               <Row label="Full address">{[a.address, a.pincode].filter(Boolean).join(" — ")}</Row>
               <Row label="City">{a.city}</Row>
-              <Row label="Vehicle">{VEHICLE_LABEL[a.vehicle] || a.vehicle}</Row>
+              <Row label="Vehicle">{VEHICLE_LABEL[a.vehicle] || "—"}</Row>
               <Row label="Vehicle number">{a.vehicleNumber}</Row>
               <Row label="Licence number">{a.licenceNumber}</Row>
               <Row label="Areas covered">{a.areas}</Row>
@@ -111,30 +122,60 @@ export default function AdminDeliveryRequests() {
               <Row label="Applied on">{formatDateTime(a.createdAt)}</Row>
               <Row label="Decided on">{a.decidedAt ? formatDateTime(a.decidedAt) : ""}</Row>
             </dl>
-            {a.note && <p className="pretty mt-3 rounded-xl bg-surface px-4 py-3 text-sm leading-relaxed text-soft">“{a.note}”</p>}
+
+            {a.note && (
+              <p className="pretty mt-3 rounded-xl bg-surface px-4 py-3 text-sm leading-relaxed text-soft">
+                “{a.note}”
+              </p>
+            )}
 
             {a.status === "pending" && (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
-                <button type="button" disabled={busyId === `dapp-${a.id}`} onClick={() => decide(a, "approve")} className={primaryBtnCls}>
+                <button
+                  type="button"
+                  disabled={busyId === `dapp-${a.id}`}
+                  onClick={() => decide(a, "approve")}
+                  className={primaryBtnCls}
+                >
                   Approve delivery partner
                 </button>
+
                 {confirmRejectId === a.id ? (
                   <span className="flex items-center gap-1.5">
-                    <button type="button" disabled={busyId === `dapp-${a.id}`} onClick={() => decide(a, "reject")} className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50">
+                    <button
+                      type="button"
+                      disabled={busyId === `dapp-${a.id}`}
+                      onClick={() => decide(a, "reject")}
+                      className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-500 disabled:opacity-50"
+                    >
                       Confirm reject
                     </button>
-                    <button type="button" onClick={() => setConfirmRejectId(null)} className={btnCls}>Keep</button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRejectId(null)}
+                      className={btnCls}
+                    >
+                      Keep
+                    </button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setConfirmRejectId(a.id)} className={dangerBtnCls}>Reject</button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRejectId(a.id)}
+                    className={dangerBtnCls}
+                  >
+                    Reject
+                  </button>
                 )}
               </div>
             )}
+
             {a.status === "approved" && (
               <p className="mt-4 border-t border-ink/10 pt-4 text-xs font-semibold text-soft">
                 Approved — this account now has the delivery role and can use the delivery dashboard.
               </p>
             )}
+
             {a.status === "rejected" && (
               <p className="mt-4 border-t border-ink/10 pt-4 text-xs font-semibold text-soft">
                 The applicant can apply again from the account page.

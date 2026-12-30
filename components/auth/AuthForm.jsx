@@ -8,10 +8,6 @@ import { IconEye, IconEyeOff, LogoMark } from "@/components/ui/icons";
 import BackButton from "@/components/ui/BackButton";
 import { roleHome } from "@/lib/domain/roles";
 
-/**
- * Only internal paths are honored as post-login targets — external
- * (`//evil.com`), backslash, and login/register loops are rejected.
- */
 function safeNextPath(target) {
   if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return null;
   if (target.startsWith("/login") || target.startsWith("/register")) return null;
@@ -22,11 +18,6 @@ const inputCls =
   "w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-soft/60 focus:border-accent";
 const labelCls = "mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft";
 
-/**
- * Login/register form against the real API (JWT session).
- * `mode` is "login" or "register". After success the user goes to the
- * validated `next` path, or to their role home when none was given.
- */
 export default function AuthForm({ mode }) {
   const isRegister = mode === "register";
   const router = useRouter();
@@ -36,7 +27,6 @@ export default function AuthForm({ mode }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,29 +38,48 @@ export default function AuthForm({ mode }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (isRegister && name.trim().length < 2) return setError("Please enter your full name.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+
+    if (isRegister && name.trim().length < 2)
+      return setError("Please enter your full name.");
+
+    if (isRegister && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return setError("Please enter a valid email address.");
-    if (phone.trim() && phone.replace(/\D/g, "").length < 10)
+
+    if (!isRegister && !email.trim())
+      return setError("Please enter your email address or phone number.");
+
+    if (isRegister && phone.trim() && phone.replace(/\D/g, "").length < 10)
       return setError("Phone number needs at least 10 digits.");
-    if (password.length < 8) return setError("Password needs at least 8 characters.");
+
+    if (password.length < 8)
+      return setError("Password needs at least 8 characters.");
+
     if (!/[a-zA-Z]/.test(password) || !/\d/.test(password))
       return setError("Password needs at least one letter and one number.");
-    if (isRegister && password !== confirmPassword)
-      return setError("Passwords do not match. Please type the same password in both boxes.");
+
     setError("");
     setBusy(true);
+
     try {
       const signedInUser = isRegister
-        ? await register({ name: name.trim(), email: email.trim(), password, phone: phone.trim() })
-        : await login({ email: email.trim(), password });
-      // Staff always land on their own dashboard after login/relogin —
-      // never on a customer page carried in `next`. A hard navigation is
-      // used so the server layout re-renders with the staff cookie (no
-      // offers strip/footer/customer chrome carried over from login).
+        ? await register({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            phone: phone.trim(),
+          })
+        : await login({
+            email: email.trim(),
+            password,
+          });
+
       const isStaff = ["admin", "restaurant", "delivery"].includes(signedInUser.role);
-      if (isStaff) window.location.replace(roleHome(signedInUser.role));
-      else router.push(next ?? roleHome(signedInUser.role));
+
+      if (isStaff) {
+        window.location.replace(roleHome(signedInUser.role));
+      } else {
+        router.push(next ?? roleHome(signedInUser.role));
+      }
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -87,9 +96,11 @@ export default function AuthForm({ mode }) {
       <div className="mx-auto mb-3 w-full max-w-md">
         <BackButton fallback="/" />
       </div>
+
       <div className="anim-fade-up mx-auto w-full max-w-md rounded-[24px] border border-ink/10 bg-card p-6 sm:p-9">
         <div className="flex flex-col items-center text-center">
           <LogoMark size={52} />
+
           <h1 className="balance mt-5 text-3xl font-extrabold tracking-tight">
             {isRegister ? (
               <>Create your <em className="font-display font-medium italic text-accent">account</em></>
@@ -97,13 +108,19 @@ export default function AuthForm({ mode }) {
               <>Welcome <em className="font-display font-medium italic text-accent">back</em></>
             )}
           </h1>
+
           <p className="mt-2 text-sm text-soft">
-            {isRegister ? "Order food and track your deliveries." : "Log in to continue."}
+            {isRegister
+              ? "Order food and track your deliveries."
+              : "Log in to continue."}
           </p>
         </div>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400">
+          <p
+            role="alert"
+            className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600 dark:text-red-400"
+          >
             {error}
           </p>
         )}
@@ -112,21 +129,51 @@ export default function AuthForm({ mode }) {
           {isRegister && (
             <div>
               <label htmlFor="hm-name" className={labelCls}>Full name</label>
-              <input id="hm-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aarav Khan" autoComplete="name" />
+              <input
+                id="hm-name"
+                className={inputCls}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Aarav Khan"
+                autoComplete="name"
+              />
             </div>
           )}
+
           <div>
-            <label htmlFor="hm-email" className={labelCls}>Email</label>
-            <input id="hm-email" type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+            <label htmlFor="hm-email" className={labelCls}>
+              {isRegister ? "Email" : "Email or phone number"}
+            </label>
+            <input
+              id="hm-email"
+              type={isRegister ? "email" : "text"}
+              inputMode={isRegister ? "email" : "text"}
+              className={inputCls}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={isRegister ? "you@example.com" : "Enter email or phone number"}
+              autoComplete={isRegister ? "email" : "username"}
+            />
           </div>
+
           {isRegister && (
             <div>
               <label htmlFor="hm-phone" className={labelCls}>Phone (optional)</label>
-              <input id="hm-phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" autoComplete="tel" />
+              <input
+                id="hm-phone"
+                type="tel"
+                className={inputCls}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="98765 43210"
+                autoComplete="tel"
+              />
             </div>
           )}
+
           <div>
             <label htmlFor="hm-password" className={labelCls}>Password</label>
+
             <div className="relative">
               <input
                 id="hm-password"
@@ -137,6 +184,7 @@ export default function AuthForm({ mode }) {
                 placeholder="At least 8 characters, with a number"
                 autoComplete={isRegister ? "new-password" : "current-password"}
               />
+
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
@@ -144,20 +192,17 @@ export default function AuthForm({ mode }) {
                 aria-pressed={showPassword}
                 className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-soft transition-colors hover:bg-accent/10 hover:text-accent"
               >
-                {showPassword ? <IconEyeOff width={18} height={18} /> : <IconEye width={18} height={18} />}
+                {showPassword
+                  ? <IconEyeOff width={18} height={18} />
+                  : <IconEye width={18} height={18} />}
               </button>
             </div>
           </div>
-          {isRegister && (
-            <div>
-              <label htmlFor="hm-confirm" className={labelCls}>Confirm password</label>
-              <input id="hm-confirm" type={showPassword ? "text" : "password"} className={inputCls} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Type the same password again" autoComplete="new-password" />
-            </div>
-          )}
 
           <button
             type="submit"
-            className="w-full rounded-full bg-ink py-3 text-sm font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-[0.98]"
+            disabled={busy}
+            className="w-full rounded-full bg-ink py-3 text-sm font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </button>
@@ -169,7 +214,6 @@ export default function AuthForm({ mode }) {
             {isRegister ? "Log in" : "Create an account"}
           </Link>
         </p>
-
       </div>
     </section>
   );

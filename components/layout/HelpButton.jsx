@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import { IconX } from "@/components/ui/icons";
 const SECTIONS = [
   {
     title: "Cancelling an order",
-    body: "Order cancellation is not available yet. If something went wrong, use “Report an issue” on your account page.",
+    body: "Self-service order cancellation is not currently available in the Orders page. If you need to cancel an order, sign in and submit a request through Report an issue on your account page. Contact support as soon as possible because cancellation depends on the current order status.",
   },
   {
     title: "Delivery and tracking",
@@ -15,11 +16,11 @@ const SECTIONS = [
   },
   {
     title: "Steel thali deposit",
-    body: "Every order includes a ₹99 steel thali deposit, shown separately on your bill. It is fully refundable. Please hand the thali back to the delivery partner with your order number.",
+    body: "A steel thali is optional. If you choose to add one at checkout, a refundable ₹99 deposit is added separately to your bill. If you don't select it, you won't be charged this deposit. Please return the thali to the delivery partner.",
   },
   {
     title: "Payments",
-    body: "Payments are in demo mode. Any UPI id, card number, expiry and CVV entered at checkout is accepted and no amount is charged. Cash on delivery is also available; you pay only when your food is delivered.",
+    body: "Payments are currently in demo mode. UPI and card details entered at checkout are not used to charge real money. Cash on delivery is also available; pay when your food is delivered.",
   },
   {
     title: "Coupons",
@@ -31,7 +32,7 @@ const SECTIONS = [
   },
   {
     title: "Account and cart",
-    body: "Your account, addresses and orders are saved on the server. Your cart is saved only in this browser until you place the order. Prices are checked again at checkout.",
+    body: "Your account, addresses and orders are saved on the server. You can browse and add items to your cart without signing in. Your cart is saved only in this browser until you place the order. Prices are checked again at checkout.",
   },
   {
     title: "Become a partner",
@@ -39,30 +40,60 @@ const SECTIONS = [
   },
   {
     title: "Report an issue",
-    body: "Use “Report an issue” on your account page to tell us what went wrong, for example a wrong or late order.",
+    body: "Sign in and open Report an issue from your account page. You can select the related order, describe the problem and track your support request. Our support team can send a response that appears in your complaint history.",
   },
 ];
 
 function HelpAccordion() {
   const [openIndex, setOpenIndex] = useState(0);
+
   return (
     <div className="mt-5 space-y-2.5">
       {SECTIONS.map((s, i) => {
         const open = openIndex === i;
+
         return (
-          <div key={s.title} className={`rounded-2xl border ${open ? "border-accent/40 bg-accent/5" : "border-ink/10 bg-card"}`}>
+          <div
+            key={s.title}
+            className={`rounded-2xl border ${
+              open
+                ? "border-accent/40 bg-accent/5"
+                : "border-ink/10 bg-card"
+            }`}
+          >
             <button
               type="button"
               aria-expanded={open}
               onClick={() => setOpenIndex(open ? -1 : i)}
               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
             >
-              <span className="text-sm font-extrabold tracking-tight">{s.title}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-accent transition-transform ${open ? "rotate-180" : ""}`}>
+              <span className="text-sm font-extrabold tracking-tight">
+                {s.title}
+              </span>
+
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+                className={`shrink-0 text-accent transition-transform ${
+                  open ? "rotate-180" : ""
+                }`}
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
-            {open && <p className="anim-fade px-4 pb-3.5 text-[13px] leading-relaxed text-soft">{s.body}</p>}
+
+            {open && (
+              <p className="anim-fade px-4 pb-3.5 text-[13px] leading-relaxed text-soft">
+                {s.body}
+              </p>
+            )}
           </div>
         );
       })}
@@ -72,8 +103,11 @@ function HelpAccordion() {
 
 export function HelpDialog({ open, onClose }) {
   const [mounted, setMounted] = useState(false);
+
   useEffect(() => setMounted(true), []);
+
   if (!mounted || !open) return null;
+
   return createPortal(
     <div
       className="anim-fade fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
@@ -87,11 +121,20 @@ export function HelpDialog({ open, onClose }) {
         className="anim-sheet max-h-[86dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-ink/10 bg-surface p-5 shadow-lift sm:rounded-[24px] sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 className="text-xl font-extrabold tracking-tight">Help</h2>
-          <button type="button" onClick={onClose} aria-label="Close help" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 transition hover:border-accent/60 hover:text-accent">
+          <h2 className="text-xl font-extrabold tracking-tight">
+            Help & Support
+          </h2>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close help"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 transition hover:border-accent/60 hover:text-accent"
+          >
             <IconX width={16} height={16} />
           </button>
         </div>
+
         <HelpAccordion />
       </div>
     </div>,
@@ -101,11 +144,18 @@ export function HelpDialog({ open, onClose }) {
 
 export default function HelpButton() {
   const [open, setOpen] = useState(false);
+
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Help" className="grid h-10 w-10 place-items-center rounded-full text-base font-extrabold text-soft transition hover:bg-accent/10 hover:text-accent active:scale-95 md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Help"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-extrabold text-soft transition hover:bg-accent/10 hover:text-accent active:scale-95"
+      >
         ?
       </button>
+
       <HelpDialog open={open} onClose={() => setOpen(false)} />
     </>
   );

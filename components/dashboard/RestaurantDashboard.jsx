@@ -12,6 +12,7 @@ import { useRoleGuard } from "@/components/ui/RoleGuard";
 import AccessDenied from "@/components/ui/AccessDenied";
 import FilterSelect from "@/components/ui/FilterSelect";
 import SectionTabs from "@/components/dashboard/SectionTabs";
+import EarningsPanel from "@/components/dashboard/EarningsPanel";
 import LoadMoreButton from "@/components/ui/LoadMoreButton";
 import { IconStar } from "@/components/ui/icons";
 
@@ -342,8 +343,11 @@ export default function RestaurantDashboard() {
                 { id: "overview", label: "Overview" },
                 { id: "orders", label: "Orders", count: stats ? stats.needsAction : orders.filter((o) => ["placed", "confirmed", "preparing", "ready"].includes(o.status)).length },
                 { id: "menu", label: "Menu", count: menu.filter((m) => m.isActive).length },
+                { id: "earnings", label: "Earnings" },
               ]}
             />
+
+            {section === "earnings" && <EarningsPanel />}
 
             {section === "overview" && (
               <>
