@@ -10,6 +10,7 @@ import PlateLoader from "@/components/ui/PlateLoader";
 import AccessDenied from "@/components/ui/AccessDenied";
 import { useRoleGuard } from "@/components/ui/RoleGuard";
 import SectionTabs from "@/components/dashboard/SectionTabs";
+import EarningsPanel from "@/components/dashboard/EarningsPanel";
 import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
 const primaryBtnCls =
@@ -197,8 +198,11 @@ export default function DeliveryDashboard() {
             { id: "available", label: "Available", count: stats ? stats.available : available.length },
             { id: "active", label: "Active", count: stats ? stats.active : active.length },
             { id: "history", label: "History", count: historyPagination ? historyPagination.total : history.length },
+            { id: "earnings", label: "Earnings" },
           ]}
         />
+
+        {section === "earnings" && <EarningsPanel />}
 
         {section === "available" && (
           <>

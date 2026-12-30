@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/users", label: "Users & roles", Icon: IconUser },
   { href: "/admin/coupons", label: "Coupons", Icon: IconTag },
   { href: "/admin/banners", label: "Home banners", Icon: IconStore },
+  { href: "/admin/commission", label: "Commission", Icon: IconTag },
   { href: "/admin/orders", label: "All orders", Icon: IconBag },
 ];
 

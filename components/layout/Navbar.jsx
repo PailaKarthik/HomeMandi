@@ -142,7 +142,7 @@ export default function Navbar({ stripOffset = false }) {
 
           {/* search — inline pill with live suggestions on md+ screens (guests/customers only) */}
           {!isStaff && (
-            <NavbarSearch className="mx-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
+            <NavbarSearch className="ml-6 mr-3 hidden min-w-0 flex-1 md:block lg:max-w-md" />
           )}
 
           <div className="flex shrink-0 items-center gap-2.5">
