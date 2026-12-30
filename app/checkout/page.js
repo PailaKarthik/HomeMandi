@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/providers/CartProvider";
@@ -39,8 +39,46 @@ const METHOD_LABEL = {
 };
 
 export default function CheckoutPage() {
-  const { items, subtotal, setQty, clear } = useCart();
+  const { items, subtotal, setQty, clear, addDish } = useCart();
   const { user, ready } = useAuth();
+
+  // Local-only checkout preview. It never runs in production.
+  const [previewMode, setPreviewMode] = useState(false);
+  const previewSeeded = useRef(false);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+
+    const params = new URLSearchParams(window.location.search);
+    setPreviewMode(params.get("previewCart") === "1");
+  }, []);
+
+  useEffect(() => {
+    if (!previewMode || previewSeeded.current || items.length > 0) return;
+
+    previewSeeded.current = true;
+
+    const restaurantId = "preview-restaurant-1";
+    const restaurantName = "Home Mandi Preview Kitchen";
+
+    addDish({
+      id: "preview-chicken-mandi",
+      name: "Chicken Mandi",
+      price: 249,
+      image: "/images/menu/chicken-mandi.webp",
+      restaurantId,
+      restaurantName,
+    });
+
+    addDish({
+      id: "preview-mutton-mandi",
+      name: "Mutton Mandi",
+      price: 299,
+      image: "/images/menu/mutton-mandi.webp",
+      restaurantId,
+      restaurantName,
+    });
+  }, [previewMode, items.length, addDish]);
 
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [cityOptions, setCityOptions] = useState([]);
@@ -251,6 +289,10 @@ export default function CheckoutPage() {
   };
 
   const placeOrder = async () => {
+    if (previewMode) {
+      return setError("This is a local preview. Real order placement is disabled.");
+    }
+
     if (!user) {
       return setError("Please log in or register before placing your order.");
     }
@@ -495,7 +537,71 @@ export default function CheckoutPage() {
           </h1>
         </div>
 
-        <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
+        {previewMode && (
+        <div className="mt-4 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm font-semibold text-ink">
+          Local preview mode: sample dishes are loaded. Order placement is disabled.
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
+          {/* Guest login card — fills the left column. */}
+          {!user && (
+            <section className="order-2 rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+                Almost there
+              </p>
+
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+                Welcome to Home Mandi!
+              </h2>
+
+              <p className="mt-3 text-sm leading-relaxed text-soft">
+                Your cart is ready. Log in or create an account to add your
+                delivery address and complete your order.
+              </p>
+
+              <div className="mt-7 rounded-2xl border border-ink/10 bg-surface p-4">
+                <h3 className="text-sm font-extrabold">
+                  Already have an account?
+                </h3>
+
+                <p className="mt-1 text-xs leading-relaxed text-soft">
+                  Sign in to continue with your checkout.
+                </p>
+
+                <Link
+                  href="/login?next=%2Fcheckout"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent"
+                >
+                  Log in <IconArrow width={15} height={15} />
+                </Link>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-ink/10 bg-surface p-4">
+                <h3 className="text-sm font-extrabold">
+                  New to Home Mandi?
+                </h3>
+
+                <p className="mt-1 text-xs leading-relaxed text-soft">
+                  Create your account and enjoy ordering from your favourite
+                  mandis.
+                </p>
+
+                <Link
+                  href="/register?next=%2Fcheckout"
+                  className="mt-4 flex w-full items-center justify-center rounded-full border border-ink/20 px-5 py-3 text-sm font-bold transition-colors hover:border-accent/60 hover:text-accent"
+                >
+                  Create an account
+                </Link>
+              </div>
+
+              <p className="mt-5 text-xs font-medium leading-relaxed text-soft">
+                You can browse and manage your cart without logging in.
+                Sign-in is required only to place your order.
+              </p>
+            </section>
+          )}
+
           {/* Delivery address — only authenticated customers need this section. */}
           {user && (
             <div className="order-2 rounded-[20px] border border-ink/10 bg-card p-6 sm:p-7 lg:col-start-1 lg:row-start-1">
@@ -839,17 +945,19 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            {user ? (
+            {user && (
               <>
                 <button
                   type="button"
                   onClick={placeOrder}
-                  disabled={processing || !selectedAddress}
+                  disabled={previewMode || processing || !selectedAddress}
                   className="mt-5 w-full rounded-full bg-ink py-3 text-sm font-bold text-canvas transition hover:bg-accent hover:text-onaccent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {method === "cod"
-                    ? "Place order"
-                    : `Pay ${formatINR(totals.total)} (demo)`}
+                  {previewMode
+                    ? "Preview only — ordering disabled"
+                    : method === "cod"
+                      ? "Place order"
+                      : `Pay ${formatINR(totals.total)} (demo)`}
                 </button>
 
                 {!selectedAddress && (
@@ -858,34 +966,7 @@ export default function CheckoutPage() {
                   </p>
                 )}
               </>
-            ) : (
-              <div className="mt-5 rounded-2xl border border-accent/25 bg-accent/5 p-4">
-                <h3 className="text-sm font-extrabold text-ink">
-                  Almost there! Log in to place your order.
-                </h3>
-
-                <p className="mt-1.5 text-xs leading-relaxed text-soft">
-                  Your cart is ready. Log in to add a delivery address and complete your order.
-                </p>
-
-                <Link
-                  href="/login?next=%2Fcheckout"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-canvas transition-colors hover:bg-accent hover:text-onaccent"
-                >
-                  Log in to continue <IconArrow width={15} height={15} />
-                </Link>
-
-                <p className="mt-3 text-center text-xs font-semibold text-soft">
-                  New to Home Mandi?{" "}
-                  <Link
-                    href="/register?next=%2Fcheckout"
-                    className="font-extrabold text-accent hover:underline"
-                  >
-                    Create an account
-                  </Link>
-                </p>
-              </div>
-            )}
+) }
 
             <p className="mt-3 text-center text-[11px] font-semibold text-soft">
               Demo payment — no amount is charged.

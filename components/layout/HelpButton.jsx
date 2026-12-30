@@ -8,7 +8,7 @@ import { IconX } from "@/components/ui/icons";
 const SECTIONS = [
   {
     title: "Cancelling an order",
-    body: "Self-service order cancellation is not currently available in the Orders page. If you need to cancel an order, sign in and submit a request through Report an issue on your account page. Contact support as soon as possible because cancellation depends on the current order status.",
+    body: "You can cancel an order while it is in the placed or confirmed stage. Open your Orders page and use the cancellation option when available. Once the restaurant starts preparing the order, cancellation may no longer be possible.",
   },
   {
     title: "Delivery and tracking",
@@ -114,7 +114,7 @@ export function HelpDialog({ open, onClose }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Help"
+      aria-label="Help & Support"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -150,10 +150,10 @@ export default function HelpButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Help"
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-extrabold text-soft transition hover:bg-accent/10 hover:text-accent active:scale-95"
+        aria-label="Help & Support"
+        className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-ink/10 bg-card px-4 text-sm font-bold text-soft transition hover:border-accent/40 hover:bg-accent/10 hover:text-accent active:scale-95"
       >
-        ?
+        Help & Support
       </button>
 
       <HelpDialog open={open} onClose={() => setOpen(false)} />
